@@ -39,11 +39,11 @@
   "author": "Plasius LTD <development@plasius.co.uk>",
   "license": "MIT",
   "dependencies": {
-    "@plasius/entity-manager": "^1.3.3",
-    "@plasius/error": "^1.0.29",
-    "@plasius/profile": "^1.0.48",
-    "@plasius/schema": "^1.5.7",
-    "@plasius/translations": "^1.0.31"
+    "@plasius/entity-manager": "^1.3.4",
+    "@plasius/error": "^1.0.30",
+    "@plasius/profile": "^1.0.49",
+    "@plasius/schema": "^1.5.8",
+    "@plasius/translations": "^1.0.32"
   },
   "peerDependencies": {
     "react": "^19"
