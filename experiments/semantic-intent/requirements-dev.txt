@@ -1,0 +1,3 @@
+# CPU contract tests only. Actual MLX model execution uses a separately admitted
+# local macOS environment and is never part of ordinary package CI.
+coverage==7.18.0

@@ -206,3 +206,27 @@ Builds a `VideoProviderPlatform` from a `VideoProviderAdapter`.
 - `videoCompletionSchema`
 - `modelCompletionSchema`
 - `balanceCompletionSchema`
+
+## Semantic intent (isolated qualification)
+
+- `SemanticIntent`, `SemanticFact`, `SemanticTargetSelector`: provider-independent
+  meaning, effect constraints and current-target policies.
+- `SemanticActionDefinition`, `createSemanticCatalogue(definitions, { revision })`:
+  immutable actor-known effects with complete semantic matching across all entries.
+- `SemanticModelPort`: one interpretation attempt preserving original input and
+  character-visible context; the provider must substantiate actual backbone counts.
+- `createSemanticResolver(options)`: `resolve(request)` returns raw and admitted
+  bindings, confidence, authority, timing and a learning candidate ID. It never
+  executes an action. `feedback(event)` promotes verified intent or applies a
+  rejection/correction. Its boolean indicates promotion, not whether a rejection
+  was processed. Learned entries are bounded and in memory.
+- `fitSemanticConfidence(samples, identity)`, `semanticConfidence(...)`: pure
+  independent-calibration statistics for exact IR plus full binding correctness.
+  The host verifies first-raw receipt custody and pipeline/model identity.
+- `SEMANTIC_INTENT_ROLLOUT`: remotely evaluated
+  `harmony.actor.services.enabled`, default off and fail closed.
+
+The maximum whole-decision allowance is 250 ms and the minimum admission threshold
+is 0.90. No qualified production language model, memory persistence or game
+integration is bundled. See [the design](./design/semantic-intent.md) and
+[TDR 0001](./tdrs/tdr-0001-semantic-intent-qualification.md).
