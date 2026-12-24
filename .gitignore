@@ -12,3 +12,11 @@ coverage/
 **/certs/**/*.p8
 
 /legal/CLA-REGISTRY.csv
+
+# Local qualification receipts, model checkpoints and measured raw predictions.
+# Keep failed/earlier epochs locally; publish reviewed aggregate reports in docs/.
+/qualification/
+/output/
+__pycache__/
+.coverage
+.coverage.*

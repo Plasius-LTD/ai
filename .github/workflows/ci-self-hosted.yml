@@ -47,6 +47,21 @@ jobs:
             npm run test -- --coverage
           fi
 
+      - name: Set up Python for CPU experiment contracts
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test semantic experiment contracts without models
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -r experiments/semantic-intent/requirements-dev.txt
+          python -m coverage run --branch --source=experiments/semantic-intent --omit='*/test_*.py' -m unittest discover -s experiments/semantic-intent -p 'test_*.py' -v
+          python -m coverage run --append --branch --source=experiments/resource-diagnostics --omit='*/test_*.py' -m unittest discover -s experiments/resource-diagnostics -p 'test_*.py' -v
+          python -m coverage report --fail-under=80
+          python -m coverage lcov -o coverage/python.lcov
+          cat coverage/python.lcov >> coverage/lcov.info
+
       - name: Locate coverage report
         run: |
           set -euo pipefail

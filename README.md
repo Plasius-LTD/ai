@@ -17,8 +17,12 @@ This package currently provides:
 - capability contracts (`AICapability`, `AIPlatform`)
 - agentic foundation contracts for request envelopes, task kinds, rollout metadata, provider/model catalogs, and metering
 - completion model interfaces (`ChatCompletion`, `ImageCompletion`, `ModelCompletion`, etc.)
+- semantic intent contracts, complete-catalogue matching and verified resolver learning (isolated qualification; production model pending)
 - schema definitions for completion entities
 - adapter contracts/factories for multi-provider routing with developer-supplied API keys
+
+The semantic resolver, learning API and qualification limits are documented in
+[`docs/design/semantic-intent.md`](./docs/design/semantic-intent.md).
 
 Provider wiring and runtime adapters are documented in [`docs/providers.md`](./docs/providers.md).
 
@@ -90,6 +94,19 @@ const platform: AIPlatform = {
 
 void platform;
 ```
+
+## Semantic intent
+
+Use `createSemanticCatalogue(definitions, { revision })` to register immutable
+actor-known effects. `createSemanticResolver(...)` combines a character-scoped
+catalogue, semantic model port, remote flag snapshot, independent confidence fit,
+authority callback and intent-feedback verifier. Call `resolve(request)` for a
+proposal and `feedback(event)` for verified automatic learning or correction.
+
+The resolver never executes actions. A missing confidence fit or disabled
+`harmony.actor.services.enabled` flag prevents admission. No production language
+model or durable memory adapter is included. See the [design and qualification
+contract](./docs/design/semantic-intent.md) before integrating this experimental API.
 
 ## API Surface
 

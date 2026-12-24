@@ -9,7 +9,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Add provider-independent semantic intents, full-catalogue effect matching, bounded resolution and verified automatic resolver learning under the default-off actor-services flag.
+  - Add full 30,000-entry compositional catalogue checks, correction regressions and isolated semantic-model development protocols.
 
 - **Changed**
   - (placeholder)
