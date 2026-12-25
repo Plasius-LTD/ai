@@ -35,3 +35,8 @@ controller handover, missing records versus known denial, cyclic tainted ancestr
 in every input order, non-resurrection, later independent learning and immutable
 deterministic output. Propagate known denial before resolving independent nodes;
 bounded graph queues avoid recursive provisional-state caching.
+
+Boundary regressions additionally retain 1–256-character identifiers and 1–128
+unique correction-grant targets alongside custom predicates. Apply predicates
+before min/max constraints using the released schema builder, rather than
+duplicating schema logic or allowing a later setter to erase the bounds.

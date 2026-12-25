@@ -24,9 +24,9 @@ import type {
 const id = () =>
   field
     .string()
+    .validator((v) => v.trim() === v)
     .min(1)
-    .max(256)
-    .validator((v) => v.trim() === v);
+    .max(256);
 const text = (max = 2048) => field.string().min(1).max(max);
 const finite = () => field.number().validator(Number.isFinite);
 const uint = () => finite().validator((v) => Number.isSafeInteger(v) && v >= 0);
@@ -340,7 +340,7 @@ const receiptShape = () => ({
     .object({
       characterId: id(),
       characterExperienceId: id(),
-      eventIds: ids().min(1).validator(distinct),
+      eventIds: field.array(id()).validator(distinct).min(1).max(128),
     })
     .optional(),
 });
@@ -681,7 +681,7 @@ export const parseAdaptiveWorkMetrics = contract<AdaptiveWorkMetrics>(
     inputTokens: uint().optional(),
     processedTokens: uint().optional(),
     paddingTokens: uint().optional(),
-    elapsedMs: finite().validator((v) => v >= 0),
+    elapsedMs: finite().min(0),
   },
 );
 /** Every meaningful source unit must be covered or explicitly unresolved. */

@@ -26,6 +26,11 @@ and the target's truth are separate checks.
 
 ## Host boundary and gates
 
+Install custom schema predicates before min/max constraints so the declared
+identifier and grant-array bounds remain composed. Fluent custom-validator
+replacement must not silently remove those existing constraints. Test empty,
+exact-limit, oversized and duplicate values at the public boundary.
+
 These supplied snapshots do not authenticate themselves. Hosts verify receipts,
 resolve issuer-qualified references, supply the relevant withdrawal history and
 enforce current actor authority. Ambiguous bare event IDs fail closed. Recording

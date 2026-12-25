@@ -15,7 +15,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Preserve identifier and correction-grant array bounds alongside custom
+    validation, and retain finite nonnegative elapsed-time validation (#77).
 
 - **Security**
   - (placeholder)
