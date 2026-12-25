@@ -392,3 +392,18 @@ MIT
 Adaptive recognition follows [ADR0009](docs/adrs/adr-0009-adaptive-intent-contracts-and-authoritative-evidence.md) and [TDR0003](docs/tdrs/tdr-0003-adaptive-intent-contract-validation.md). These contracts do not authenticate evidence, grant abilities, invoke models or admit gameplay. The separate `harmony.actor.services.enabled` rollout remains default off; independent confidence, accuracy and complete-path deadline gates apply to every live route.
 
 See the [adaptive contract foundation and acceptance matrix](docs/design/adaptive-intent-contracts.md) for the distinction between structural checks, independent evidence and gameplay admission.
+
+`assessAdaptiveEvidenceAuthority(eventId, events, receipts)` assesses a selected
+event's receipt-bound origin separately from its current effectiveness. It
+supports claim-free corrections, explicit character/experience grants and exact
+target binding. Its immutable sorted ID sets describe evidence, never an action
+queue. A withdrawn correction does not restore its former targets; later
+independent learning needs a new event identity.
+
+The host must authenticate receipts, resolve issuer-qualified references and
+supply relevant withdrawal history. Missing information remains pending; known
+model/execution provenance and mismatched receipts deny evidence authority.
+An exactly bound model diagnostic may itself be withdrawn under an independent
+correction's grant without becoming trusted knowledge. This helper adds no
+numeric confidence, current action permission, publication or provider call.
+See [ADR0010](docs/adrs/adr-0010-evidence-origin-and-withdrawal-assessment.md).

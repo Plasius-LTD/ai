@@ -1,5 +1,17 @@
 # API Reference
 
+## Evidence origin and corrections
+
+`assessAdaptiveEvidenceAuthority(eventId, events, receipts)` returns the selected
+event's `origin` (`independent`, `pending`, `denied`) and finite `reasons`, plus
+sorted `authorizedTargetIds`, `pendingTargetIds`, `deniedTargetIds`,
+`withdrawnEventIds` and `effectiveEventIds`. Withdrawn IDs include descendants;
+origin is measured before withdrawals, so a withdrawn correction retains the
+history of its authorized targets. This is a pure view of supplied snapshots,
+not authentication or a current admission lease. Hosts supply verified receipts
+and relevant history, and resolve issuer-qualified references before calling.
+Duplicate bare IDs fail closed rather than choosing a receipt by order.
+
 ## Enums
 
 ### `AICapability`

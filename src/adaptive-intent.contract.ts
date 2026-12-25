@@ -314,6 +314,29 @@ export interface AdaptiveEvidenceAssessment {
   readonly conflictingPaths: readonly string[];
   readonly evidenceIds: readonly string[];
 }
+export type AdaptiveEvidenceOrigin = "independent" | "pending" | "denied";
+export type AdaptiveEvidenceAuthorityReason =
+  | "missing-event"
+  | "missing-receipt"
+  | "receipt-binding-mismatch"
+  | "non-independent-source"
+  | "non-independent-ancestry"
+  | "incomplete-lineage";
+/** Pure assessment of supplied host-verified snapshots, never authentication,
+ * current action permission, semantic confidence or publication admission.
+ * Origin precedes withdrawals; withdrawn IDs include dependent descendants.
+ * Hosts must supply relevant withdrawal history and resolve issuer-qualified IDs.
+ */
+export interface AdaptiveEvidenceAuthorityAssessment {
+  readonly eventId: string;
+  readonly origin: AdaptiveEvidenceOrigin;
+  readonly reasons: readonly AdaptiveEvidenceAuthorityReason[];
+  readonly authorizedTargetIds: readonly string[];
+  readonly pendingTargetIds: readonly string[];
+  readonly deniedTargetIds: readonly string[];
+  readonly withdrawnEventIds: readonly string[];
+  readonly effectiveEventIds: readonly string[];
+}
 /** Complete coverage is structural source accounting, not semantic confidence. */
 export interface AdaptiveInputCoverage {
   readonly type: "adaptiveInputCoverage";

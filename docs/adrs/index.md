@@ -9,3 +9,4 @@
 - [ADR-0007: Use npm Trusted Publishing for CD](./adr-0007-npm-trusted-publishing.md)
 
 - [ADR 0009: Adaptive intent contracts and authoritative evidence](./adr-0009-adaptive-intent-contracts-and-authoritative-evidence.md)
+- [ADR 0010: Evidence origin and withdrawal assessment](./adr-0010-evidence-origin-and-withdrawal-assessment.md)
