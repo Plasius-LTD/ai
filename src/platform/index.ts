@@ -304,6 +304,20 @@ export { VIDEO_PROVIDER_PLATFORM_HARDENING_FEATURE_FLAG } from "./video-provider
 export { createVideoProviderPlatform } from "./video-provider-platform.js";
 export type { OpenAIAdapterOptions } from "./openai-adapter.js";
 export { createOpenAIAdapter } from "./openai-adapter.js";
+export { createOpenAIResponsesClient } from "./openai-responses-client.js";
+export type {
+  OpenAIResponsesClientOptions,
+  OpenAIResponsesContext,
+  OpenAIResponsesCountResult,
+  OpenAIResponsesCredentials,
+  OpenAIResponsesFailure,
+  OpenAIResponsesFailureReason,
+  OpenAIResponsesModelsResult,
+  OpenAIResponsesTextRequest,
+  OpenAIResponsesTextResult,
+  OpenAIResponsesUsage,
+  OpenAITextMessage,
+} from "./openai-responses-client.js";
 export type { GeminiAdapterOptions } from "./gemini-adapter.js";
 export { createGeminiAdapter } from "./gemini-adapter.js";
 export type { GrokAdapterOptions } from "./grok-adapter.js";

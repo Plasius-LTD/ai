@@ -9,7 +9,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Bounded server-only OpenAI Responses text, exact input-token counting and
+    account model discovery, with project binding and a whole-response deadline.
+    Return safe failures and actual usage without hidden retries or tools; hosts
+    reserve their shared monthly budget before dispatch (ai#82 / Story2672).
 
 - **Changed**
   - (placeholder)

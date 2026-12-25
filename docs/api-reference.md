@@ -172,6 +172,26 @@ Creates a built-in OpenAI adapter implementing:
 
 `options.httpPolicy` applies retry/timeout behavior to all OpenAI adapter HTTP requests.
 
+### `createOpenAIResponsesClient(options)`
+
+Server-only additive protocol; existing capability adapters remain compatible.
+Options provide `credentials(): { apiKey, projectId } | undefined`, optional
+injected fetch and optional monotonic clock. No credential is serialized by the
+client or result. Each method requires the original `deadlineAtMs` and signal.
+
+- `listModels(context)` returns bounded immutable account model identifiers.
+- `countInputTokens(request)` counts the same selected model/messages used for
+  generation, including role/framing tokens, without output-generation settings.
+- `completeText(request)` accepts bounded role-preserving messages and a 1–4096
+  output-token ceiling; returns completed text/model/validated actual usage.
+
+Fixed failure reasons never contain upstream errors. `dispatch` distinguishes
+`not-started` from `attempted`; attempted requests can be billable on failure.
+The host supplies stored rollout, scoped knowledge, reviewed prices/capabilities,
+atomic budget reservations and output validation. Availability/model fidelity is
+not calibrated semantic confidence or authority. No automatic retry, tool call,
+redirect, API persistence, world effect or budget reset is introduced.
+
 ### `createGeminiAdapter(options?)`
 
 Creates a built-in Gemini adapter implementing:

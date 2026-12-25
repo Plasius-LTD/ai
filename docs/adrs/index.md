@@ -10,3 +10,4 @@
 
 - [ADR 0009: Adaptive intent contracts and authoritative evidence](./adr-0009-adaptive-intent-contracts-and-authoritative-evidence.md)
 - [ADR 0010: Evidence origin and withdrawal assessment](./adr-0010-evidence-origin-and-withdrawal-assessment.md)
+- [ADR 0011: Bounded OpenAI text and account model discovery](./adr-0011-bounded-openai-text-and-model-discovery.md)
