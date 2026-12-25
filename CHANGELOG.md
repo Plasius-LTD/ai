@@ -9,6 +9,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.3.0] - 2026-12-25
+
+- **Added**
   - Add versioned adaptive intent contracts, schema validation and pure evidence,
     spatial/ordered binding, freshness and model-work consistency helpers (#74).
 
@@ -333,7 +347,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.2.8...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.3.0...HEAD
 [1.0.4]: https://github.com/Plasius-LTD/ai/releases/tag/v1.0.4
 [1.1.14]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.14
 [1.1.15]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.15
@@ -366,3 +380,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.2.6]: https://github.com/Plasius-LTD/ai/releases/tag/v1.2.6
 [1.2.7]: https://github.com/Plasius-LTD/ai/releases/tag/v1.2.7
 [1.2.8]: https://github.com/Plasius-LTD/ai/releases/tag/v1.2.8
+[1.3.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.3.0
