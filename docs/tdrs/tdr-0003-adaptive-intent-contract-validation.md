@@ -27,3 +27,11 @@ array members. Repair that behavior in schema#104/PR105 and adopt its reviewed
 public release; no duplicate array-validation engine or local patched dependency
 is added here. Keep the original failing default/range and intent-only plan tests
 as release regressions.
+
+For ai#77, [ADR0010](../adrs/adr-0010-evidence-origin-and-withdrawal-assessment.md)
+adds origin/withdrawal assessment without changing existing field coverage.
+Requirements-first tests cover claim-free corrections, receipt/target binding,
+controller handover, missing records versus known denial, cyclic tainted ancestry
+in every input order, non-resurrection, later independent learning and immutable
+deterministic output. Propagate known denial before resolving independent nodes;
+bounded graph queues avoid recursive provisional-state caching.

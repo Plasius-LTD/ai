@@ -2,6 +2,9 @@ import type {
   AdaptiveCanonicalIntent,
   AdaptiveRecognitionTemplate,
   AdaptiveEvidenceAssessment,
+  AdaptiveEvidenceAuthorityAssessment,
+  AdaptiveEvidenceAuthorityReason,
+  AdaptiveEvidenceOrigin,
   AdaptiveDecisionLease,
   AdaptiveFreshnessContext,
   AdaptiveResolvedPlan,
@@ -111,6 +114,204 @@ export function assessAdaptiveTemplate(
 const fieldIdentity = (claim: AdaptiveFieldClaim): string =>
   canonical([claim.scope, claim.path]);
 
+interface EvidenceOriginState {
+  readonly origin: AdaptiveEvidenceOrigin;
+  readonly reasons: readonly AdaptiveEvidenceAuthorityReason[];
+}
+type TargetAuthority = "authorized" | "pending" | "denied";
+
+/** One bounded graph kernel for origin, withdrawal and field coverage.
+ * Known denial propagates before topological independent resolution: a cycle
+ * cannot cache a provisional pending state that conceals a known tainted parent.
+ */
+function adaptiveEvidenceGraph(
+  eventInput: readonly unknown[],
+  receiptInput: readonly unknown[],
+) {
+  if (
+    eventInput.length > L.evidenceEvents ||
+    receiptInput.length > L.evidenceEvents
+  )
+    throw new RangeError("Evidence assessment limit");
+  const events = eventInput.map(parseAdaptiveEvidence);
+  const receipts = receiptInput.map(parseAdaptiveEvidenceReceipt);
+  const byId = new Map(events.map((e) => [e.eventId, e]));
+  const receiptById = new Map(receipts.map((r) => [r.receiptId, r]));
+  if (byId.size !== events.length || receiptById.size !== receipts.length)
+    throw new TypeError("Duplicate evidence or receipt identity");
+  const origins = new Map<string, EvidenceOriginState>();
+  const bound = new Map<string, (typeof receipts)[number]>();
+  const verified = new Map<string, (typeof receipts)[number]>();
+  const dependencies = new Map<string, readonly string[]>();
+  const dependents = new Map<string, string[]>();
+  const denied: string[] = [];
+  for (const e of events) {
+    const r = receiptById.get(e.receiptId);
+    const matches =
+      !!r &&
+      r.eventId === e.eventId &&
+      r.transactionId === e.transactionId &&
+      r.issuerId === e.issuerId &&
+      r.requestId === e.requestId &&
+      r.requestDigest === e.requestDigest &&
+      canonical(r.identity) === canonical(e.identity) &&
+      canonical(r.payload) === canonical(e);
+    if (matches) bound.set(e.eventId, r);
+    if (matches && r.independent) verified.set(e.eventId, r);
+    const tainted =
+      e.derivation.kind !== "non-model" ||
+      e.sourceKind === "model-proposal" ||
+      e.sourceKind === "execution-result";
+    const reasons: AdaptiveEvidenceAuthorityReason[] = [];
+    if (tainted) reasons.push("non-independent-source");
+    if (r && (!matches || !r.independent))
+      reasons.push("receipt-binding-mismatch");
+    if (reasons.length) {
+      origins.set(e.eventId, { origin: "denied", reasons });
+      denied.push(e.eventId);
+    } else
+      origins.set(e.eventId, {
+        origin: "pending",
+        reasons: r ? ["incomplete-lineage"] : ["missing-receipt"],
+      });
+    const deps = [
+      ...new Set([
+        ...e.derivation.parentEventIds,
+        ...e.derivation.rootEventIds.filter(
+          (id) => id !== e.eventId || e.derivation.parentEventIds.length !== 0,
+        ),
+      ]),
+    ];
+    dependencies.set(e.eventId, deps);
+    for (const parent of deps) {
+      const children = dependents.get(parent) ?? [];
+      children.push(e.eventId);
+      dependents.set(parent, children);
+    }
+  }
+  for (let index = 0; index < denied.length; index++) {
+    for (const child of dependents.get(denied[index]) ?? []) {
+      if (origins.get(child)!.origin === "denied") continue;
+      origins.set(child, {
+        origin: "denied",
+        reasons: ["non-independent-ancestry"],
+      });
+      denied.push(child);
+    }
+  }
+  const remaining = new Map(
+    [...dependencies].map(([id, deps]) => [id, deps.length]),
+  );
+  const independent: string[] = [];
+  for (const e of events) {
+    if (
+      verified.has(e.eventId) &&
+      origins.get(e.eventId)!.origin !== "denied" &&
+      remaining.get(e.eventId) === 0
+    ) {
+      origins.set(e.eventId, { origin: "independent", reasons: [] });
+      independent.push(e.eventId);
+    }
+  }
+  for (let index = 0; index < independent.length; index++) {
+    for (const child of dependents.get(independent[index]) ?? []) {
+      const count = remaining.get(child)! - 1;
+      remaining.set(child, count);
+      if (
+        count === 0 &&
+        verified.has(child) &&
+        origins.get(child)!.origin !== "denied"
+      ) {
+        origins.set(child, { origin: "independent", reasons: [] });
+        independent.push(child);
+      }
+    }
+  }
+  const targets = new Map<string, ReadonlyMap<string, TargetAuthority>>();
+  const withdrawn = new Set<string>();
+  for (const e of events) {
+    const statuses = new Map<string, TargetAuthority>();
+    const origin = origins.get(e.eventId)!.origin;
+    const grant = verified.get(e.eventId)?.revocationGrant;
+    for (const id of e.revokes) {
+      const target = byId.get(id);
+      let status: TargetAuthority;
+      if (
+        e.sourceKind !== "correction" ||
+        origin === "denied" ||
+        (grant &&
+          (grant.characterId !== e.identity.characterId ||
+            grant.characterExperienceId !== e.identity.characterExperienceId ||
+            !grant.eventIds.includes(id))) ||
+        (grant &&
+          target &&
+          (target.identity.characterId !== grant.characterId ||
+            target.identity.characterExperienceId !==
+              grant.characterExperienceId)) ||
+        (target && receiptById.has(target.receiptId) && !bound.has(id))
+      )
+        status = "denied";
+      else if (origin === "pending" || !grant || !target || !bound.has(id))
+        status = "pending";
+      else status = "authorized";
+      statuses.set(id, status);
+      if (status === "authorized") withdrawn.add(id);
+    }
+    targets.set(e.eventId, statuses);
+  }
+  // Use pre-withdrawal origin/grants for the union. Withdrawing a correction
+  // never restores its former targets; later independent learning needs a new ID.
+  const withdrawalQueue = [...withdrawn];
+  for (let index = 0; index < withdrawalQueue.length; index++) {
+    for (const child of dependents.get(withdrawalQueue[index]) ?? []) {
+      if (withdrawn.has(child)) continue;
+      withdrawn.add(child);
+      withdrawalQueue.push(child);
+    }
+  }
+  const effective = new Set(independent.filter((id) => !withdrawn.has(id)));
+  return { events, byId, origins, targets, withdrawn, effective };
+}
+
+/** Assess origin independently of positive field claims and current effectiveness.
+ * Receipts must already be authenticated by the host; this never mints trust.
+ * Missing history cannot prove an absence of withdrawals. IDs are sorted sets,
+ * not an action queue, and must never be used to reorder repeated commands.
+ */
+export function assessAdaptiveEvidenceAuthority(
+  eventId: string,
+  eventInput: readonly unknown[],
+  receiptInput: readonly unknown[],
+): AdaptiveEvidenceAuthorityAssessment {
+  if (
+    typeof eventId !== "string" ||
+    !eventId ||
+    eventId.trim() !== eventId ||
+    eventId.length > 256
+  )
+    throw new TypeError("Invalid selected evidence identity");
+  const graph = adaptiveEvidenceGraph(eventInput, receiptInput);
+  const state = graph.origins.get(eventId) ?? {
+    origin: "pending" as const,
+    reasons: ["missing-event" as const],
+  };
+  const targetIds = (status: TargetAuthority) =>
+    [...(graph.targets.get(eventId) ?? [])]
+      .filter(([, value]) => value === status)
+      .map(([id]) => id)
+      .sort();
+  return freezeAdaptive({
+    eventId,
+    origin: state.origin,
+    reasons: [...state.reasons].sort(),
+    authorizedTargetIds: targetIds("authorized"),
+    pendingTargetIds: targetIds("pending"),
+    deniedTargetIds: targetIds("denied"),
+    withdrawnEventIds: [...graph.withdrawn].sort(),
+    effectiveEventIds: [...graph.effective].sort(),
+  });
+}
+
 /** Host-verified snapshots are inputs, not authentication manufactured here.
  * A field needs the exact source/scope and one coherent transaction context.
  * Ambiguous transaction contexts remain pending rather than selecting a winner. */
@@ -119,113 +320,14 @@ export function assessAdaptiveEvidence(
   eventInput: readonly unknown[],
   receiptInput: readonly unknown[],
 ): AdaptiveEvidenceAssessment {
-  if (
-    eventInput.length > L.evidenceEvents ||
-    receiptInput.length > L.evidenceEvents
-  )
-    throw new RangeError("Evidence assessment limit");
   const required = parseAdaptiveClaims(requiredInput);
-  const events = eventInput.map(parseAdaptiveEvidence),
-    receipts = receiptInput.map(parseAdaptiveEvidenceReceipt);
-  const byId = new Map(events.map((e) => [e.eventId, e]));
-  if (
-    byId.size !== events.length ||
-    new Set(required.map(fieldIdentity)).size !== required.length ||
-    new Set(receipts.map((r) => r.receiptId)).size !== receipts.length
-  )
-    throw new TypeError(
-      "Duplicate evidence, receipt or required field identity",
-    );
-
-  const verified = new Map(
-    events.map((e) => [
-      e.eventId,
-      receipts.find(
-        (r) =>
-          r.independent &&
-          r.receiptId === e.receiptId &&
-          r.eventId === e.eventId &&
-          r.transactionId === e.transactionId &&
-          r.issuerId === e.issuerId &&
-          r.requestId === e.requestId &&
-          r.requestDigest === e.requestDigest &&
-          canonical(r.identity) === canonical(e.identity) &&
-          canonical(r.payload) === canonical(e),
-      ),
-    ]),
-  );
-
-  // Establish independent derivation before applying withdrawals. A signature
-  // or a claimed non-model label cannot prove missing or tainted ancestry.
-  const lineage = (revoked: ReadonlySet<string>) => {
-    const memo = new Map<string, boolean>();
-    const independent = (
-      id: string,
-      path: ReadonlySet<string> = new Set(),
-    ): boolean => {
-      if (path.has(id)) return false;
-      const cached = memo.get(id);
-      if (cached !== undefined) return cached;
-      const e = byId.get(id);
-      if (
-        !e ||
-        revoked.has(id) ||
-        !verified.get(id) ||
-        e.derivation.kind !== "non-model" ||
-        e.sourceKind === "model-proposal" ||
-        e.sourceKind === "execution-result"
-      ) {
-        memo.set(id, false);
-        return false;
-      }
-      const next = new Set(path);
-      next.add(id);
-      const valid =
-        e.derivation.parentEventIds.every((parent) =>
-          independent(parent, next),
-        ) &&
-        e.derivation.rootEventIds.every((root) =>
-          root === id
-            ? e.derivation.parentEventIds.length === 0
-            : independent(root, next),
-        );
-      memo.set(id, valid);
-      return valid;
-    };
-    return independent;
-  };
-  const independentlyDerived = lineage(new Set());
-  const revoked = new Set<string>();
-  for (const correction of events) {
-    if (
-      correction.sourceKind !== "correction" ||
-      !independentlyDerived(correction.eventId)
-    )
-      continue;
-    const grant = verified.get(correction.eventId)?.revocationGrant;
-    if (
-      !grant ||
-      grant.characterId !== correction.identity.characterId ||
-      grant.characterExperienceId !== correction.identity.characterExperienceId
-    )
-      continue;
-    for (const targetId of correction.revokes) {
-      const target = byId.get(targetId);
-      if (
-        target &&
-        grant.eventIds.includes(targetId) &&
-        target.identity.characterId === grant.characterId &&
-        target.identity.characterExperienceId === grant.characterExperienceId
-      )
-        revoked.add(targetId);
-    }
-  }
-  // Authorized withdrawals also remove descendants; model echoes cannot
-  // withdraw either an independently established root or its derived claims.
-  const independent = lineage(revoked);
+  if (new Set(required.map(fieldIdentity)).size !== required.length)
+    throw new TypeError("Duplicate required field identity");
+  const graph = adaptiveEvidenceGraph(eventInput, receiptInput);
+  const { events } = graph;
   const groups = new Map<string, typeof events>();
   for (const e of events) {
-    if (!independent(e.eventId)) continue;
+    if (!graph.effective.has(e.eventId)) continue;
     const key = canonical([
       e.transactionId,
       e.requestId,

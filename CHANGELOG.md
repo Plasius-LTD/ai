@@ -9,7 +9,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Add pure receipt-bound evidence-origin and correction-target assessment,
+    shared with existing field coverage. Preserve withdrawals across correction
+    removal and propagate known taint through cycles independently of input
+    order. No authentication, confidence or runtime permission is added (#77).
 
 - **Changed**
   - (placeholder)
