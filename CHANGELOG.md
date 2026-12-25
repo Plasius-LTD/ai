@@ -9,7 +9,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Focused `@plasius/ai/openai-text` ESM/CJS and declaration exports for server
+    clients without legacy UI/React imports; root exports remain compatible (#85).
 
 - **Changed**
   - (placeholder)

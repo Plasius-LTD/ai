@@ -25,7 +25,10 @@ This package currently provides:
 
 Provider wiring and runtime adapters are documented in [`docs/providers.md`](./docs/providers.md).
 
-`createOpenAIResponsesClient({ credentials, fetchFn?, now? })` exposes
+Import `createOpenAIResponsesClient` from `@plasius/ai/openai-text` for focused
+server runtime and declarations without the legacy UI/React barrel. Existing
+root imports remain compatible. The factory accepts `{ credentials, fetchFn?, now? }`
+and exposes
 `countInputTokens`, `completeText` and `listModels`. Resolve credentials from the
 server environment, never a browser bundle. Every call carries the original
 monotonic `deadlineAtMs` and `AbortSignal`; text calls also carry a selected
