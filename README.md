@@ -20,8 +20,28 @@ This package currently provides:
 - completion model interfaces (`ChatCompletion`, `ImageCompletion`, `ModelCompletion`, etc.)
 - schema definitions for completion entities
 - adapter contracts/factories for multi-provider routing with developer-supplied API keys
+- a bounded server-only OpenAI Responses text client with project binding,
+  exact input-token counting and account model discovery
 
 Provider wiring and runtime adapters are documented in [`docs/providers.md`](./docs/providers.md).
+
+`createOpenAIResponsesClient({ credentials, fetchFn?, now? })` exposes
+`countInputTokens`, `completeText` and `listModels`. Resolve credentials from the
+server environment, never a browser bundle. Every call carries the original
+monotonic `deadlineAtMs` and `AbortSignal`; text calls also carry a selected
+`model`, role-preserving `messages` and `maximumOutputTokens` (1–4096).
+The client caps input at 96 KiB/64 messages, response bodies at 1 MiB and accepted
+text at 12,000 characters. It disables redirects, retries, tools and API storage.
+The requested remaining allowance cannot exceed the 120-second transport ceiling.
+
+The host chooses a suitable model using reviewed pricing/capability metadata and
+account availability. Count the exact immutable input, reserve maximum priced
+input/output cost in the shared project/month budget, then invoke generation.
+Successful responses include actual token usage. `dispatch: "attempted"` may be
+billable even on failure: timeout or cancellation is not proof of no charge.
+Host rollout, character knowledge, output checks and budget admission remain
+mandatory. The client does not activate actor services or infer action confidence
+from model choice. See [ADR0011](docs/adrs/adr-0011-bounded-openai-text-and-model-discovery.md).
 
 ## Install
 
