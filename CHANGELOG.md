@@ -9,6 +9,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.5.0] - 2026-12-25
+
+- **Added**
   - Bounded server-only OpenAI Responses text, exact input-token counting and
     account model discovery, with project binding and a whole-response deadline.
     Return safe failures and actual usage without hidden retries or tools; hosts
@@ -382,7 +396,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.5.0...HEAD
 [1.0.4]: https://github.com/Plasius-LTD/ai/releases/tag/v1.0.4
 [1.1.14]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.14
 [1.1.15]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.15
@@ -418,3 +432,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.3.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.3.0
 [1.4.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.4.0
 [1.4.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.4.1
+[1.5.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.0
