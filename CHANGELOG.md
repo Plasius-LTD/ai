@@ -9,13 +9,15 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Add versioned adaptive intent contracts, schema validation and pure evidence,
+    spatial/ordered binding, freshness and model-work consistency helpers (#74).
 
 - **Changed**
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Consume released `@plasius/schema` 1.5.9 so declared object-array member
+    invariants are enforced without a local validation workaround.
 
 - **Security**
   - (placeholder)

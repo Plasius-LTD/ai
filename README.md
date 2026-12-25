@@ -16,6 +16,7 @@ This package currently provides:
 
 - capability contracts (`AICapability`, `AIPlatform`)
 - agentic foundation contracts for request envelopes, task kinds, rollout metadata, provider/model catalogs, and metering
+- adaptive intent contracts and pure validation for canonical names, grounded templates, field evidence, spatial/ordered bindings and admission freshness
 - completion model interfaces (`ChatCompletion`, `ImageCompletion`, `ModelCompletion`, etc.)
 - schema definitions for completion entities
 - adapter contracts/factories for multi-provider routing with developer-supplied API keys
@@ -387,3 +388,7 @@ GitHub-hosted `production` CD job.
 ## License
 
 MIT
+
+Adaptive recognition follows [ADR0009](docs/adrs/adr-0009-adaptive-intent-contracts-and-authoritative-evidence.md) and [TDR0003](docs/tdrs/tdr-0003-adaptive-intent-contract-validation.md). These contracts do not authenticate evidence, grant abilities, invoke models or admit gameplay. The separate `harmony.actor.services.enabled` rollout remains default off; independent confidence, accuracy and complete-path deadline gates apply to every live route.
+
+See the [adaptive contract foundation and acceptance matrix](docs/design/adaptive-intent-contracts.md) for the distinction between structural checks, independent evidence and gameplay admission.

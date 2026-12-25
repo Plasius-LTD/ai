@@ -12,3 +12,6 @@ coverage/
 **/certs/**/*.p8
 
 /legal/CLA-REGISTRY.csv
+
+# Generated local qualification receipts; tracked work stays in GitHub.
+output/
