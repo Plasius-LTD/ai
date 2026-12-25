@@ -76,6 +76,11 @@
       "import": "./dist/index.js",
       "require": "./dist-cjs/index.js"
     },
+    "./openai-text": {
+      "types": "./dist/platform/openai-responses-client.d.ts",
+      "import": "./dist/platform/openai-responses-client.js",
+      "require": "./dist-cjs/platform/openai-responses-client.js"
+    },
     "./package.json": "./package.json"
   },
   "module": "./dist/index.js",

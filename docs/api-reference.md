@@ -174,6 +174,9 @@ Creates a built-in OpenAI adapter implementing:
 
 ### `createOpenAIResponsesClient(options)`
 
+Import from `@plasius/ai/openai-text` for focused server runtime/declarations.
+The existing root export remains compatible; the focused entry loads no UI.
+
 Server-only additive protocol; existing capability adapters remain compatible.
 Options provide `credentials(): { apiKey, projectId } | undefined`, optional
 injected fetch and optional monotonic clock. No credential is serialized by the
