@@ -407,3 +407,8 @@ An exactly bound model diagnostic may itself be withdrawn under an independent
 correction's grant without becoming trusted knowledge. This helper adds no
 numeric confidence, current action permission, publication or provider call.
 See [ADR0010](docs/adrs/adr-0010-evidence-origin-and-withdrawal-assessment.md).
+
+Adaptive identifiers retain their declared 1–256-character boundary and exact
+whitespace policy. Correction grants retain 1–128 unique target IDs. Custom
+predicates compose with these bounds; a whitespace or uniqueness check must not
+replace the length checks.
