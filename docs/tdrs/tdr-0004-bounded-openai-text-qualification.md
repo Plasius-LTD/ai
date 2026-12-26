@@ -1,7 +1,7 @@
 # TDR 0004: Bounded OpenAI text qualification
 
-Work: ai#82, site Story2672 / Feature2606. Rollout:
-`harmony.actor.services.enabled`, still disabled. See ADR0011.
+Work: ai#82 / ai#85. See ADR0011. Host rollout and application policy stay outside
+the transport; credentials and publication never activate application services.
 
 The client implements three canonical HTTPS endpoints under `api.openai.com/v1`:
 Responses text, Responses input-token counting and account model listing. The
@@ -22,8 +22,9 @@ exclude credentials, raw errors and provider diagnostic bodies.
 The host must freeze the counted request, intersect account availability with
 reviewed capability/pricing metadata and atomically reserve maximum priced cost
 before generation. Metadata freshness, model aliases, pricing/context limits,
-the durable $100 UTC-calendar-month ledger, concurrency, external spend visibility
-and TTS accounting belong to routing/host integration. Count and generation use
+the site-configured UTC-calendar-month allowance, concurrency, external spend
+visibility and voice accounting belong to routing/host integration. Actual
+model/voice choices, usage policy and all private configuration stay site-owned. Count and generation use
 the same original host allowance, and a count does not authorize a model call.
 
 The tests use synthetic keys, responses, streams and timers. They establish no

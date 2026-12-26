@@ -8,7 +8,7 @@ Add `createOpenAIResponsesClient` alongside the existing OpenAI capability
 adapter. The legacy adapter remains compatible. Its chat-completions contract
 does not provide role-preserving history, project binding, a whole-body deadline
 or Responses completion status, so the new text protocol has its own explicit
-bounded contract in the same public package. Do not copy it into Hearthward.
+bounded contract in the same public package for reuse by consuming applications.
 
 The host supplies credentials through a callback, an explicit selected model,
 bounded messages, output-token allowance, original monotonic deadline and abort
@@ -35,13 +35,14 @@ durable project/month budget. Reserve maximum priced cost before any dispatch.
 An attempted transport, refusal, timeout or malformed reply may still be billed;
 the client never claims that cancellation makes a reservation refundable.
 
-The user authorized automatic selection across suitable available models under
-a $100 calendar-month ceiling. Hosted actor services remain disabled. Local
-fixture configuration does not authorize production access. Model fidelity
-changes neither actor identity/memory nor game authority. Keep >=0.90 calibrated
-confidence, the original full 250 ms action admission and accuracy gates intact;
-dialogue is a separate asynchronous stage. Protocol tests establish no model
-quality, provider credit balance or real recognition latency.
+Actual model/voice choices and usage are site specialities. Keep their catalogue,
+character policy, prices and spending values in private server/operator
+configuration. Public packages provide generic mechanisms; they must contain no
+real credentials, account identifiers or application policy defaults. The
+client reads no environment variables implicitly. Model fidelity never changes
+application identity, memory, knowledge or authority. Applications retain their
+own confidence, accuracy and latency gates. Protocol tests establish no model
+quality, provider credit balance or live service latency.
 
 ## Validation
 

@@ -37,7 +37,10 @@ The client caps input at 96 KiB/64 messages, response bodies at 1 MiB and accept
 text at 12,000 characters. It disables redirects, retries, tools and API storage.
 The requested remaining allowance cannot exceed the 120-second transport ceiling.
 
-The host chooses a suitable model using reviewed pricing/capability metadata and
+Model/voice choices, usage rules, catalogue, spending allowance and credentials
+are site specialities and stay in private server/operator configuration. This
+package supplies transport mechanics and has no application routing defaults or
+automatic environment loader. The host chooses a suitable model using reviewed pricing/capability metadata and
 account availability. Count the exact immutable input, reserve maximum priced
 input/output cost in the shared project/month budget, then invoke generation.
 Successful responses include actual token usage. `dispatch: "attempted"` may be
