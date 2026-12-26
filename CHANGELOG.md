@@ -9,6 +9,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.5.1] - 2026-12-26
+
+- **Added**
   - Focused `@plasius/ai/openai-text` ESM/CJS and declaration exports for server
     clients without legacy UI/React imports; root exports remain compatible (#85).
 
@@ -397,7 +411,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.5.1...HEAD
 [1.0.4]: https://github.com/Plasius-LTD/ai/releases/tag/v1.0.4
 [1.1.14]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.14
 [1.1.15]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.15
@@ -434,3 +448,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.4.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.4.0
 [1.4.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.4.1
 [1.5.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.0
+[1.5.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.1
