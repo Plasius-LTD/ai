@@ -482,3 +482,8 @@ are prepared in the repository-only experiment module. They preserve complete
 original requests, menus and all expected fields while testing clearer static
 instructions. Their recognition accuracy and token/latency cost remain unmeasured;
 CPU preparation supplies no model execution or actor activation permission.
+
+The [paired probe adapter](docs/design/semantic-context-probe-preparation.md)
+reuses the frozen model/evaluator to compare control and both prefixes on the
+same60 public requests. Its sealed study is prepared with pending resource
+admission; actual recognition and token/latency results remain unmeasured.

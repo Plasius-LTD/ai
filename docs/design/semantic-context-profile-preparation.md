@@ -76,6 +76,12 @@ present, including the new module. TypeScript statements89.76%;80% gates stay.
 
 ## Remaining execution gates
 
+The [full saved-checkpoint baseline](semantic-full-development-20261227.md) has
+since completed and failed. A [separate paired probe adapter](semantic-context-probe-preparation.md)
+is now CPU-prepared for the inference-only variants; retrained C arms still
+require their own admission. The preparation-time pending state below remains
+historical context, not a claim that the completed baseline is still missing.
+
 The previous45-minute GPU reservation expired. The prepared evaluation-only
 execution3 can replay all3000 public rows using the saved3000-update checkpoint,
 without retraining, but requires a new known exclusive window. Its first249-row

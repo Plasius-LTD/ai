@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a repository-only sealed paired-context probe adapter reusing the frozen
+  runtime/evaluator/owned resource guard, with baseline/closure drift checks,
+  literal raw outcomes and interruption/load-failure regressions (#72).
+
 - Record the complete3,000-request saved-checkpoint replay and its cancellation,
   clear-command and latency failures; preregister paired frozen-weight context
   probes without changing qualification gates or activating actors (#72).
