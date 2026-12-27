@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the exclusive-window semantic-factor experiment, completed3,000-update
+  checkpoint and failed partial-development comparison; preserve interruptions,
+  cancellation/phrasing regressions and unchanged confidence/deadline gates (#72).
+
 - Add repository-only sealed semantic-factor study tooling for preserved-checkpoint padding
   diagnostics and a fixed training horizon, with explicit resource-window guards,
   immutable execution evidence and truthful compute accounting; no model is

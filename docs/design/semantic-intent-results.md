@@ -4,6 +4,12 @@ Work remains in progress under [ai#72](https://github.com/Plasius-LTD/ai/issues/
 and [ai-game#154](https://github.com/Plasius-LTD/ai-game/issues/154).
 No production semantic model is qualified or enabled.
 
+The [27 December controlled continuation](semantic-factor-window-20261227.md)
+completed3,000 training updates. On the same249-row public-development prefix,
+complete-intent accuracy improved5→116, but66 requests missed250ms and every
+cancellation still proposed ACT. The evaluation is partial and unqualified;
+the original failures below remain preserved.
+
 ## Public host checks
 
 The deterministic catalogue contains exactly 10,000 known spells, 5,000 known

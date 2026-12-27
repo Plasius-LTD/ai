@@ -466,3 +466,9 @@ under [ADR0006](docs/adrs/adr-0006-agentic-foundation-contracts-and-package-fami
 [ADR0014](docs/adrs/adr-0014-semantic-research-outside-published-foundation.md) records
 the research boundary. Real model work still requires the confirmed resource
 window and the unchanged full250ms/.90/accuracy gates.
+
+The [27 December public-development experiment](docs/design/semantic-factor-window-20261227.md)
+completed the fixed3,000-update run and retained an interrupted249-row evaluation.
+Recognition improved, but cancellation, clear-command and latency failures still
+block qualification. All actor flags remain off; the saved checkpoint allows a
+full development replay without repeating training.
