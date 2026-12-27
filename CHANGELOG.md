@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record G's complete retained/compositional comparison: observed authority and
+  uncertainty cases pass, but active binding/timing still fail; preserve all
+  three failed parameter blends and declare full causal-padding validation (#72).
+
 - Add isolated causal shape-bucket timing probes with complete control/model
   binding, unchanged request/query mappings, truthful padding/forward counts and
   score/decision comparisons; keep accuracy and rollout gates unchanged (#72).

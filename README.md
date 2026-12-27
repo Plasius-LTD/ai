@@ -520,19 +520,24 @@ keeps one original row and one literalF row per four-row mode group, then author
 two compositional variants. Its37training families include short/long cancelled
 orders, history, information, current permission and effect references. The
 originalF source/data/model/journal remain frozen. New source contracts pass;
-exact source CI passed and fixed-planG training is running. Its model quality
-remains unmeasured until complete evaluation.
+exact source CI passed. The [complete G comparison](docs/design/semantic-retained-factor-g-results-20261227.md)
+finished at 2,692/3,000 exact intents, with all observed cancellation/history/
+unspecified cases correct. Its 304 wrong raw ACT proposals, four withheld clear
+actions and 983 deadline misses still fail qualification.
 
 [Fixed parameter-blend probes](docs/design/semantic-parameter-blend-preparation.md)
 are also CPU-prepared for afterG completes. Three predeclared blends of completed
 B/F trainable tensors test retention of their different strengths. Each is an
 explicit untrained intervention with25sealed source paths and one backbone per
-request. The same60known public cases per arm are comparison probes; all wrong
-and late outputs remain failures. No actor activation or qualification is implied.
+request. [All three completed probes](docs/design/semantic-parameter-blend-results-20261227.md)
+failed at 12/60, 11/60 and 30/60 exact intents; none is retained. All wrong and
+late outputs remain failures. No actor activation or qualification is implied.
 
 [Causal shape-bucket probes](docs/design/semantic-shape-bucket-preparation.md)
 are CPU-validated for the next timing comparison. They append future padding to
 32- or 64-token boundaries, preserve complete requests and query positions, and
 compare scores and every field/intent decision with G's full control record.
-Both probes wait for G's complete evaluation and the serial blend probes. All
-deadline misses still count; these adapters do not measure a full host SLA.
+Both 60-case probes completed with identical score vectors/decisions and zero
+deadline misses. The [declared complete bucket32 comparison](docs/design/semantic-bucket32-full-declaration.md)
+is running. All deadline misses still count; these adapters do not measure a
+full host SLA or qualify the failed semantic model.
