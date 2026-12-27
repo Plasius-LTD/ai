@@ -14,6 +14,14 @@ focused text client and every existing API. Reuse the same implementation and
 wire versions; do not copy validators, alias Node builtins, relax types or stub
 providers in consumers. No runtime dependency or provider call is added.
 
+The requirements-first strict focused type consumers also reveal an indirect
+Buffer dependency: the adaptive rollout type imports the foundation barrel,
+which imports provider capability types. Move the existing rollout evaluator and
+fallback constants/types and `AIRolloutControl` unchanged into a pure leaf.
+Reexport them from foundation to preserve the root API; import the leaf type from
+the adaptive contract. This removes that declaration dependency without adding
+dummy Node/UI declarations, `skipLibCheck` or duplicate policy types.
+
 Qualification uses actual package self-references in fresh ESM/CJS processes,
 rejects provider/UI/Node-only runtime imports, compiles strict focused consumers
 without UI types and verifies packed entry files. Run all existing tests and

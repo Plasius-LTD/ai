@@ -3,8 +3,10 @@
 1. Record the upstream packaging gap under Story2665 / Feature2606 and assign the
    active Task in the Project before source changes.
 2. Derive a failing manifest/self-reference test for the absent focused entry.
-3. Add only the export map for the already built adaptive-intent module; no new
-   parser, recogniser, action executor, provider, key or model policy.
+3. Add the export map for the already built adaptive-intent module. Extract its
+   existing rollout type/constants into a pure leaf and preserve the foundation
+   reexports, fixing the independently failing strict browser type consumers.
+   No new parser, recogniser, action executor, provider, key or model policy.
 4. Build both module formats. Exercise actual focused ESM and CJS imports in fresh
    processes with UI/provider/Node-only imports prohibited. Compile strict focused
    ESM/CJS consumers without React types; inspect the actual pack file list.
