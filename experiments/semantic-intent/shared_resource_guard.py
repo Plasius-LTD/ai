@@ -6,7 +6,7 @@ import subprocess
 import time
 
 
-def validate_budget(budget, now_ms):
+def validate_budget(budget, now_ms, max_duration_ms=600000):
     keys = {"id", "mode", "authorizationRef", "startUtcMs", "endUtcMs"}
     if not isinstance(budget, dict) or set(budget) != keys or budget["mode"] != "shared":
         raise ValueError("Explicit shared-resource operator budget required")
@@ -15,17 +15,19 @@ def validate_budget(budget, now_ms):
     values = [now_ms, budget["startUtcMs"], budget["endUtcMs"]]
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in values):
         raise ValueError("Finite budget clocks required")
-    if not 0 <= budget["startUtcMs"] <= now_ms < budget["endUtcMs"] or not 0 < budget["endUtcMs"] - budget["startUtcMs"] <= 600000:
+    if type(max_duration_ms) is not int or not 0 < max_duration_ms <= 4500000:
+        raise ValueError("Declared bounded phase limit required")
+    if not 0 <= budget["startUtcMs"] <= now_ms < budget["endUtcMs"] or not 0 < budget["endUtcMs"] - budget["startUtcMs"] <= max_duration_ms:
         raise ValueError("Current bounded operator budget required; not an exclusive reservation")
     return budget["endUtcMs"] - now_ms
 
 
 def run_guarded(command, budget, sealed, verify_sources, stop_owned, processes,
                 clock=time.time, monotonic=time.monotonic, starter=subprocess.Popen,
-                sleep=time.sleep, observe=None):
+                sleep=time.sleep, observe=None, budget_limit_ms=600000):
     budget = copy.deepcopy(budget)
     start = clock() * 1000
-    remaining = validate_budget(budget, start)
+    remaining = validate_budget(budget, start, budget_limit_ms)
     verify_sources(sealed)
     deadline = monotonic() + remaining / 1000
     child = starter(command, start_new_session=True)

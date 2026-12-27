@@ -490,15 +490,25 @@ interpretations of cancellation. These remain failed public-development results.
 [Controlled role-context profiles](docs/design/semantic-context-profile-preparation.md)
 are prepared in the repository-only experiment module. They preserve complete
 original requests, menus and all expected fields while testing clearer static
-instructions. Their recognition accuracy and token/latency cost remain unmeasured;
-CPU preparation supplies no model execution or actor activation permission.
+instructions. The completed shared comparison below records their failed
+inference-only results; neither profile is promoted or enables actors.
 
 The [paired probe adapter](docs/design/semantic-context-probe-preparation.md)
 reuses the frozen model/evaluator to compare control and both prefixes on the
-same60 public requests. Its sealed study is prepared with pending resource
-admission; actual recognition and token/latency results remain unmeasured.
+same60 public requests. The [completed shared results](docs/design/semantic-shared-paired-results-20261227.md)
+retain every wrong/late result: control29/60, both prefixes22/60 exact intents.
 
 The [first paired admission window](docs/design/semantic-paired-admission-20261227.md)
 produced no model scores: two preflight resource stops and an unnecessary
 coordination wait are retained. The retry procedure is clarified while preserving
-the resource guard and all qualification gates.
+the historical evidence and all qualification gates. Current functional work
+uses the user's shared-resource direction; other processes do not veto work.
+
+[Training-language coverage](docs/design/semantic-language-trial-preparation.md)
+is the next isolated factor. The repository-only generator preserves all labels,
+menus and knowledge, authors22 training constructions, and copies the original
+3000development rows byte-for-byte. Its sealed controller reuses the frozen
+trainer/evaluator, starts from the original base and retains3000fixed updates.
+Shared operator limits are75minutes for training and20minutes for evaluation;
+inference probes retain the10minute default. Model quality is unmeasured until
+actual execution; no actor flag or qualification gate changes.

@@ -22,6 +22,13 @@ class SharedResourceGuardTests(unittest.TestCase):
             def poll(self):return codes.pop(0) if len(codes)>1 else codes[0]
         return Child()
 
+    def test_declared_training_limit_does_not_relax_default_inference_budget(self):
+        long={**self.budget(),'endUtcMs':4501000}
+        with self.assertRaises(ValueError):guard.validate_budget(long,2000)
+        self.assertEqual(guard.validate_budget(long,2000,4500000),4499000)
+        for cap in [None,True,0,-1,4500001]:
+            with self.assertRaises(ValueError):guard.validate_budget(long,2000,cap)
+
     def test_foreign_python_is_recorded_without_blocking_or_filtering_inventory(self):
         child=self.child([None,None,0]);start=Mock(return_value=child);stop=Mock();verify=Mock();events=[]
         rows={99:{'pid':99,'ppid':1,'comm':'Python','commDigest':'digest','candidate':True}}

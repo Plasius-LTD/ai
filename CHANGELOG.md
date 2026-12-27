@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an isolated training-language factor with22 public constructions,
+  unchanged semantic labels/class balance/development bytes, sealed frozen
+  trainer/evaluator reuse and bounded shared execution; no runtime phrase rule,
+  private-bank access, actor activation or qualification change (#72).
+
 - Record the completed shared-resource paired comparison: both inference-only
   prefixes regress complete-intent accuracy; retain the control, all raw failures
   and unchanged rollout/confidence/deadline/accuracy gates (#72).

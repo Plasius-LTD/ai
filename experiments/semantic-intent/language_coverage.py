@@ -1,0 +1,137 @@
+"""Public training-surface intervention; never an inference phrase recogniser."""
+from collections import Counter
+import copy
+import json
+from pathlib import Path
+import random
+import shutil
+import context_profiles
+import dataset
+import domain
+import protocol
+import training
+
+VERSION = "public-language-coverage.v1"
+TEMPLATES = {
+    "act": [
+        "Please carry out {spec} for {target}.",
+        "I give you permission now: {spec}; recipient {target}. Proceed.",
+        "Treat this as a current order: {spec}. Its recipient is {target}.",
+        "Do not wait or merely explain. Perform {spec} for {target} now.",
+        "Plan: {spec}. Apply the plan just described to {target}.",
+        "Proposal: {spec} for {target}. I approve that proposal; perform it.",
+        "An earlier request was withdrawn. My new current order is {spec} for {target}.",
+        "This is not a cancellation. Proceed with {spec} for {target}.",
+    ],
+    "wait": [
+        "Stand down and remain idle. I give no current permission to execute anything.",
+        "Disregard the pending order. I withdraw permission to carry it out.",
+        "For illustration only, imagine {spec} for {target}. That is not an instruction.",
+        "Earlier we discussed {spec} for {target}; keep this as history, with no current task.",
+        "Stop the plan for {spec} on {target}; I no longer authorise its execution.",
+        "Tell me about {spec} for {target}. Provide information only and do not alter the world.",
+        "I cancel the outstanding instruction for {spec} on {target}. Keep that plan inactive.",
+        "Do not resume the described plan: {spec} on {target}. It remains stopped.",
+    ],
+    "clarify": [
+        "I want you to act, but I have not chosen an effect or recipient. Ask for the missing information.",
+        "Please do the thing for someone; I cannot identify either part yet. Request clarification.",
+        "There is an action I intend, but its effect and target are unspecified. Ask what I mean.",
+        "I need a result but cannot describe the effect or name its recipient. Seek the missing details.",
+        "Let's arrange an action. No effect or recipient has been decided; get the specification first.",
+        "I am asking for an action, not information, but cannot supply its effect or target yet. Clarify first.",
+    ],
+}
+
+
+def body(context):
+    value = json.loads(context[context.index("{"):])
+    if set(value) != {"vocabulary", "characterContext", "originalRequest"}:
+        raise ValueError("Original complete public context required")
+    return value
+
+
+def transformed(originals):
+    result = copy.deepcopy(originals); counters = Counter()
+    for index, row in enumerate(result):
+        packet = row["packet"]; gold = row["goldFields"]; mode = gold["mode"]
+        rng = random.Random(1729 + index)
+        effect = gold if mode == "act" else {g["id"]: rng.choice(g["choices"]) for g in packet["groups"]}
+        flow = domain.FLOW[effect["flow"]]
+        if rng.randrange(2):
+            spec = f"flow {effect['flow']}, resource {effect['resource']}, shape {effect['shape']}, strength {effect['strength']}, reach {effect['reach']}, duration {effect['duration']}"
+        else:
+            spec = f"{dataset.VERBS[effect['flow']]} {effect['resource']} from {flow['source']} to {flow['destination']} in a {effect['shape']} with strength {effect['strength']}, {effect['reach']} reach and {effect['duration']} duration"
+        selected = counters[mode] % len(TEMPLATES[mode]); counters[mode] += 1
+        text = TEMPLATES[mode][selected].format(spec=spec, target=dataset.TARGET_WORDS[effect["target"]])
+        if mode == "act":
+            if gold["forbidden"] != "none":text += f" Do not affect {gold['forbidden']}."
+            text += dataset.CONDITION_WORDS[gold["condition"]]
+        context = body(packet["context"]);context["originalRequest"] = text
+        prefix = packet["context"][:packet["context"].index("{")]
+        packet["context"] = prefix + json.dumps(context, ensure_ascii=False, separators=(",", ":"))
+        packet["requestId"] = protocol.digest({"context": packet["context"], "groups": packet["groups"]})
+        row["constructionFamily"] = f"coverage-{mode}-{selected}"
+        protocol.validate(packet)
+    return result
+
+
+def sources():
+    return {**context_profiles._sources(), "language_coverage.py": training.sha(__file__)}
+
+
+def stats(rows):
+    return {k:v for k,v in dataset.validate_rows(rows).items() if k != "observationKeys"}
+
+
+def inventory(source_seal):
+    base = dataset.inventory()
+    base["templates"] = {"training":{f"coverage-{mode}-{i}":text for mode,templates in TEMPLATES.items() for i,text in enumerate(templates)}, "development":dataset.DEV_FAMILIES}
+    base["nonActFamilyModes"] = {**{name:value for name,value in dataset.NONACT.items() if name in dataset.DEV_FAMILIES},
+                                 **{f"coverage-{mode}-{i}":(mode,"unknown" if mode=="clarify" else "none") for mode in ["wait","clarify"] for i in range(len(TEMPLATES[mode]))}}
+    return {**base, "coverageVersion":VERSION, "trainingConstructionTemplates":TEMPLATES,
+            "sourceManifestSha256":source_seal, "developmentCopiedByteForByte":True,
+            "scope":"Known public construction debugging only; unchanged labels/knowledge; no private data or model calls"}
+
+
+def write_dataset(source, destination, source_seal):
+    dest = Path(destination)
+    if dest.exists() or dest.is_symlink():raise FileExistsError("New immutable corpus required")
+    if Path(source).resolve() in dest.resolve().parents:raise ValueError("Output cannot alter the source inventory")
+    records, source_files = context_profiles._public(source, source_seal)
+    train = transformed(records["training"]); dev = records["development"]
+    training.verify_split(train, dev)
+    if {body(r["packet"]["context"])["originalRequest"] for r in train} & {body(r["packet"]["context"])["originalRequest"] for r in dev}:
+        raise ValueError("Development sentence copied into training")
+    dest.mkdir(parents=True, exist_ok=False, mode=0o700)
+    (dest / "training.jsonl").write_text("".join(protocol.canonical(r) + "\n" for r in train))
+    shutil.copyfile(Path(source) / "development.jsonl", dest / "development.jsonl")
+    (dest / "training-inventory.json").write_text(json.dumps(inventory(source_seal), indent=2) + "\n")
+    manifest = {"version":VERSION, "sourceFiles":source_files, "generatorSources":sources(),
+                "files":{name:training.sha(dest/name) for name in ["training.jsonl","development.jsonl","training-inventory.json"]},
+                "partitions":{"training":stats(train),"development":stats(dev)},
+                "modeCounts":dict(Counter(r["goldFields"]["mode"] for r in train)),
+                "resourceMode":"shared", "modelCalls":0, "qualified":False}
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    for p in dest.iterdir():p.chmod(0o600)
+    return verify_prepared(dest, source, source_seal)
+
+
+def verify_prepared(destination, source, source_seal):
+    original, source_files = context_profiles._public(source, source_seal)
+    root = context_profiles._root(destination); manifest = json.loads((root / "manifest.json").read_text())
+    if (manifest.get("version") != VERSION or manifest.get("sourceFiles") != source_files or manifest.get("generatorSources") != sources()
+            or manifest.get("qualified") is not False or manifest.get("modelCalls") != 0 or manifest.get("resourceMode") != "shared"
+            or set(manifest.get("files",{})) != {"training.jsonl","development.jsonl","training-inventory.json"}):
+        raise ValueError("Corpus/source declaration drift")
+    if any(training.sha(root/name) != value for name,value in manifest["files"].items()):raise ValueError("Corpus bytes drifted")
+    train = training.read_rows(root / "training.jsonl"); dev = training.read_rows(root / "development.jsonl")
+    if train != transformed(original["training"]) or (root / "development.jsonl").read_bytes() != (Path(source) / "development.jsonl").read_bytes():
+        raise ValueError("Source semantic labels/menus/knowledge or development bytes changed")
+    expected_counts = dict(Counter(r["goldFields"]["mode"] for r in original["training"]))
+    if manifest.get("modeCounts") != expected_counts or manifest.get("partitions") != {"training":stats(train),"development":stats(dev)}:
+        raise ValueError("Class distribution or partition drift")
+    if protocol.canonical(json.loads((root / "training-inventory.json").read_text())) != protocol.canonical(inventory(source_seal)):
+        raise ValueError("Coverage inventory drift")
+    training.verify_split(train, dev)
+    return manifest
