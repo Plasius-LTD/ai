@@ -8,6 +8,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.6.0] - 2026-12-27
+
 - Expose a focused `@plasius/ai/adaptive-intent` entry, reusing existing pure
   contracts and helpers without loading UI or provider modules. Isolate the
   shared rollout type vocabulary so strict browser consumers need no Node
@@ -421,7 +435,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.6.0...HEAD
 [1.0.4]: https://github.com/Plasius-LTD/ai/releases/tag/v1.0.4
 [1.1.14]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.14
 [1.1.15]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.15
@@ -459,3 +473,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.4.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.4.1
 [1.5.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.0
 [1.5.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.1
+[1.6.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.6.0
