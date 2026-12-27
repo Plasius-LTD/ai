@@ -473,6 +473,10 @@ Recognition improved, but cancellation, clear-command and latency failures still
 block qualification. All actor flags remain off; the saved checkpoint allows a
 full development replay without repeating training.
 
+The [complete 3,000-request replay](docs/design/semantic-full-development-20261227.md)
+has now finished:1,400 exact intents,1,042 deadline misses and500 incorrect ACT
+interpretations of cancellation. These remain failed public-development results.
+
 [Controlled role-context profiles](docs/design/semantic-context-profile-preparation.md)
 are prepared in the repository-only experiment module. They preserve complete
 original requests, menus and all expected fields while testing clearer static

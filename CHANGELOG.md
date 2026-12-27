@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the complete3,000-request saved-checkpoint replay and its cancellation,
+  clear-command and latency failures; preregister paired frozen-weight context
+  probes without changing qualification gates or activating actors (#72).
+
 - Prepare two repository-only role-context instruction variants with sealed
   public-source/output identities, unchanged request/label oracles and CPU
   drift/overwrite regressions; model accuracy remains unmeasured and flags off (#72).
