@@ -1,5 +1,22 @@
 # @plasius/ai
 
+Portable intent consumers can import pure contracts and helpers from
+`@plasius/ai/adaptive-intent` in ESM, CommonJS and strict browser TypeScript. See
+[ADR0013](docs/adrs/adr-0013-pure-adaptive-intent-entry.md) and
+[TDR0005](docs/tdrs/tdr-0005-pure-intent-entry-qualification.md).
+The existing root API remains compatible; host authority, service rollout,
+calibrated confidence and full admission deadlines remain required.
+
+```ts
+import { parseAdaptiveResolvedPlan, assessAdaptiveFreshness } from "@plasius/ai/adaptive-intent";
+import type { AdaptiveResolvedPlan } from "@plasius/ai/adaptive-intent";
+```
+
+This entry performs no model calls and does not authenticate evidence, authorize
+actions or activate the remote service flag. The package retains its legacy UI
+dependencies for existing root consumers; the focused runtime import and its
+declarations do not load them.
+
 [![npm version](https://img.shields.io/npm/v/@plasius/ai.svg)](https://www.npmjs.com/package/@plasius/ai)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/Plasius-LTD/ai/ci.yml?branch=main&label=build&style=flat)](https://github.com/Plasius-LTD/ai/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/codecov/c/github/Plasius-LTD/ai)](https://codecov.io/gh/Plasius-LTD/ai)

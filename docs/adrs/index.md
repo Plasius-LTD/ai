@@ -12,3 +12,4 @@
 - [ADR 0010: Evidence origin and withdrawal assessment](./adr-0010-evidence-origin-and-withdrawal-assessment.md)
 - [ADR 0011: Bounded OpenAI text and account model discovery](./adr-0011-bounded-openai-text-and-model-discovery.md)
 - [ADR 0012: Focused server text entry](./adr-0012-focused-server-text-entry.md)
+- [ADR0013: Pure adaptive intent entry](./adr-0013-pure-adaptive-intent-entry.md)

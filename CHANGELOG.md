@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Expose a focused `@plasius/ai/adaptive-intent` entry, reusing existing pure
+  contracts and helpers without loading UI or provider modules. Isolate the
+  shared rollout type vocabulary so strict browser consumers need no Node
+  declarations; retain foundation/root APIs and all wire versions (#89).
+
 - Clarify that actual model/voice choices, usage policy, spending values and
   credentials remain private host configuration; public client documentation
   describes generic mechanisms without application defaults.
