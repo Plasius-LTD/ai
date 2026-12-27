@@ -511,12 +511,14 @@ menus and knowledge, authors22 training constructions, and copies the original
 trainer/evaluator, starts from the original base and retains3000fixed updates.
 Shared operator limits are75minutes for training and20minutes for evaluation;
 inference probes retain the10minute default. FactorF completed its fixed training
-plan; its full public-development evaluation is in progress and already fails
-the unchanged gates. No actor flag or qualification gate changes.
+plan and [full public-development evaluation](docs/design/semantic-language-factor-f-results-20261227.md):
+1794/3000exact intents,736wrong raw ACT proposals and1028deadline misses. The
+authority regressions fail unchanged gates. No actor flag or qualification gate changes.
 
 The [retained/compositional comparison](docs/design/semantic-retained-trial-preparation.md)
 keeps one original row and one literalF row per four-row mode group, then authors
 two compositional variants. Its37training families include short/long cancelled
 orders, history, information, current permission and effect references. The
 originalF source/data/model/journal remain frozen. New source contracts pass;
-actualG model quality remains unmeasured pending exact source CI and execution.
+exact source CI passed and fixed-planG training is running. Its model quality
+remains unmeasured until complete evaluation.

@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record FactorF's complete3000-request failed comparison: better references/
+  indirect orders, regressed history/authority, all raw wrong/late proposals
+  preserved; continue the separately sealed retained/compositional trial (#72).
+
 - Prepare a separately sealed retained/compositional training comparison with
   literal original/F rows, varied authority language and unchanged development
   oracles; reject conflicting cached authorship modules before loading (#72).
