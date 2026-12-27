@@ -487,3 +487,8 @@ The [paired probe adapter](docs/design/semantic-context-probe-preparation.md)
 reuses the frozen model/evaluator to compare control and both prefixes on the
 same60 public requests. Its sealed study is prepared with pending resource
 admission; actual recognition and token/latency results remain unmeasured.
+
+The [first paired admission window](docs/design/semantic-paired-admission-20261227.md)
+produced no model scores: two preflight resource stops and an unnecessary
+coordination wait are retained. The retry procedure is clarified while preserving
+the resource guard and all qualification gates.

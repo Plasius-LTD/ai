@@ -69,3 +69,20 @@ warmup, per-request retry or score cache. The original >=.90 independently
 calibrated complete binding/full250ms/100%-clear/zero-wrong raw action/target/
 dispatch checks stay unchanged. No private bank, fit, paid provider, voice,
 world action, publication or activation is authorised by CPU preparation.
+
+## Admission retries and coordination
+
+A request to pause another session is coordination, not a new approval gate.
+While an explicitly granted window is still valid, observed clearance of the
+foreign process and completed owned cleanup may support a fresh immutable
+admission under the unchanged guard. Do not infer a pause answer from silence;
+use the existing authorisation and new process evidence as separate facts.
+
+For a zero-score stop during CPU preflight, permit at most three immutable
+admission attempts per granted window, with a fresh clearance observation before
+each retry. This is not a per-request model retry: retain every stopped epoch,
+and never silently repeat a scored request, use a cached score, relabel repeated
+data fresh, filter/exempt unknown processes, stop others' jobs, extend a deadline
+or change any guard/accuracy condition. If attempts or time run out, preserve
+the outcome and prepare the next pending study. An expired window needs a new
+grant; a late pause response does not renew it.

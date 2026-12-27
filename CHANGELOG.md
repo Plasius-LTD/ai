@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain two zero-score paired admission stops and correct an unnecessary
+  coordination approval gate; bound fresh admissions within an existing valid
+  window without changing the resource guard or model qualification (#72).
+
 - Add a repository-only sealed paired-context probe adapter reusing the frozen
   runtime/evaluator/owned resource guard, with baseline/closure drift checks,
   literal raw outcomes and interruption/load-failure regressions (#72).
