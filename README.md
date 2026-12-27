@@ -404,3 +404,8 @@ GitHub-hosted `production` CD job.
 ## License
 
 MIT
+
+Controlled public semantic-factor experiments remain unqualified; see
+[TDR0003](docs/tdrs/tdr-0003-public-factor-execution.md) and the
+[CPU preparation/resource-window guide](https://github.com/Plasius-LTD/ai/blob/codex/semantic-intent-30k-learning/experiments/semantic-intent/README.md).
+Independent model/host accuracy, confidence and250ms gates remain held.

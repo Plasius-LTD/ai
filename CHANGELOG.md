@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add sealed public semantic-factor study tooling for preserved-checkpoint padding
+  diagnostics and a fixed training horizon, with explicit resource-window guards,
+  immutable execution evidence and truthful compute accounting; no model is
+  qualified or enabled by these CPU checks (#72).
+
 - **Added**
   - Add provider-independent semantic intents, full-catalogue effect matching, bounded resolution and verified automatic resolver learning under the default-off actor-services flag.
   - Add full 30,000-entry compositional catalogue checks, correction regressions and isolated semantic-model development protocols.
