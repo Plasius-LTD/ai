@@ -21,7 +21,7 @@ research branch/commits, all five pilot files, checkpoint/data, pending study an
 seals without modification. Do not execute models or create a resource-window
 confirmation. All model work still requires TDR0002's confirmed exclusive window.
 
-Keep the seven semantic prototype TypeScript modules under
+Keep the six semantic prototype TypeScript modules under
 experiments/semantic-intent/runtime, alongside the existing research tools, rather
 than src or any published export. Keep every original deterministic oracle and
 Python CPU test; adjust only module import paths to the existing pure foundation.
