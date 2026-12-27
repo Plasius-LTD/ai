@@ -529,3 +529,10 @@ B/F trainable tensors test retention of their different strengths. Each is an
 explicit untrained intervention with25sealed source paths and one backbone per
 request. The same60known public cases per arm are comparison probes; all wrong
 and late outputs remain failures. No actor activation or qualification is implied.
+
+[Causal shape-bucket probes](docs/design/semantic-shape-bucket-preparation.md)
+are CPU-validated for the next timing comparison. They append future padding to
+32- or 64-token boundaries, preserve complete requests and query positions, and
+compare scores and every field/intent decision with G's full control record.
+Both probes wait for G's complete evaluation and the serial blend probes. All
+deadline misses still count; these adapters do not measure a full host SLA.

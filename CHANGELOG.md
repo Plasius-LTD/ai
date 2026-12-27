@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add isolated causal shape-bucket timing probes with complete control/model
+  binding, unchanged request/query mappings, truthful padding/forward counts and
+  score/decision comparisons; keep accuracy and rollout gates unchanged (#72).
+
 - Prepare three separately sealed untrained B/F parameter-interpolation probes
   with exact component controls, one-backbone evaluation, raw failure retention
   and CPU arithmetic/identity/cleanup regressions; actual probes awaitG (#72).
