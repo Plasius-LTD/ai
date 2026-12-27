@@ -463,6 +463,11 @@ under the user's direction. Other processes are recorded without blocking work;
 source/time/owned-cleanup controls and all model qualification gates remain.
 No reserved-window or process-pause confirmation is required for these trials.
 
+The [completed shared comparison](docs/design/semantic-shared-paired-results-20261227.md)
+scored29/60 complete intents for control and22/60 for each instruction variant.
+Other candidate processes did not block it. Both variants remain rejected;
+training-language coverage is the next controlled factor.
+
 The full-catalogue semantic prototype is in `experiments/semantic-intent/runtime`,
 excluded from published source/builds/exports. Its CPU tests preserve the original
 matching, target, confidence and correction oracles. This is neither a released

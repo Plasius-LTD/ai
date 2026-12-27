@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the completed shared-resource paired comparison: both inference-only
+  prefixes regress complete-intent accuracy; retain the control, all raw failures
+  and unchanged rollout/confidence/deadline/accuracy gates (#72).
+
 - Run functional intent probes under an explicitly shared-resource policy by
   user direction: observe other processes without aborting, retain operator
   budgets/source integrity/owned cleanup and every accuracy/deadline failure (#72).
