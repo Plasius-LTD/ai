@@ -1,4 +1,4 @@
-import type { AIRolloutControl } from "./agentic-foundation.js";
+import type { AIRolloutControl } from "./rollout-control.js";
 
 /** First additive adaptive-intent wire contract; it is not a runtime release. */
 export const ADAPTIVE_INTENT_VERSION = "1.0.0" as const;

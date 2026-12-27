@@ -1,6 +1,7 @@
 # ADR0013: Pure adaptive intent entry
 
-Status: Proposed. Parent Story2665 / Feature2606 / Epic2602. Inherit
+Status: Implemented for Task89; CI/release qualification pending. Parent
+Story2665 / Feature2606 / Epic2602. Inherit
 `harmony.actor.services.enabled`, evaluated by the host and default-disabled.
 
 Portable actor consumers need the existing typed intent contracts, strict parsers

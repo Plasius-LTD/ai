@@ -1,4 +1,6 @@
 import type { AICapability } from "./platform/index.js";
+import type { AIRolloutControl } from "./rollout-control.js";
+export * from "./rollout-control.js";
 
 const TASK_KIND_SEGMENT_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TASK_KIND_PATTERN =
@@ -34,26 +36,6 @@ export type AIFeatureFlagKey =
 export type AIFeatureFlagSnapshot = Readonly<
   Record<string, boolean | undefined>
 >;
-
-export const AI_ROLLOUT_EVALUATORS = [
-  "remote-flag-service",
-  "host-application",
-  "break-glass-env",
-] as const;
-
-export type AIRolloutEvaluator = (typeof AI_ROLLOUT_EVALUATORS)[number];
-
-export const AI_ROLLOUT_FALLBACK_MODES = ["fail-closed", "fail-open"] as const;
-
-export type AIRolloutFallbackMode =
-  (typeof AI_ROLLOUT_FALLBACK_MODES)[number];
-
-export interface AIRolloutControl {
-  featureFlag: string;
-  evaluator: AIRolloutEvaluator;
-  defaultEnabled: boolean;
-  fallbackMode: AIRolloutFallbackMode;
-}
 
 export interface AIRolloutDecision extends AIRolloutControl {
   enabled: boolean;
