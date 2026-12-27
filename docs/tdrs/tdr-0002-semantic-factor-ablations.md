@@ -2,6 +2,10 @@
 
 Status: proposed experiments; no qualified model or confidence fit.
 
+Resource policy update: [TDR0008](tdr-0008-shared-resource-functional-trials.md)
+supersedes the exclusive-window/Python-presence prerequisite for functional
+trials by user direction. Historical controlled runs remain unchanged.
+
 The 200-update public development checkpoint failed interpretation and latency
 gates. Preserve its model, data, source identities, interrupted raw prefix and
 the earlier zero-shot baseline. Do not consume independent calibration/final

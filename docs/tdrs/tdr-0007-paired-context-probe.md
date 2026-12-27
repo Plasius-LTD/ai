@@ -2,6 +2,10 @@
 
 Task ai72 / qualification ai-game154 / Story site2614 / Feature2606.
 Status: next CPU preparation; no measured improvement or new GPU permission.
+
+Resource policy update: [TDR0008](tdr-0008-shared-resource-functional-trials.md)
+supersedes the process-presence/reservation gate for functional comparisons by
+user direction. The original fixed-window source/studies remain frozen controls.
 Inherit harmony.actor.services.enabled; keep all actor flags off.
 
 The full3000-row saved-checkpoint baseline has completed and failed. Preserve

@@ -1,5 +1,9 @@
 # TDR0003: Public development execution after actor adapter delivery
 
+Resource policy update: [TDR0008](tdr-0008-shared-resource-functional-trials.md)
+allows shared-resource functional work by user direction. The strict resource
+policy below describes historical executions and remains preserved as evidence.
+
 Task ai72 / ai-game154 / Story site2614 / Feature2606. The services flag remains
 off; draft73 and its downstream-orchestration release restriction remain held.
 This is experimental Python tooling, not a new runtime or production model.
