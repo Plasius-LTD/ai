@@ -78,10 +78,12 @@ foreign process and completed owned cleanup may support a fresh immutable
 admission under the unchanged guard. Do not infer a pause answer from silence;
 use the existing authorisation and new process evidence as separate facts.
 
-For a zero-score stop during CPU preflight, permit at most three immutable
-admission attempts per granted window, with a fresh clearance observation before
-each retry. This is not a per-request model retry: retain every stopped epoch,
-and never silently repeat a scored request, use a cached score, relabel repeated
+Permit at most three additional admissions for zero-score CPU-preflight stops
+per granted window, with a fresh clearance observation before each retry. The
+first admission of each planned arm is not a retry. Retain completed arms and
+retry only the unscored preflight, referencing the completed results explicitly.
+This is not a per-request model retry: retain every stopped epoch, and never
+silently repeat a scored request, use a cached score, relabel repeated
 data fresh, filter/exempt unknown processes, stop others' jobs, extend a deadline
 or change any guard/accuracy condition. If attempts or time run out, preserve
 the outcome and prepare the next pending study. An expired window needs a new
