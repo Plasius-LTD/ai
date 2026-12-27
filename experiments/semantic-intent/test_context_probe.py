@@ -15,6 +15,7 @@ import protocol
 import training
 import factor_study as factor
 import evaluate_checkpoint as evaluation
+import shared_resource_guard as shared_guard
 from test_training import Tokenizer
 import test_evaluation as evaluation_tests
 
@@ -51,12 +52,12 @@ class ContextProbeTests(unittest.TestCase):
     def window(self):
         import time
         now=time.time()*1000
-        return {'id':'cpu-double-not-resource-authority','approvalRef':'CPU contract test with explicit fake runtime','confirmed':True,'startUtcMs':now-1000,'endUtcMs':now+60000}
+        return {'id':'cpu-double-operator-budget','mode':'shared','authorizationRef':'CPU contract test with explicit fake runtime','startUtcMs':now-1000,'endUtcMs':now+60000}
 
     def test_preparation_binds_complete_baseline_and_profiles_without_resource_permission(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);s,args=self.fixture(root)
-            self.assertEqual(s['rows'],60);self.assertFalse(s['qualified']);self.assertEqual(s['resourceWindow'],'pending')
+            self.assertEqual(s['rows'],60);self.assertFalse(s['qualified']);self.assertEqual(s['resourceAdmission'],'pending');self.assertEqual(s['resourceMode'],'shared')
             self.assertEqual(set(s['profiles']),set(context_profiles.PROFILE_IDS))
             self.assertIn(str(Path(probe.__file__).resolve()),s['sources'])
             probe.verify(s)
@@ -102,19 +103,19 @@ class ContextProbeTests(unittest.TestCase):
     def test_cli_requires_binding_and_preserves_guard_failure_and_existing_evidence(self):
         import sys
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td);s,args=self.fixture(root);window=root/'window.json';window.write_text(json.dumps(self.window()))
+            root=Path(td);s,args=self.fixture(root);window=root/'budget.json';window.write_text(json.dumps(self.window()))
             study=root/'study/study.json'
-            base=['probe','run','--study',str(study),'--window',str(window),'--arm','control']
-            with patch.object(sys,'argv',base),patch.object(factor,'run_guarded',return_value={'status':'stopped','reason':'foreign-resource-process','qualified':False}) as guard:
+            base=['probe','run','--study',str(study),'--budget',str(window),'--arm','control']
+            with patch.object(sys,'argv',base),patch.object(probe,'resource_guard',return_value=shared_guard),patch.object(shared_guard,'run_guarded',return_value={'status':'stopped','reason':'run-budget-ended','qualified':False,'resourceMode':'shared'}) as guard:
                 with self.assertRaises(SystemExit):probe.main()
                 self.assertEqual(guard.call_args.args[2],s['sources'])
                 self.assertIn('--expected-sha',guard.call_args.args[0])
             prior=(root/'study/control-execution.json').read_bytes()
-            with patch.object(sys,'argv',base),patch.object(factor,'run_guarded') as guard:
+            with patch.object(sys,'argv',base),patch.object(probe,'resource_guard',return_value=shared_guard),patch.object(shared_guard,'run_guarded') as guard:
                 with self.assertRaises(SystemExit):probe.main()
                 guard.assert_not_called()
             self.assertEqual((root/'study/control-execution.json').read_bytes(),prior)
-            worker=['probe','worker','--study',str(study),'--window',str(window),'--arm','control']
+            worker=['probe','worker','--study',str(study),'--budget',str(window),'--arm','control']
             with patch.object(sys,'argv',worker),patch.object(probe,'diagnostic') as diagnostic:
                 with self.assertRaises(SystemExit):probe.main()
                 diagnostic.assert_not_called()

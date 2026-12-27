@@ -458,6 +458,11 @@ replace the length checks.
 
 ## Semantic research (repository only)
 
+Current functional comparisons use the [shared-resource runner](docs/design/semantic-shared-resource-probes.md)
+under the user's direction. Other processes are recorded without blocking work;
+source/time/owned-cleanup controls and all model qualification gates remain.
+No reserved-window or process-pause confirmation is required for these trials.
+
 The full-catalogue semantic prototype is in `experiments/semantic-intent/runtime`,
 excluded from published source/builds/exports. Its CPU tests preserve the original
 matching, target, confidence and correction oracles. This is neither a released

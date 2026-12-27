@@ -10,7 +10,7 @@ import re
 import sys
 import time
 
-VERSION = "public-context-probe.v1"
+VERSION = "public-context-probe.v2"
 PROFILES = ("authorization-context.v1", "field-context.v1")
 ARMS = ("control", *PROFILES)
 HERE = Path(__file__).resolve().parent
@@ -27,6 +27,13 @@ def read(path):
 def write(path, value):
     Path(path).write_text(json.dumps(value, indent=2) + "\n")
     Path(path).chmod(0o600)
+
+
+def resource_guard():
+    spec = importlib.util.spec_from_file_location("observed_shared_resource_guard", HERE / "shared_resource_guard.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def legacy_study(path, expected):
@@ -99,13 +106,14 @@ def construct(legacy_path, expected_legacy_sha, checkpoint, baseline, profile_mo
             raise RuntimeError("Profile generator source drift")
         sources[str(path)] = value
     sources[str(Path(__file__).resolve())] = sha(__file__)
+    sources[str(HERE / "shared_resource_guard.py")] = sha(HERE / "shared_resource_guard.py")
     study = {"version": VERSION, "legacyStudy": str(Path(legacy_path).resolve()), "legacySha256": expected_legacy_sha,
              "checkpoint": str(checkpoint), "baseline": str(baseline),
              "baselineSummarySha256": sha(baseline / "summary.json"), "baselineRawSha256": expected["rawSha256"],
              "profileModule": str(Path(profile_module).resolve()), "profiles": profile_roots,
              "config": config, "checkpointMetadataSha256": admission["checkpointMetadataSha256"],
              "checkpointWeightsSha256": meta["modelSha256"], "sources": sources,
-             "rows": 60, "resourceWindow": "pending", "qualified": False}
+             "rows": 60, "resourceMode": "shared", "resourceAdmission": "pending", "qualified": False}
     return study, factor, profiles
 
 
@@ -130,6 +138,7 @@ def verify(study, window=None):
     legacy = legacy_study(study["legacyStudy"], study["legacySha256"])
     paths = set(legacy["sources"]) | {str(Path(__file__).resolve())}
     paths |= {str(HERE / name) for name in ["context_profiles.py", "domain.py", "dataset.py", "protocol.py", "training.py"]}
+    paths.add(str(HERE / "shared_resource_guard.py"))
     sealed = study.get("sources")
     if not isinstance(sealed, dict) or set(sealed) != paths or any(sha(p) != value for p, value in sealed.items()):
         raise RuntimeError("Complete outer source closure drift before dependency imports")
@@ -137,7 +146,7 @@ def verify(study, window=None):
     if current != study:
         raise RuntimeError("Probe source, data, configuration or outcome identity drift")
     if window is not None:
-        factor.validate_window(window, time.time() * 1000)
+        resource_guard().validate_budget(window, time.time() * 1000)
     return factor, profiles
 
 
@@ -149,7 +158,7 @@ def diagnostic(study, window, arm, destination, loader=None):
     admission = factor.development_admission(config, read(Path(study["checkpoint"]) / "admission.json")["baseFiles"], study["checkpoint"], window)
     meta = factor.evaluation.verify(config, admission, study["checkpoint"])
     dest = Path(destination); dest.mkdir(parents=True, exist_ok=False, mode=0o700)
-    write(dest / "admission.json", {"controlTrainingAdmission": admission, "evaluatedProfile": arm, "study": study})
+    write(dest / "admission.json", {"controlTrainingAdmission": admission, "evaluatedProfile": arm, "study": study, "runBudget":window,"resourceMode":"shared"})
     runtime = None; written = 0
     try:
         runtime = (loader or factor.load_runtime)(config, admission, Path(study["checkpoint"]), meta)
@@ -172,7 +181,8 @@ def diagnostic(study, window, arm, destination, loader=None):
         verify(study)  # Recheck model/data/profile/source identities before reporting.
         result.update(version=VERSION, studyArm=arm, independentSamples=0, qualified=False,
                       backend=runtime.backend, checkpointWeightsSha256=study["checkpointWeightsSha256"],
-                      sourceIntegrityAfter=True, rawSha256=sha(dest / "raw.jsonl"), scope="correlated first60 public-development probe; inference context shift; no host SLA or qualification")
+                      sourceIntegrityAfter=True, resourceMode="shared", exclusiveResourceClaim=False,
+                      rawSha256=sha(dest / "raw.jsonl"), scope="correlated first60 public-development probe; inference context shift; shared resources; no host SLA or qualification")
         write(dest / "summary.json", result)
         return result
     finally:
@@ -185,7 +195,7 @@ def diagnostic(study, window, arm, destination, loader=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("phase", choices=["prepare", "run", "worker"])
-    for key in ["legacy-study", "legacy-sha", "checkpoint", "baseline", "profile-module", "authorization-dataset", "field-dataset", "destination", "study", "window", "expected-sha"]:
+    for key in ["legacy-study", "legacy-sha", "checkpoint", "baseline", "profile-module", "authorization-dataset", "field-dataset", "destination", "study", "budget", "expected-sha"]:
         parser.add_argument("--" + key)
     parser.add_argument("--arm", choices=ARMS)
     args = parser.parse_args()
@@ -194,19 +204,28 @@ def main():
             parser.error("Complete original/profile/baseline bindings and new destination required")
         prepare(args.legacy_study,args.legacy_sha,args.checkpoint,args.baseline,args.profile_module,dict(zip(PROFILES,[args.authorization_dataset,args.field_dataset])),args.destination)
         print(json.dumps({"prepared": True, "qualified": False, "resourceAuthority": False}));return
-    if not all([args.study,args.window,args.arm]):parser.error("Sealed study, confirmed window and declared arm required")
+    if not all([args.study,args.budget,args.arm]):parser.error("Sealed study, shared operator budget and declared arm required")
     study_path = Path(args.study).resolve()
     if args.phase == "worker" and (not args.expected_sha or sha(study_path) != args.expected_sha):parser.error("Immutable worker study binding required")
-    study, window = read(study_path), read(args.window)
+    study, window = read(study_path), read(args.budget)
     factor, _ = verify(study, window)
     dest = study_path.parent / args.arm
     if args.phase == "worker":result = diagnostic(study,window,args.arm,dest)
     else:
         execution = study_path.parent / (args.arm + "-execution.json")
         if execution.exists() or dest.exists():parser.error("New immutable execution required")
-        write(execution,{"status":"running","qualified":False,"studySha256":sha(study_path),"windowId":window["id"]})
-        command=[sys.executable,str(Path(__file__).resolve()),"worker","--study",str(study_path),"--window",str(Path(args.window).resolve()),"--arm",args.arm,"--expected-sha",sha(study_path)]
-        result=factor.run_guarded(command,window,study["sources"])
+        write(execution,{"status":"running","qualified":False,"studySha256":sha(study_path),"budgetId":window["id"],"resourceMode":"shared"})
+        command=[sys.executable,str(Path(__file__).resolve()),"worker","--study",str(study_path),"--budget",str(Path(args.budget).resolve()),"--arm",args.arm,"--expected-sha",sha(study_path)]
+        resource_file=study_path.parent/(args.arm+"-resources.jsonl")
+        try:
+            with resource_file.open("x") as stream:
+                resource_file.chmod(0o600)
+                def observe(event):stream.write(json.dumps(event)+"\n");stream.flush()
+                result=resource_guard().run_guarded(command,window,study["sources"],factor.verify_sources,factor.stop_owned,factor.inventory,observe=observe)
+        except KeyboardInterrupt:
+            result={"status":"stopped","reason":"operator-interrupted","qualified":False,"resourceMode":"shared"}
+        except Exception as error:
+            result={"status":"failed","reason":"admission-failure:"+type(error).__name__,"qualified":False,"resourceMode":"shared"}
         write(execution,result)
     print(json.dumps(result))
     if result.get("status") in ["stopped","failed"]:raise SystemExit(1)

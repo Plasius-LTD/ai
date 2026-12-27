@@ -25,7 +25,7 @@ deadline checks, source integrity before/after execution, child exit/failure
 reporting and cleanup restricted to the owned process session. Reuse the original
 checkpoint verifier, runtime/evaluator and stop_owned implementation. Add a new
 policy-specific guard rather than filtering or misreporting the old inventory.
-Only time/source/owned-worker failures terminate a run; telemetry failure is
+Only time/source/owned-worker failures or operator cancellation terminate a run; telemetry failure is
 recorded as unknown and does not block model progress.
 
 Retain sanitized process metadata, observation errors and a non-exclusive label

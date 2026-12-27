@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Run functional intent probes under an explicitly shared-resource policy by
+  user direction: observe other processes without aborting, retain operator
+  budgets/source integrity/owned cleanup and every accuracy/deadline failure (#72).
+
 - Retain two zero-score paired admission stops and correct an unnecessary
   coordination approval gate; bound fresh admissions within an existing valid
   window without changing the resource guard or model qualification (#72).
