@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare three separately sealed untrained B/F parameter-interpolation probes
+  with exact component controls, one-backbone evaluation, raw failure retention
+  and CPU arithmetic/identity/cleanup regressions; actual probes awaitG (#72).
+
 - Record FactorF's complete3000-request failed comparison: better references/
   indirect orders, regressed history/authority, all raw wrong/late proposals
   preserved; continue the separately sealed retained/compositional trial (#72).

@@ -522,3 +522,10 @@ orders, history, information, current permission and effect references. The
 originalF source/data/model/journal remain frozen. New source contracts pass;
 exact source CI passed and fixed-planG training is running. Its model quality
 remains unmeasured until complete evaluation.
+
+[Fixed parameter-blend probes](docs/design/semantic-parameter-blend-preparation.md)
+are also CPU-prepared for afterG completes. Three predeclared blends of completed
+B/F trainable tensors test retention of their different strengths. Each is an
+explicit untrained intervention with25sealed source paths and one backbone per
+request. The same60known public cases per arm are comparison probes; all wrong
+and late outputs remain failures. No actor activation or qualification is implied.
