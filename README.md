@@ -538,6 +538,9 @@ are CPU-validated for the next timing comparison. They append future padding to
 32- or 64-token boundaries, preserve complete requests and query positions, and
 compare scores and every field/intent decision with G's full control record.
 Both 60-case probes completed with identical score vectors/decisions and zero
-deadline misses. The [declared complete bucket32 comparison](docs/design/semantic-bucket32-full-declaration.md)
-is running. All deadline misses still count; these adapters do not measure a
-full host SLA or qualify the failed semantic model.
+deadline misses. The [complete bucket32 comparison](docs/design/semantic-shape-bucket-results-20261227.md)
+preserves every score/decision on all 3,000 requests: zero deadline misses,
+p95 139.915 ms and maximum 151.622 ms, at about 1.25% additional padding tokens.
+These shared interpretation timings do not prove a full host SLA; the unchanged
+304 wrong raw ACT proposals and four withheld clear requests still block model
+qualification. All flags remain off.

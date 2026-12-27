@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record full bucket32 timing: 3,000 identical raw score vectors/decisions,
+  zero observed interpretation deadline misses, unchanged failed semantic
+  accuracy and explicit shared-resource/full-host limits (#72).
+
 - Record G's complete retained/compositional comparison: observed authority and
   uncertainty cases pass, but active binding/timing still fail; preserve all
   three failed parameter blends and declare full causal-padding validation (#72).
