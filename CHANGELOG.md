@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare a separately sealed retained/compositional training comparison with
+  literal original/F rows, varied authority language and unchanged development
+  oracles; reject conflicting cached authorship modules before loading (#72).
+
 - Add an isolated training-language factor with22 public constructions,
   unchanged semantic labels/class balance/development bytes, sealed frozen
   trainer/evaluator reuse and bounded shared execution; no runtime phrase rule,

@@ -21,8 +21,10 @@ fresh from the same original base, architecture/query/optimizer/seed17/batch4/
 fixed3000updates; never warmstartF or retune after a favourable prefix. No class
 weighting, output repair, action override or confidence fit. Same batch indices.
 
-Within each mode's training rows, cycle four slots: one original construction,
-one unchangedF construction and two compositional constructions. This is an
+Within each mode's training rows, use balanced four-slot groups: one original
+construction, one unchangedF construction and two compositional constructions.
+Deterministically shuffle each group's slot order so periodic original/F family
+orders cannot accidentally select just one lexical family. This is an
 explicit75% authored/25% retained input distribution, not new labels or examples.
 Use the same two effect-specification styles and original field/target/operator
 vocabulary. Compositions may refer back to a visible complete effect, issue a

@@ -19,13 +19,17 @@ write=probe.write
 
 def closure(legacy):
     paths=set(legacy['sources'])|{str(HERE/name) for name in [
-        'language_trial.py','language_coverage.py','context_probe.py','context_profiles.py',
+        'language_trial.py','language_coverage.py','retained_coverage.py','context_probe.py','context_profiles.py',
         'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py']}
     return {p:sha(p) for p in sorted(paths)}
 
 
 def construct(legacy_path, legacy_sha, control, corpus):
     legacy=probe.legacy_study(legacy_path,legacy_sha)
+    for name in ['language_coverage','retained_coverage','context_profiles']:
+        cached=sys.modules.get(name)
+        if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=HERE/(name+'.py'):
+            raise RuntimeError('Conflicting cached authorship module; fresh process required')
     f,_=probe.dependencies(legacy,HERE/'context_profiles.py')
     spec=importlib.util.spec_from_file_location('sealed_language_coverage',HERE/'language_coverage.py')
     coverage=importlib.util.module_from_spec(spec);spec.loader.exec_module(coverage)
