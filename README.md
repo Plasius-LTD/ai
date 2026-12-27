@@ -455,3 +455,14 @@ Adaptive identifiers retain their declared 1–256-character boundary and exact
 whitespace policy. Correction grants retain 1–128 unique target IDs. Custom
 predicates compose with these bounds; a whitespace or uniqueness check must not
 replace the length checks.
+
+## Semantic research (repository only)
+
+The full-catalogue semantic prototype is in `experiments/semantic-intent/runtime`,
+excluded from published source/builds/exports. Its CPU tests preserve the original
+matching, target, confidence and correction oracles. This is neither a released
+resolver nor a qualified language model. Product orchestration belongs downstream
+under [ADR0006](docs/adrs/adr-0006-agentic-foundation-contracts-and-package-family-split.md);
+[ADR0014](docs/adrs/adr-0014-semantic-research-outside-published-foundation.md) records
+the research boundary. Real model work still requires the confirmed resource
+window and the unchanged full250ms/.90/accuracy gates.

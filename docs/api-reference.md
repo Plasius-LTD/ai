@@ -241,3 +241,9 @@ Builds a `VideoProviderPlatform` from a `VideoProviderAdapter`.
 - `videoCompletionSchema`
 - `modelCompletionSchema`
 - `balanceCompletionSchema`
+
+## Unpublished semantic research
+
+The semantic prototype lives only under experiments/semantic-intent/runtime. It is
+not an @plasius/ai export or published runtime. See ADR0014 and the research design;
+actual downstream actor orchestration and real-model qualification remain open.

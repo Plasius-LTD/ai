@@ -8,14 +8,23 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add repository-only sealed semantic-factor study tooling for preserved-checkpoint padding
+  diagnostics and a fixed training horizon, with explicit resource-window guards,
+  immutable execution evidence and truthful compute accounting; no model is
+  qualified or enabled by these CPU checks (#72).
+
 - **Added**
-  - (placeholder)
+  - Keep the unqualified semantic prototype and its unchanged matching, confidence,
+    target and correction tests in experiments, outside published foundation
+    source/builds/exports; retain the frozen original study and failed evidence.
+  - Add full 30,000-entry compositional catalogue checks, correction regressions and isolated semantic-model development protocols.
 
 - **Changed**
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Clean generated outputs with Node built-ins instead of an undeclared tool;
+    verify actual packed inventories cannot retain stale prototype files.
 
 - **Security**
   - (placeholder)

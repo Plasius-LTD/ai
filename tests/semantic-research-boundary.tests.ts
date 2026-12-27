@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const modules = ["semantic-intent", "semantic-intent.contract", "semantic-intent.validation", "semantic-catalogue", "semantic-confidence", "semantic-resolver"];
 
 describe("semantic research publication boundary", () => {
+  it("cleans nested generated outputs with declared tools while preserving source and dependencies", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "semantic-clean-boundary-"));
+    try {
+      const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+      writeFileSync(join(fixture, "package.json"), JSON.stringify({ private: true, scripts: { clean: manifest.scripts.clean } }));
+      for (const dir of ["dist/nested", "dist-cjs/nested", "src", "node_modules"]) { mkdirSync(join(fixture, dir), { recursive: true });writeFileSync(join(fixture, dir, "keep.txt"), "fixture"); }
+      writeFileSync(join(fixture, "tsconfig.tsbuildinfo"), "stale cache");
+      execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "clean", "--ignore-scripts"], { cwd: fixture, encoding: "utf8", timeout: 20000 });
+      for (const generated of ["dist", "dist-cjs", "tsconfig.tsbuildinfo"]) expect(existsSync(join(fixture, generated))).toBe(false);
+      for (const retained of ["src/keep.txt", "node_modules/keep.txt"]) expect(readFileSync(join(fixture, retained), "utf8")).toBe("fixture");
+    } finally { rmSync(fixture, { recursive: true, force: true }); }
+  }, 30000);
   it("keeps prototype orchestration outside product source and public exports", () => {
     expect(modules.filter(name => existsSync(join("src", name + ".ts")))).toEqual([]);
     expect(readFileSync("src/index.ts", "utf8")).not.toMatch(/from ["']\.\/semantic-/);
