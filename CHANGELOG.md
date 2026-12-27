@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Design a focused adaptive-intent entry for portable consumers, reusing the
+  existing pure contracts and helpers without loading UI or provider modules.
+
 - Clarify that actual model/voice choices, usage policy, spending values and
   credentials remain private host configuration; public client documentation
   describes generic mechanisms without application defaults.
