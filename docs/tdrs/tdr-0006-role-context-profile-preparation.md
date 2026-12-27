@@ -50,9 +50,10 @@ permission. Do not mutate frozen admissions or bypass their guards.
 
 Generate into a new destination only, reject symlinks/partial inventories/source
 drift/unknown profiles, retain input file hashes and profile text hash, and mark
-the result resourceWindow:pending/qualified:false. The writer accepts only the
-public authored dataset schema and its four declared input files, never a
-private/calibration/final-bank path. No tokenizer/model/provider import occurs.
+the result resourceWindow:pending/qualified:false. The writer accepts only an
+explicitly manifest-bound public authored dataset and its four declared files;
+it never discovers or opens additional calibration/private/final-bank files.
+No tokenizer/model/provider import occurs.
 
 Actual trials retain base/architecture/seed17/batch4/optimizer/horizon3000/batch
 order prefix and all labels; only declared static context instructions change.

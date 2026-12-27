@@ -472,3 +472,9 @@ completed the fixed3,000-update run and retained an interrupted249-row evaluatio
 Recognition improved, but cancellation, clear-command and latency failures still
 block qualification. All actor flags remain off; the saved checkpoint allows a
 full development replay without repeating training.
+
+[Controlled role-context profiles](docs/design/semantic-context-profile-preparation.md)
+are prepared in the repository-only experiment module. They preserve complete
+original requests, menus and all expected fields while testing clearer static
+instructions. Their recognition accuracy and token/latency cost remain unmeasured;
+CPU preparation supplies no model execution or actor activation permission.

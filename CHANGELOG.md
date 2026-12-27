@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare two repository-only role-context instruction variants with sealed
+  public-source/output identities, unchanged request/label oracles and CPU
+  drift/overwrite regressions; model accuracy remains unmeasured and flags off (#72).
+
 - Record the exclusive-window semantic-factor experiment, completed3,000-update
   checkpoint and failed partial-development comparison; preserve interruptions,
   cancellation/phrasing regressions and unchanged confidence/deadline gates (#72).
