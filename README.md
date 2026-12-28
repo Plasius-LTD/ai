@@ -576,3 +576,9 @@ The [first binding-curriculum execution](docs/design/semantic-binding-curriculum
 stopped at update 5,249 on the existing strict clock-reversal guard. No
 checkpoint or evaluation exists. A fresh identical plan preserves that failure
 and adds observation-only clock diagnostics; all guards and model gates remain.
+
+[TDR0016](docs/tdrs/tdr-0016-intermediate-binding-horizon.md) predeclares a
+separate 4,500-update candidate on the same binding corpus. The default remains
+3,000, the explicit 6,000 option remains, and the active 6,000 run uses its
+unchanged sealed source. The intermediate candidate is unmeasured until its
+complete fixed-plan training and all-case evaluation have actually run.

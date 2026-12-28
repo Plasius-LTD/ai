@@ -25,7 +25,7 @@ def closure(legacy):
 
 
 def construct(legacy_path, legacy_sha, control, corpus,updates=3000):
-    if type(updates) is not int or updates not in [3000,6000]:raise ValueError('Declared fixed training schedule required')
+    if type(updates) is not int or updates not in [3000,4500,6000]:raise ValueError('Declared fixed training schedule required')
     legacy=probe.legacy_study(legacy_path,legacy_sha)
     for name in ['language_coverage','retained_coverage','binding_curriculum','context_profiles']:
         cached=sys.modules.get(name)
@@ -163,7 +163,7 @@ def execute(study_path,expected_sha,phase,budget):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('phase',choices=['prepare',*LIMITS,'padded-worker'])
-    parser.add_argument('--updates',type=int,choices=[3000,6000],default=3000)
+    parser.add_argument('--updates',type=int,choices=[3000,4500,6000],default=3000)
     parser.add_argument('--budget-json')
     for key in ['legacy-study','legacy-sha','control','corpus','destination','study','expected-sha','budget']:
         parser.add_argument('--'+key)

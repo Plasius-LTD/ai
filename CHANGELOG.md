@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an explicit 4,500-update intermediate binding candidate, preserving the
+  3,000 default, 6,000 option and all unchanged accuracy/time guards (#72).
+
 - Preserve the interrupted 5,249-update binding trial, post-stop integrity audit
   and identical fresh-run plan; no incomplete checkpoint is evaluated (#72).
 

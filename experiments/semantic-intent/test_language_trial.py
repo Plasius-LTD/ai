@@ -22,6 +22,22 @@ class LanguageTrialTests(unittest.TestCase):
             with self.assertRaises((ValueError,RuntimeError)):trial.verify({**extended,'trainingUpdates':3000})
             with self.assertRaises(ValueError):trial.prepare(*args,root/'bad',updates=4000)
 
+    def test_intermediate_horizon_is_explicit_preserves_defaults_and_rejects_plan_drift(self):
+        import sys
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);baseline,args=self.fixture(root)
+            intermediate=trial.prepare(*args,root/'intermediate',updates=4500)
+            self.assertEqual(baseline['trainingUpdates'],3000)
+            self.assertEqual(intermediate['trainingUpdates'],4500)
+            self.assertEqual({**baseline['config'],'updates':4500},intermediate['config'])
+            trial.verify(intermediate)
+            with self.assertRaises(RuntimeError):trial.verify({**intermediate,'trainingUpdates':6000})
+            for count in [True,None,4000,4500.0]:
+                with self.assertRaises(ValueError):trial.prepare(*args,root/'bad-intermediate',updates=count)
+            argv=['trial','prepare','--updates','4500','--legacy-study',str(args[0]),'--legacy-sha',args[1],'--control',str(args[2]),'--corpus',str(args[3]),'--destination',str(root/'cli-intermediate')]
+            with patch.object(sys,'argv',argv):trial.main()
+            self.assertEqual(probe.read(root/'cli-intermediate/study.json')['trainingUpdates'],4500)
+
     def test_direct_padded_evaluation_retains_all_rows_and_closes_runtime(self):
         from test_training import Tokenizer
         import types
