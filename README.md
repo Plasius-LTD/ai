@@ -566,3 +566,8 @@ the fourth uses new binding compositions with varied parameter order, passive
 requests and effect-selection discourse. All labels, menus, knowledge and
 development bytes stay unchanged. Its fixed fresh-base candidate is unqualified
 until full accuracy, latency and calibration gates pass.
+
+The [full binding-scope comparison](docs/design/semantic-binding-scope-results-20261228.md)
+rejects all three instruction variants: 2,750/2,741/2,483 exact against the
+2,856-case baseline. Every new regression, withheld request and deadline miss
+is retained. The original 144 wrong proposals remain an open fix.

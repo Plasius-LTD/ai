@@ -15,7 +15,7 @@ runtime recogniser, string-selected answer, output repair or confidence fitting.
 An independent full-data audit confirms 9,000/12,000 G training rows are verbatim.
 The 3,000 replacements comprise 1,875 active, 750 wait and 375 clarify rows.
 All IDs, partitions, gold fields/intents, menus, caps, deadlines and character
-knowledge remain unchanged; all 3,000 development bytes are copied verbatim.
+knowledge remain unchanged; all 3,000 development rows are copied byte for byte.
 Active replacements have 604 passive, 627 effect-selection and 644 parameter-order
 compositions. No full development sentence is copied into training. This remains
 known-public debugging exposure, not fresh/independent language qualification.

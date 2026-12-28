@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record all three failed full binding-scope comparisons, including new
+  regressions, withheld requests and the measured deadline miss; retain no profile (#72).
+
 - Add a separately sealed binding curriculum retaining three of four G rows,
   with unchanged semantic labels, class counts, development bytes and gates (#72).
 
