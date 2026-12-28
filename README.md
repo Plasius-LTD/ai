@@ -726,3 +726,9 @@ field-head capacity experiment. Host field metadata routes independent MLP heads
 over one shared backbone pass; original tokens, data, loss and all gates stay.
 CPU preparation can proceed while selected mentions extensions run. No model
 quality or implementation result is claimed by the design.
+
+The [field-head control preparation](docs/design/semantic-field-heads-preparation-20261228.md)
+passes401local tests and all five fresh-process profile checks. Its3,000CPU token
+sequences match the unprofiled original exactly; routing uses host field metadata.
+The new profile still requires exact-sourceCI and its own real100parameter/200moment
+continuation proof after the selected mentions campaign. No model quality is claimed.

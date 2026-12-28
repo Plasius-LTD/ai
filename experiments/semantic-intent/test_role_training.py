@@ -148,6 +148,44 @@ print('all profiles admitted before definitions; zero model imports')
             self.assertEqual(closed,[True])
             delegate=types.SimpleNamespace(encode=lambda s,**k:[1],marker='CPU-only');view=profile.TokenizerView(delegate,cfg['inputProfile']);self.assertEqual(view.marker,'CPU-only')
 
+    def test_typed_factory_geometry_update_and_cleanup_are_strict(self):
+        import types
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);factory=root/'factory.py';factory.write_text('from test_training import Tokenizer\ndef build_scorer(*args):return {"CPU-only":args},Tokenizer()\n')
+            f=types.SimpleNamespace(training=types.SimpleNamespace(FACTORY=factory,verify_admission=lambda *a:None))
+            spec=profile.declaration(profile.field_heads.PROFILE);cfg={'inputProfile':spec}
+            params={str(i):i for i in range(100)};cleared=[]
+            model=types.SimpleNamespace(trainable_parameters=lambda:dict(params))
+            def init(instance,factor,*args,**kwargs):
+                instance.model,instance.tokenizer=kwargs['factory_loader']().build_scorer('CPU-only')
+                instance.flatten=lambda values:list(values.items());instance.moments={str(i):i for i in range(200)}
+                instance.mx=types.SimpleNamespace(clear_cache=lambda:cleared.append(True))
+                self.assertIsNot(factor.training,f.training)
+            with patch.object(profile.core.MLXEngine,'__init__',init),patch.object(profile.field_heads,'build_model',return_value=model) as build:
+                engine=profile.ProfileEngine(f,cfg,{})
+                self.assertEqual(build.call_args.args[1],spec['architecture']['fields'])
+                with patch.object(profile.core.MLXEngine,'update',return_value={'CPU-only':True}):
+                    self.assertEqual(engine.update([0],1),{'CPU-only':True})
+                    engine.moments.pop('199')
+                    with self.assertRaises(ValueError):engine.update([0],2)
+                params.pop('99')
+                with self.assertRaises(ValueError):profile.ProfileEngine(f,cfg,{})
+                self.assertEqual(cleared,[True])
+
+    def test_typed_runtime_uses_declared_factory_and_preserves_admission(self):
+        import types
+        with tempfile.TemporaryDirectory() as temp:
+            factory=Path(temp)/'factory.py';factory.write_text('from test_training import Tokenizer\ndef build_scorer(*args):return {"CPU-only":args},Tokenizer()\n')
+            f=types.SimpleNamespace(training=types.SimpleNamespace(FACTORY=factory))
+            cfg={'inputProfile':profile.declaration(profile.field_heads.PROFILE),'variant':'CPU','base':'local-only','seed':17}
+            ad={'sourceDigest':'a','dataDigest':'b','resourceAdmissionId':'CPU','other':'not-factory-authority'}
+            def runtime(factor,config,admission,checkpoint,meta,builder):
+                self.assertIs(admission,ad)
+                model,tokens=builder();self.assertEqual(model,{'CPU-only':('CPU',{'sourceDigest':'a','dataDigest':'b','resourceAdmissionId':'CPU'},'local-only',17)})
+                self.assertIsInstance(tokens,profile.TokenizerView);return 'CPU-runtime'
+            with patch.object(profile.field_heads,'runtime',side_effect=runtime),patch.object(profile.field_heads,'build_model',side_effect=lambda model,fields:model):
+                self.assertEqual(profile.runtime(f,cfg,ad,None,{}),'CPU-runtime')
+
     def test_full_original_population_profiled_encoding_timing_accounting_and_cleanup(self):
         for input_profile in profile.SUPPORTED:
             with self.subTest(input_profile=input_profile):
@@ -164,6 +202,9 @@ print('all profiles admitted before definitions; zero model imports')
             runtime=types.SimpleNamespace(tokenizer=tokenizer,backend='CPU-only',close=lambda:closed.append(True))
             def score(packed,positions):
                 self.assertEqual(len(packed['tokens'])%32,0)
+                if input_profile==profile.field_heads.PROFILE:
+                    expected=profile.field_heads.route_ids(packed['fieldGroups'],packed['ranges'],len(positions),study['inputProfile']['architecture']['fields'])
+                    self.assertEqual(packed['fieldIds'],expected)
                 return {'scores':list(range(len(positions))),'actualBackbonePythonForwards':1}
             runtime.score=score
             with patch.object(f.training,'read_rows',return_value=rows),patch.object(role.guard,'validate_budget'):
@@ -173,6 +214,9 @@ print('all profiles admitted before definitions; zero model imports')
             self.assertEqual([x['packet'] for x in raw],[x['packet'] for x in rows])
             packed=protocol.pack(rows[0]['packet'],profile.TokenizerView(Tokenizer(),study['inputProfile']))
             self.assertEqual(raw[0]['computeAccounting']['profiledInputTokenSha256'],protocol.digest(packed['tokens']))
+            if input_profile==profile.field_heads.PROFILE:
+                self.assertEqual(raw[0]['computeAccounting']['fieldRoutingPolicy'],'group-id-metadata.v1')
+                self.assertEqual(len(raw[0]['computeAccounting']['fieldRoutingIds']),len(packed['positions']))
 
     def test_immutable_cli_execution_limits_and_guard_failure_receipts(self):
         import types,sys,io,contextlib,time

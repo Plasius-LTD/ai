@@ -7,10 +7,11 @@ import re
 import types
 import durable_training as core
 import literal_index
+import field_heads
 
 PROFILE='field-context.v1'
 VALUE_QUERY='field-value-query.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY)
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE)
 
 
 def roles():
@@ -24,6 +25,7 @@ def declaration(profile_id=PROFILE):
     if profile_id==PROFILE:return base
     if profile_id in [literal_index.VERSION,literal_index.ONLY]:return literal_index.declaration(base,profile_id)
     if profile_id==VALUE_QUERY:return {'id':VALUE_QUERY,'text':'','textSha256':hashlib.sha256(b'').hexdigest(),'queryPolicy':'field-equals-value.v1'}
+    if profile_id==field_heads.PROFILE:return field_heads.declaration([g['id'] for g in roles().domain.groups()])
     raise ValueError('Unknown source-bound input profile')
 
 
@@ -51,20 +53,38 @@ class TokenizerView:
         return self.delegate.encode(encoded,**kwargs)
 
 
+def factory_for(f,cfg):
+    spec=importlib.util.spec_from_file_location('unchanged_profile_training_factory',f.training.FACTORY)
+    original=importlib.util.module_from_spec(spec);spec.loader.exec_module(original)
+    def build(*args):
+        model,tokenizer=original.build_scorer(*args)
+        if cfg['inputProfile']['id']==field_heads.PROFILE:
+            model=field_heads.build_model(model,cfg['inputProfile']['architecture']['fields'])
+        return model,TokenizerView(tokenizer,cfg['inputProfile'])
+    return types.SimpleNamespace(build_scorer=build)
+
+
 class ProfileEngine(core.MLXEngine):
     def __init__(self,f,cfg,ad):
-        f.training.verify_admission(cfg,ad);validate(cfg.get('inputProfile'))
-        def factory_loader():
-            spec=importlib.util.spec_from_file_location('unchanged_profile_training_factory',f.training.FACTORY)
-            original=importlib.util.module_from_spec(spec);spec.loader.exec_module(original)
-            def build(*args):
-                model,tokenizer=original.build_scorer(*args)
-                return model,TokenizerView(tokenizer,cfg['inputProfile'])
-            return types.SimpleNamespace(build_scorer=build)
-        super().__init__(f,cfg,ad,factory_loader=factory_loader)
+        f.training.verify_admission(cfg,ad);spec=validate(cfg.get('inputProfile'))
+        self.typed_spec=spec if spec['id']==field_heads.PROFILE else None
+        training=field_heads.training_view(f,spec['architecture']['fields']) if self.typed_spec else f
+        super().__init__(training,cfg,ad,factory_loader=lambda:factory_for(f,cfg))
+        if self.typed_spec:
+            try:field_heads.validate_counts(self.parameters,None,self.typed_spec)
+            except BaseException:self.close();raise
+    def update(self,indices,step):
+        result=super().update(indices,step)
+        if self.typed_spec:field_heads.validate_counts(self.parameters,self.moment_tensors,self.typed_spec)
+        return result
 
 
 def runtime(f,cfg,ad,checkpoint,meta):
-    validate(cfg.get('inputProfile'));result=f.load_runtime(cfg,ad,checkpoint,meta)
+    spec=validate(cfg.get('inputProfile'))
+    if spec['id']==field_heads.PROFILE:
+        factory_ad={k:ad[k] for k in ['sourceDigest','dataDigest','resourceAdmissionId']}
+        return field_heads.runtime(f,cfg,ad,checkpoint,meta,
+                                   lambda:factory_for(f,cfg).build_scorer(cfg['variant'],factory_ad,cfg['base'],cfg['seed']))
+    result=f.load_runtime(cfg,ad,checkpoint,meta)
     try:result.tokenizer=TokenizerView(result.tokenizer,cfg['inputProfile']);return result
     except BaseException:result.close();raise

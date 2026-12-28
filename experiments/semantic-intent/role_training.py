@@ -11,11 +11,12 @@ import durable_training as core
 import role_profile as profile
 import shared_resource_guard as guard
 import training_state as state
+import field_heads
 
 VERSION='matched-role-training.v1'
 REFERENCE_POLICY='profiled-loop-uninterrupted'
 HERE=Path(__file__).resolve().parent
-LOCAL=['role_training.py','role_profile.py','literal_index.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
+LOCAL=['role_training.py','role_profile.py','literal_index.py','field_heads.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
 
 
 def construct(parent_path,parent_sha,input_profile=profile.PROFILE):
@@ -103,6 +104,8 @@ def evaluate(study,stage,budget,loader=None):
         def forward(packed):
             accounting.clear();new=bucket_probe.padded(packed,32,cfg['maxTokens'])
             accounting.update(encodedTokens=len(packed['tokens']),paddingTokens=len(new['tokens'])-len(packed['tokens']),processedTokens=None,profiledInputTokenSha256=f.protocol.digest(packed['tokens']))
+            if study['inputProfile']['id']==field_heads.PROFILE:
+                accounting.update(fieldRoutingIds=list(packed['fieldIds']),fieldRoutingGroups=copy.deepcopy(packed['fieldGroups']),fieldRoutingPolicy='group-id-metadata.v1')
             result=runtime.score(new,new['positions'])
             if result['actualBackbonePythonForwards']==1:accounting['processedTokens']=len(new['tokens'])
             return result
@@ -110,7 +113,9 @@ def evaluate(study,stage,budget,loader=None):
             def record(value):
                 nonlocal written
                 value.update(inputProfile=study['inputProfile']['id'],computeAccounting=dict(accounting));stream.write(f.protocol.canonical(value)+'\n');stream.flush();written+=1;accounting.clear()
-            result=f.evaluation.evaluate_rows(rows,runtime.tokenizer,forward,record)
+            result=(field_heads.routed_evaluation(f.evaluation.evaluate_rows,rows,runtime.tokenizer,forward,record,
+                                                  study['inputProfile']['architecture']['fields'])
+                    if study['inputProfile']['id']==field_heads.PROFILE else f.evaluation.evaluate_rows(rows,runtime.tokenizer,forward,record))
         verify(study);f.evaluation.verify(cfg,ad,checkpoint)
         result.update(completeDevelopment=written==3000,expectedDevelopmentRows=3000,inputProfile=study['inputProfile'],paddingBucket=32,
                       checkpointWeightsSha256=ad['checkpointWeightsSha256'],loadMs=load_ms,backend=runtime.backend,resourceMode='shared',exclusiveResourceClaim=False,
