@@ -11,6 +11,25 @@ import training_state as state
 
 
 class DurableTrialTests(unittest.TestCase):
+    def test_additive_retained_rate_is_explicit_and_rejects_declaration_drift(self):
+        cfg={'updates':3000,'optimizer':{'learningRate':.0001}}
+        manifest={'version':'public-additive-binding.v1','variant':'additive-binding','partitions':{'training':{'rows':15000}}}
+        original=copy.deepcopy((cfg,manifest))
+        runner.validate_declared_rate(cfg,manifest)
+        runner.validate_declared_rate({**cfg,'optimizer':{'learningRate':.0002}}, {})
+        for key,value in [('version',None),('version','public-retained-binding.v1'),('variant',None),('variant','binding'),('partitions',{}),('partitions',{'training':{}}),('partitions',{'training':{'rows':12000}}),('partitions',{'training':{'rows':15000.0}})]:
+            with self.subTest(key=key,value=value):
+                with self.assertRaises(ValueError):runner.validate_declared_rate(cfg,{**manifest,key:value})
+        for steps in [50,4500,6000,3000.0,True]:
+            with self.assertRaises(ValueError):runner.validate_declared_rate({**cfg,'updates':steps},manifest)
+        for rate in [.00005,.0003,0,True,'.0001',None]:
+            with self.assertRaises(ValueError):runner.validate_declared_rate({**cfg,'optimizer':{'learningRate':rate}},manifest)
+        for invalid in [None,[],{}, {'updates':3000}, {'updates':3000,'optimizer':[]}]:
+            with self.assertRaises(ValueError):runner.validate_declared_rate(invalid,manifest)
+        for invalid in [None,[],{}, {'partitions':None},{'partitions':{'training':[]}}]:
+            with self.assertRaises(ValueError):runner.validate_declared_rate(cfg,invalid)
+        self.assertEqual((cfg,manifest),original)
+
     def fixture(self,root):
         helper=td.DurableTrainingTests();self.addCleanup(helper.doCleanups)
         f,cfg,study=helper.fixture(root)

@@ -638,5 +638,13 @@ remain in raw evidence. No combination is promoted.
 uses the existing static role definitions consistently during fresh training and
 inference, retaining original source packets/golds. All3,000inputs fit the unchanged
 cap with310extra tokens. Source2690eae passed exactCI52313609287 and377local tests
-before the separately labelled real profile-parity check began. No candidate
-quality result or qualification is established.
+before the separately labelled [real profile-parity check](docs/design/semantic-matched-role-parity-20261228.md).
+It passed with identical losses/batches/weights/moments/PRNG; fresh candidate
+training follows. No candidate quality result or qualification is established.
+
+[The retained-rate additive control](docs/tdrs/tdr-0022-additive-retained-rate-control.md)
+isolates the existing15,000-row additive corpus at the retained0.0001learning
+rate. The new isolated durable runner admits that rate only for the exact additive
+version/variant/row-count declaration; the old0.0002route is retained. Full corpus
+verification, exact sourceCI and its own real continuation parity precede model
+use. No additive retained-rate result is established.

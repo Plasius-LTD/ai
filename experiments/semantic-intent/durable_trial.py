@@ -17,6 +17,18 @@ ROLES={'candidate':HORIZONS,'original':[50],'part':[25],'resume':[50]}
 LOCAL=['durable_trial.py','durable_training.py','training_state.py','shared_resource_guard.py','context_probe.py','context_profiles.py','domain.py','dataset.py','protocol.py','training.py']
 
 
+def validate_declared_rate(cfg,manifest):
+    if not isinstance(cfg,dict) or type(cfg.get('updates')) is not int or cfg['updates']!=3000:raise ValueError('Declared3000 parent horizon required')
+    optimizer=cfg.get('optimizer');rate=optimizer.get('learningRate') if isinstance(optimizer,dict) else None
+    if type(rate) is not float or rate not in [.0001,.0002]:raise ValueError('Declared finite control rate required')
+    if rate==.0002:return
+    if not isinstance(manifest,dict):raise ValueError('Exact additive retained-rate declaration required')
+    partitions=manifest.get('partitions');training=partitions.get('training') if isinstance(partitions,dict) else None
+    rows=training.get('rows') if isinstance(training,dict) else None
+    if (manifest.get('version')!='public-additive-binding.v1' or manifest.get('variant')!='additive-binding'
+            or type(rows) is not int or rows!=15000):raise ValueError('Exact additive retained-rate declaration required')
+
+
 def parent_study(path,seal):
     if state.sha(path)!=seal:raise ValueError('Immutable reviewed parent study required')
     parent=probe.read(path)
@@ -26,10 +38,11 @@ def parent_study(path,seal):
     legacy=probe.legacy_study(parent['legacyStudy'],parent['legacySha256'])
     f,_=probe.dependencies(legacy,HERE/'context_profiles.py')
     cfg=parent['config']
-    if cfg['updates']!=3000 or cfg['optimizer']['learningRate']!=.0002:raise ValueError('Predeclared rate candidate required')
+    manifest=Path(parent['corpus'])/'manifest.json'
+    if state.sha(manifest)!=parent['corpusManifestSha256']:raise RuntimeError('Corpus manifest drift')
+    validate_declared_rate(cfg,probe.read(manifest))
     ad=admission(parent,f,'metadata-only-not-resource-authority')
     f.training.verify_admission(cfg,ad)
-    if state.sha(Path(parent['corpus'])/'manifest.json')!=parent['corpusManifestSha256']:raise RuntimeError('Corpus manifest drift')
     f.evaluation.verify(f.extended_training_config(legacy['originalConfig']),f.development_admission(f.extended_training_config(legacy['originalConfig']),parent['baseFiles'],parent['control'],{'id':'metadata-only-not-resource-authority'}),parent['control'])
     return parent,f
 

@@ -8,6 +8,12 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record exact matched-role uninterrupted50 versus25+restore+25 training parity,
+  explicitly labelled separately from the original unprofiled control (#72,#93).
+
+- Admit a separately declared additive15,000-row experiment at the retained0.0001
+  learning rate, preserving the old0.0002route and all quality/resource gates (#72).
+
 - Record three rejected full3,000-request fixed parameter combinations, preserving
   all9,000 raw results, original144 errors and60 regressions, and every gate (#72).
 
