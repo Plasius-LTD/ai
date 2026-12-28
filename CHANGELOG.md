@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the separate retained-data/static-role/literal real full-state proof,
+  including100new physical forwards and exact181state-tensor continuation, before
+  fresh training; preserve all original accuracy/timing and rollout gates (#72,#93).
+
 - Retain the complete retained-data/literal-mentions first stage:2,821exact,
   154wrongACT/25other nonexact,zero withheld/late/errors; preserve original failure/
   regression/latency audits and separate next-profile proof requirements (#72,#93).

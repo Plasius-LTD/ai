@@ -875,3 +875,8 @@ Its p95 is165.551083ms,max196.741958ms. It fixes108original144,leaves36 and adds
 new regressions;17prior60remain. It improves matched first stages but remains
 unqualified. The static-role/literal combination now requires its own real proof
 and full original evaluation before the predeclared training allocation.
+
+The [retained-data/static-role/literal real proof](docs/design/semantic-additive-index-parity-20261228.md)
+passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons before
+its fresh3,000training stage. Its model quality remains unmeasured; this proof does
+not reuse the other profile or relax full evaluation/acceptance requirements.
