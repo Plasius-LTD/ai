@@ -704,3 +704,8 @@ training is active; semantic quality remains unproven.
 finishes the entire mentions evaluation before testing the unmeasured direct-query
 first stage. Extended horizons are deferred pending both full audits; all model
 acceptance criteria and available fixed horizons remain unchanged.
+
+The mentions v2 [complete first-stage evaluation](docs/design/semantic-literal-mentions-results-20261228.md)
+failed: 2,739 exact of 3,000, 164 wrong ACT proposals, 60 withheld clear requests
+and 37 other mismatches; zero late/error rows. Its extended horizons are deferred
+while the direct-query first stage is tested under TDR0028. No model is promoted.

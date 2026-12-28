@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the full mentions v2 rejection: 2,739 exact, 164 wrong ACT, 60 withheld
+  clear and 37 other mismatches; all 3,000 cases and unchanged gates retained (#72).
+
 - Prioritise complete remaining first-stage comparisons before extended profile
   training, preserving every case, guard and acceptance criterion (#72,#93).
 
