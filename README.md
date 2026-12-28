@@ -759,3 +759,9 @@ The corrected field-head v2 [real continuation proof](docs/design/semantic-field
 passed after exact sourceCI and independent full301tensor/loss audit. All100
 parameter tensors/200moments/PRNG match; failedv1 remains preserved. Fresh3,000
 candidate training is active, with no model-quality result yet.
+
+[TDR0031](docs/tdrs/tdr-0031-paired-field-head-corpus-control.md) prospectively pairs
+the field-head architecture with the existing retained additive corpus. The active
+G3,000stage will finish unchanged before the separate corpus proof/test; only then
+will complete first-stage results allocate eligible fixed extensions. No quality
+result or model promotion is implied.

@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Define prospective paired retained/additive data comparison under unchanged
+  field-head code, original full evaluations and all acceptance gates (#72,#93).
+
 - Record successful corrected field-head real continuation proof for all100parameter/
   200moment/PRNG tensors and every loss/batch/clipping record; quality unproven (#72,#93).
 
