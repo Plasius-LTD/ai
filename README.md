@@ -776,3 +776,8 @@ separate combinations of the existing additive corpus with literal mentions and
 with mentions plus static role definitions. CPU preparation may proceed during
 the unchanged paired field-head campaign; each combination needs its own real
 proof and complete original evaluation before any training allocation or claim.
+
+[TDR0033](docs/tdrs/tdr-0033-hybrid-value-query-control.md) specifies a fixed hybrid
+query experiment: unchanged literal context and original questions except direct
+value queries for strength and prohibitions. Tests and CPU preparation precede any
+model use; existing campaigns finish unchanged and all acceptance gates remain.

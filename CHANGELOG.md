@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Specify a fixed hybrid literal/query-format control for numeric and prohibition
+  fields, preserving every candidate, older profile and acceptance gate (#72,#93).
+
 - Define prospective retained-data/literal-profile combinations with separate
   real continuation proofs and unchanged full-case accuracy/timing gates (#72,#93).
 
