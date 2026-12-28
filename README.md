@@ -612,3 +612,9 @@ completed the original50control but rejected part25 before any update because
 MLX0.33 exposes a nonmutable random-state sentinel. The corrected adapter restores
 the exact saved current key through public APIs and verifies both words. A fresh
 real parity run is required before candidate use; the failed attempt is retained.
+
+[Additive binding preparation](docs/design/semantic-additive-binding-preparation.md)
+keeps all12,000earlier training rows verbatim and adds3,000binding compositions
+without replacing earlier coverage. Development bytes and semantic labels remain
+unchanged. Local source checks pass; exactCI and real parity are required before
+any new model use. This is not an accuracy result.

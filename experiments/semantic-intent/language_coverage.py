@@ -78,6 +78,7 @@ def transformed(originals):
 
 def sources():
     return {**context_profiles._sources(), "language_coverage.py": training.sha(__file__),
+            "additive_binding.py":training.sha(Path(__file__).with_name('additive_binding.py')),
             "retained_coverage.py":training.sha(Path(__file__).with_name('retained_coverage.py')),
             "binding_curriculum.py":training.sha(Path(__file__).with_name('binding_curriculum.py'))}
 
@@ -88,6 +89,9 @@ def stats(rows):
 
 def variant_parts(variant):
     if variant=='coverage':return VERSION,transformed,None
+    if variant=='additive-binding':
+        import additive_binding
+        return additive_binding.VERSION,additive_binding.transformed,additive_binding.inventory()
     if variant=='retained-binding':
         import binding_curriculum
         return binding_curriculum.VERSION,binding_curriculum.transformed,binding_curriculum.inventory()
@@ -106,7 +110,7 @@ def inventory(source_seal,variant='coverage'):
         base['templates']['training']={**dataset.TRAIN_FAMILIES,**base['templates']['training'],**{k:composed['grammar'] for k in composed['families']}}
         base['nonActFamilyModes']={**dataset.NONACT,**base['nonActFamilyModes'],**{k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in composed['families'].items() if mode!='act'}}
         base['compositionalAuthorship']=composed
-    if variant=='retained-binding':
+    if variant in ['retained-binding','additive-binding']:
         import retained_coverage
         base['templates']['training'].update({k:retained_coverage.GRAMMAR for k in retained_coverage.FAMILIES})
         base['nonActFamilyModes'].update({k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in retained_coverage.FAMILIES.items() if mode!='act'})
@@ -152,6 +156,7 @@ def verify_prepared(destination, source, source_seal):
     if train != render(original["training"]) or (root / "development.jsonl").read_bytes() != (Path(source) / "development.jsonl").read_bytes():
         raise ValueError("Source semantic labels/menus/knowledge or development bytes changed")
     expected_counts = dict(Counter(r["goldFields"]["mode"] for r in original["training"]))
+    if variant=='additive-binding':expected_counts={k:v+v//4 for k,v in expected_counts.items()}
     if manifest.get("modeCounts") != expected_counts or manifest.get("partitions") != {"training":stats(train),"development":stats(dev)}:
         raise ValueError("Class distribution or partition drift")
     if protocol.canonical(json.loads((root / "training-inventory.json").read_text())) != protocol.canonical(inventory(source_seal,variant)):

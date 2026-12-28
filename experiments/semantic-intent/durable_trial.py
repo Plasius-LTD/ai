@@ -26,7 +26,7 @@ def parent_study(path,seal):
     legacy=probe.legacy_study(parent['legacyStudy'],parent['legacySha256'])
     f,_=probe.dependencies(legacy,HERE/'context_profiles.py')
     cfg=parent['config']
-    if cfg['updates']!=3000 or cfg['optimizer']['learningRate']!=.0002:raise ValueError('Predeclared G rate candidate required')
+    if cfg['updates']!=3000 or cfg['optimizer']['learningRate']!=.0002:raise ValueError('Predeclared rate candidate required')
     ad=admission(parent,f,'metadata-only-not-resource-authority')
     f.training.verify_admission(cfg,ad)
     if state.sha(Path(parent['corpus'])/'manifest.json')!=parent['corpusManifestSha256']:raise RuntimeError('Corpus manifest drift')

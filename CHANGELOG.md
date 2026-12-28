@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare additive binding-language coverage retaining the complete12,000-row G
+  corpus and appending3,000authored compositions with unchanged semantics and
+  development bytes; no model-quality or rollout claim (#72).
+
 - Correct exact training-state restoration for MLX's nonmutable random sentinel;
   validate both saved uint32 key words and actual restoration (#93). Preserve the
   first failed compatibility attempt; require fresh full source/CI and parity.
