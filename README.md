@@ -781,3 +781,11 @@ proof and complete original evaluation before any training allocation or claim.
 query experiment: unchanged literal context and original questions except direct
 value queries for strength and prohibitions. Tests and CPU preparation precede any
 model use; existing campaigns finish unchanged and all acceptance gates remain.
+
+The [retained additive/literal preparations](docs/design/semantic-additive-literal-preparation-20261228.md)
+pass separate fresh-process and complete original3,000token-fit audits with zero
+model use. They keep the admitted source283017d and separate continuation proofs.
+The [hybrid query implementation/preparation](docs/design/semantic-hybrid-query-preparation-20261228.md)
+passes408local tests, actual combined coverage and all six fresh-process admissions.
+Its3,000original contexts/choices/positions match the fixed policy with no truncation;
+exact sourceCI and separate real model proof remain prerequisites, not quality claims.

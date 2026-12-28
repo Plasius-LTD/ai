@@ -11,7 +11,8 @@ import field_heads
 
 PROFILE='field-context.v1'
 VALUE_QUERY='field-value-query.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE)
+HYBRID='literal-hybrid-query.v1'
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID)
 
 
 def roles():
@@ -24,6 +25,9 @@ def declaration(profile_id=PROFILE):
     base=roles().declaration(PROFILE)
     if profile_id==PROFILE:return base
     if profile_id in [literal_index.VERSION,literal_index.ONLY]:return literal_index.declaration(base,profile_id)
+    if profile_id==HYBRID:
+        return {**literal_index.declaration(base,literal_index.ONLY),'id':HYBRID,
+                'queryPolicy':'fixed-strength-forbidden-values.v1','valueQueryFields':['strength','forbidden']}
     if profile_id==VALUE_QUERY:return {'id':VALUE_QUERY,'text':'','textSha256':hashlib.sha256(b'').hexdigest(),'queryPolicy':'field-equals-value.v1'}
     if profile_id==field_heads.PROFILE:return field_heads.declaration([g['id'] for g in roles().domain.groups()])
     raise ValueError('Unknown source-bound input profile')
@@ -43,13 +47,15 @@ class TokenizerView:
         query=re.fullmatch(r'\nField ([^:\n]+): ([\s\S]+)\. Correct\?',text)
         if query:
             if query[1] not in self.fields:raise ValueError('Unsupported semantic field')
-            encoded=f'\n{query[1]}={query[2]}' if self.spec['id']==VALUE_QUERY else text
+            direct=(self.spec['id']==VALUE_QUERY or
+                    self.spec['id']==HYBRID and query[1] in self.spec['valueQueryFields'])
+            encoded=f'\n{query[1]}={query[2]}' if direct else text
         else:
             try:body=json.loads(text[text.index('{'):])
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
             encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
-                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY] else self.spec['text']+text)
+                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID] else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 

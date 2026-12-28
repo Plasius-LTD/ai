@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Implement the opt-in hybrid literal query profile with requirements-first tests,
+  exact preservation of five older profiles and full CPU token/admission audits.
+  Retain prepared existing-source additive/literal combinations; no model qualified (#72,#93).
+
 - Specify a fixed hybrid literal/query-format control for numeric and prohibition
   fields, preserving every candidate, older profile and acceptance gate (#72,#93).
 
