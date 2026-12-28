@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the full original-corpus field-head result: 2,673 exact, 298 wrong ACT,
+  29 withheld clear requests, zero late/errors; no model promotion. Record the
+  paired additive corpus's independent real continuation proof before training (#72,#93).
+
 - Prepare the paired retained-additive field-head configuration using existing
   source/corpus, exact original development bytes and independent proof gates (#72).
 

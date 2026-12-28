@@ -756,17 +756,17 @@ state, and preserves observed counts in failure diagnostics. A new v2 source/stu
 awaits exact CI and its own real proof; failedv1 evidence remains immutable.
 
 The corrected field-head v2 [real continuation proof](docs/design/semantic-field-heads-v2-parity-20261228.md)
-passed after exact sourceCI and independent full301tensor/loss audit. All100
-parameter tensors/200moments/PRNG match; failedv1 remains preserved. Fresh3,000
-candidate training is active, with no model-quality result yet.
+passed after exact source CI and an independent audit of all 301 state tensors and
+loss records. Its [complete original-corpus evaluation](docs/design/semantic-field-heads-results-20261228.md)
+returned 2,673 exact, 298 wrong ACT and 29 withheld clear requests, with zero late
+or error rows. It fixes 67 of the original 144 failures and introduces 250 new
+regressions; 20 of the prior 60 regressions remain. p95 was 138.302166 ms. This
+candidate fails the unchanged accuracy gate and is below the extension budget screen.
 
 [TDR0031](docs/tdrs/tdr-0031-paired-field-head-corpus-control.md) prospectively pairs
-the field-head architecture with the existing retained additive corpus. The active
-G3,000stage will finish unchanged before the separate corpus proof/test; only then
-will complete first-stage results allocate eligible fixed extensions. No quality
-result or model promotion is implied.
-
-The [paired additive field-head study](docs/design/semantic-field-heads-additive-preparation-20261228.md)
-passes unchanged-corpus-prefix/development/token/routing/fresh-process CPU audits,
-with no model use. It waits for the original G full first-stage audit and its own
-separate real proof; no failed weights are reused and no accuracy gate changes.
+the same field-head architecture with the existing retained additive corpus. Its
+[separate study](docs/design/semantic-field-heads-additive-preparation-20261228.md)
+passed original development/token/routing and retained-prefix audits, exact source
+CI, and its own real 100-parameter/200-moment/PRNG continuation proof. Fresh
+3,000-update training is active; its semantic quality remains unmeasured. Complete
+first-stage results will allocate eligible fixed extensions. No model is promoted.
