@@ -622,19 +622,21 @@ any new model use. This is not an accuracy result.
 The [fresh real continuation comparison](docs/design/semantic-exact-training-parity-20261228.md)
 passed: original50 versus25+restore+25 matched all losses/batches and byte-identical
 weights, moments and PRNG. This validates continuation on the pinned runtime,
-not semantic accuracy. The [first higher-rate result](docs/design/semantic-binding-rate-results-20261228.md)
-failed with2,660/3,000exact,288wrong ACT proposals,2withheld clear requests and
-0deadline misses. The predeclared4,500stage continues from full state; no later
-quality result or promotion is claimed.
+not semantic accuracy. All [higher-rate stages](docs/design/semantic-binding-rate-results-20261228.md)
+failed: 2,660/2,678/2,694 exact of3,000 at3,000/4,500/6,000 updates, with no
+deadline/error rows. Exact full-state continuation executed only6,000 new physical
+updates in total; retain the2,856exact baseline and all accuracy gates.
 
 [Full completed-model combinations](docs/design/semantic-completed-blends-preparation.md)
 reuse the interpolation/runtime while evaluating every original3,000request at
 each fixed profile. Both completed parents and their complete source/raw/cleanup
-evidence are required. Local checks pass; exactCI and completed rate6,000parent
-remain gates before any model use. No quality or promotion is claimed.
+evidence are required. [All three complete combinations](docs/design/semantic-completed-blends-results-20261228.md)
+failed, despite zero deadline/error rows; all9,000 requests and original regressions
+remain in raw evidence. No combination is promoted.
 
 [Matched field-role training](docs/design/semantic-role-training-preparation.md)
 uses the existing static role definitions consistently during fresh training and
 inference, retaining original source packets/golds. All3,000inputs fit the unchanged
-cap with310extra tokens; model quality/latency and real profile parity are not yet
-proven. Local source checks pass; exactCI precedes any new model use.
+cap with310extra tokens. Source2690eae passed exactCI52313609287 and377local tests
+before the separately labelled real profile-parity check began. No candidate
+quality result or qualification is established.

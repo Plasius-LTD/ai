@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record three rejected full3,000-request fixed parameter combinations, preserving
+  all9,000 raw results, original144 errors and60 regressions, and every gate (#72).
+
 - Prepare matched static field-role encoding during training and inference, with
   explicit new-loop reference labels, original raw packets and full token accounting (#72).
 - Record rejected4,500/6,000rate0.0002stages:2,678/2,694exact,all original3,000cases,

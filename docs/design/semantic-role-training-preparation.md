@@ -47,9 +47,12 @@ actual token accounting, immutable CLI/budgets/guard failures and legacy default
 229TS+141semantic+7resource CPU tests pass; lint, public/research types, dual build,
 public package checks and runtime audit pass. Actual combinedLCOV4,162/4,362lines
 (95.41%),2,145/2,589branches(82.85%),584/616functions(94.81%); every changed
-executable present. Exact post-pushCI and real profiled parity remain required.
+executable present. Exact post-push[CI52313609287](https://github.com/Plasius-LTD/ai/actions/runs/52313609287)
+passed for2690eae before the real profiled compatibility check began. Exact
+profiled parity remains required before candidate training.
 
-No profile model has executed. No confidence fitting, subset, warmup, score cache,
+This document records preparation and admission, not a candidate quality result.
+No confidence fitting, subset, warmup, score cache,
 hidden retry, private bank, provider/voice/world action, merge/publication/rollout.
 Success on known public development would still require independent confidence,
 fresh held-out/full30,000catalogue/native-host qualification. PR92/tasks stay open.
