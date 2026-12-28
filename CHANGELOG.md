@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prioritise complete remaining first-stage comparisons before extended profile
+  training, preserving every case, guard and acceptance criterion (#72,#93).
+
 - Record the corrected mentions v2 real continuation proof and independent state
   audit; fresh candidate quality remains unproven (#72,#93).
 

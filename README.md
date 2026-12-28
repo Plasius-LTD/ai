@@ -699,3 +699,8 @@ The corrected mentions v2 source passed exact CI and its
 [own real continuation proof](docs/design/semantic-literal-mentions-parity-20261228.md),
 including all losses, parameters, optimizer moments and PRNG. Fresh candidate
 training is active; semantic quality remains unproven.
+
+[First-stage comparison scheduling](docs/tdrs/tdr-0028-compare-first-stages-before-extensions.md)
+finishes the entire mentions evaluation before testing the unmeasured direct-query
+first stage. Extended horizons are deferred pending both full audits; all model
+acceptance criteria and available fixed horizons remain unchanged.
