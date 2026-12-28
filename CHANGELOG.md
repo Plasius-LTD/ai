@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the complete retained-data/literal-mentions first stage:2,821exact,
+  154wrongACT/25other nonexact,zero withheld/late/errors; preserve original failure/
+  regression/latency audits and separate next-profile proof requirements (#72,#93).
+
 - Materialise the exact six-check-qualified feature checkout and distinct v2study;
   repeat all token/float/fresh-process audits, retire the model-free old preparation
   and preserve the active GPU experiment and every gate (#72,#93).

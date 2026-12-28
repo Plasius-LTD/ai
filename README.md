@@ -464,14 +464,15 @@ failures, leaves25 and introduces72new regressions;10of the prior60regressions r
 All actor flags remain off; independently calibrated90%complete-binding confidence,
 the full250ms deadline and all accuracy checks are unchanged.
 
-| Completed control | Exact /3,000 | Wrong ACT | Withheld clear | Late/errors |
-|---|---:|---:|---:|---:|
-| Original reference |2,856|144|0|0/0|
-| Literal mentions,6,000updates (best) |2,903|97|0|0/0|
-| Field heads,original corpus,3,000updates |2,673|298|29|0/0|
-| Field heads,retained additive corpus,3,000updates |2,747|224|29|0/0|
-| Field heads,retained additive corpus,4,500updates |2,294|683|23|0/0|
-| Field heads,retained additive corpus,6,000updates |2,770|195|35|0/0|
+| Completed control | Exact /3,000 | Wrong ACT | Withheld clear | Other nonexact | Late/errors |
+|---|---:|---:|---:|---:|---:|
+| Original reference |2,856|144|0|0|0/0|
+| Literal mentions,6,000updates (best) |2,903|97|0|0|0/0|
+| Field heads,original corpus,3,000updates |2,673|298|29|0|0/0|
+| Field heads,retained additive corpus,3,000updates |2,747|224|29|0|0/0|
+| Field heads,retained additive corpus,4,500updates |2,294|683|23|0|0/0|
+| Field heads,retained additive corpus,6,000updates |2,770|195|35|0|0/0|
+| Retained additive + literal mentions,3,000updates |2,821|154|0|25|0/0|
 
 [Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -484,7 +485,7 @@ hybrid query control each require separate real proofs and complete evaluations.
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
 Its CPU audits pass without model use; semantic quality remains unmeasured. The
-active paired model stays on separately sealed/admitted source283017d. All
+active corpus/profile combination stays on separately sealed/admitted source283017d. All
 experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
 qualification. PR92draft/tasksopen; no model promotion or rollout.
@@ -866,3 +867,11 @@ The [feature source rebind](docs/design/semantic-literal-feature-ci-rebind-20261
 is complete at actual clean/locked3a84cf0 with all six CI checks green. A distinct
 v2study repeats every token/float/fresh-process audit with no model use; the unrun
 old preparation remains closed and no prior proof is substituted.
+
+The [first retained-data/literal-mentions result](docs/design/semantic-additive-mentions-results-20261228.md)
+completes all3,000requests at2,821exact/154wrongACT/25other nonexact,zero withheld/
+late/errors. The25other errors are18wait-to-clarify and7incorrect unresolved payloads.
+Its p95 is165.551083ms,max196.741958ms. It fixes108original144,leaves36 and adds143
+new regressions;17prior60remain. It improves matched first stages but remains
+unqualified. The static-role/literal combination now requires its own real proof
+and full original evaluation before the predeclared training allocation.
