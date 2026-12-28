@@ -9,11 +9,12 @@ import durable_training as core
 import literal_index
 import field_heads
 import optimizer_schedule
+import literal_features
 
 PROFILE='field-context.v1'
 VALUE_QUERY='field-value-query.v1'
 HYBRID='literal-hybrid-query.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID,optimizer_schedule.PROFILE)
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE)
 
 
 def roles():
@@ -32,6 +33,9 @@ def declaration(profile_id=PROFILE):
     if profile_id==optimizer_schedule.PROFILE:
         return {**literal_index.declaration(base,literal_index.ONLY),'id':profile_id,
                 'trainingSchedule':optimizer_schedule.declaration()}
+    if profile_id==literal_features.PROFILE:
+        return {**literal_index.declaration(base,literal_index.ONLY),'id':profile_id,
+                'architecture':literal_features.architecture()}
     if profile_id==VALUE_QUERY:return {'id':VALUE_QUERY,'text':'','textSha256':hashlib.sha256(b'').hexdigest(),'queryPolicy':'field-equals-value.v1'}
     if profile_id==field_heads.PROFILE:return field_heads.declaration([g['id'] for g in roles().domain.groups()])
     raise ValueError('Unknown source-bound input profile')
@@ -39,6 +43,7 @@ def declaration(profile_id=PROFILE):
 
 def validate(value):
     if not isinstance(value,dict) or value!=declaration(value.get('id')):raise ValueError('Exact source-bound field-role declaration required')
+    if value['id']==literal_features.PROFILE:literal_features.validate_architecture(value['architecture'])
     return value
 
 
@@ -59,7 +64,7 @@ class TokenizerView:
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
             encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
-                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID,optimizer_schedule.PROFILE] else self.spec['text']+text)
+                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE] else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 
@@ -70,6 +75,8 @@ def factory_for(f,cfg):
         model,tokenizer=original.build_scorer(*args)
         if cfg['inputProfile']['id']==field_heads.PROFILE:
             model=field_heads.build_model(model,cfg['inputProfile']['architecture']['fields'])
+        elif cfg['inputProfile']['id']==literal_features.PROFILE:
+            model=literal_features.build_model(model,cfg['inputProfile']['architecture'])
         return model,TokenizerView(tokenizer,cfg['inputProfile'])
     return types.SimpleNamespace(build_scorer=build)
 
@@ -78,17 +85,19 @@ class ProfileEngine(core.MLXEngine):
     def __init__(self,f,cfg,ad):
         f.training.verify_admission(cfg,ad);spec=validate(cfg.get('inputProfile'))
         self.typed_spec=spec if spec['id']==field_heads.PROFILE else None
+        self.geometry_spec=spec if spec['id'] in [field_heads.PROFILE,literal_features.PROFILE] else None
         training=f
         if self.typed_spec:training=field_heads.training_view(f,spec['architecture']['fields'])
         elif spec['id']==optimizer_schedule.PROFILE:training=optimizer_schedule.training_view(f,spec['trainingSchedule'])
+        elif spec['id']==literal_features.PROFILE:training=literal_features.training_view(f)
         super().__init__(training,cfg,ad,factory_loader=lambda:factory_for(f,cfg))
-        if self.typed_spec:
-            try:field_heads.validate_counts(self.parameters,None,self.typed_spec,parameters_only=True)
+        if self.geometry_spec:
+            try:field_heads.validate_counts(self.parameters,None,self.geometry_spec,parameters_only=True)
             except BaseException:self.close();raise
     def update(self,indices,step):
         result=super().update(indices,step)
-        if self.typed_spec:
-            try:field_heads.validate_counts(self.parameters,self.moment_tensors,self.typed_spec)
+        if self.geometry_spec:
+            try:field_heads.validate_counts(self.parameters,self.moment_tensors,self.geometry_spec)
             except ValueError as failure:
                 count=result.get('actualBackbonePythonForwards')
                 error=ValueError(f'{failure}; uncommitted update; actualBackbonePythonForwards={count}')
@@ -99,6 +108,10 @@ class ProfileEngine(core.MLXEngine):
 
 def runtime(f,cfg,ad,checkpoint,meta):
     spec=validate(cfg.get('inputProfile'))
+    if spec['id']==literal_features.PROFILE:
+        factory_ad={k:ad[k] for k in ['sourceDigest','dataDigest','resourceAdmissionId']}
+        return literal_features.runtime(f,cfg,ad,checkpoint,meta,
+                                        lambda:factory_for(f,cfg).build_scorer(cfg['variant'],factory_ad,cfg['base'],cfg['seed']))
     if spec['id']==field_heads.PROFILE:
         factory_ad={k:ad[k] for k in ['sourceDigest','dataDigest','resourceAdmissionId']}
         return field_heads.runtime(f,cfg,ad,checkpoint,meta,

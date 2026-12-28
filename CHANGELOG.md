@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an isolated learned literal-evidence head with zero-column widening, unchanged
+  prompt tokens, packet-bound float32 input fingerprints and strict local training/
+  runtime adapters; validate all eight profiles and426final CPU tests (#72,#93).
+
 - Retain the completed paired field-head sequence ending2,770exact/195wrongACT/
   35withheld,zero late/errors; specify a learned untrusted literal-evidence head
   control with unchanged candidates/tokens/gates and separate proof requirements (#72,#93).

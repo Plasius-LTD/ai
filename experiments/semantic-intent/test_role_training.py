@@ -208,6 +208,10 @@ print('all profiles admitted before definitions; zero model imports')
                 if input_profile==profile.field_heads.PROFILE:
                     expected=profile.field_heads.route_ids(packed['fieldGroups'],packed['ranges'],len(positions),study['inputProfile']['architecture']['fields'])
                     self.assertEqual(packed['fieldIds'],expected)
+                elif input_profile==profile.literal_features.PROFILE:
+                    expected=profile.literal_features.vectors(packed['featurePacket'],f.protocol)
+                    self.assertEqual(packed['literalFeatures'],expected)
+                    self.assertEqual(packed['literalFeatureSha256'],profile.literal_features.fingerprint(expected))
                 return {'scores':list(range(len(positions))),'actualBackbonePythonForwards':1}
             runtime.score=score
             with patch.object(f.training,'read_rows',return_value=rows),patch.object(role.guard,'validate_budget'):
@@ -220,6 +224,10 @@ print('all profiles admitted before definitions; zero model imports')
             if input_profile==profile.field_heads.PROFILE:
                 self.assertEqual(raw[0]['computeAccounting']['fieldRoutingPolicy'],'group-id-metadata.v1')
                 self.assertEqual(len(raw[0]['computeAccounting']['fieldRoutingIds']),len(packed['positions']))
+            elif input_profile==profile.literal_features.PROFILE:
+                expected=profile.literal_features.vectors(rows[0]['packet'],f.protocol)
+                self.assertEqual(raw[0]['computeAccounting']['literalFeatureFloat32Sha256'],profile.literal_features.fingerprint(expected))
+                self.assertEqual(raw[0]['computeAccounting']['literalFeatureFloatCount'],len(packed['positions'])*7)
 
     def test_immutable_cli_execution_limits_and_guard_failure_receipts(self):
         import types,sys,io,contextlib,time

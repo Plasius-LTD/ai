@@ -844,3 +844,9 @@ required after prior campaigns; no model quality result follows from CPU prepara
 literal-evidence channel for the shared head. It retains every candidate and all
 original tokens; untrusted occurrence features never select or authorise actions.
 CPU preparation is prospective and needs separate source/model proof gates.
+
+The [literal-evidence head preparation](docs/design/semantic-literal-feature-preparation-20261228.md)
+passes426final code tests, actual combined coverage and eight fresh admissions.
+All3,000tokens/positions and1,449,000feature floats match their CPU audits without
+model loading. Exact sourceCI and its own real continuation proof remain required;
+no accuracy or confidence improvement is inferred from these code contracts.
