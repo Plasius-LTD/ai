@@ -861,3 +861,8 @@ The [feature CI rebind](docs/design/semantic-literal-feature-ci-rebind-20261228.
 preserves an unrun preparation whose external patch check is absent, and creates
 a fresh study at the code-identical commit with all six checks green. Exact source
 identity and the separate real proof remain mandatory; no CI gate is waived.
+
+The [feature source rebind](docs/design/semantic-literal-feature-ci-rebind-20261228.md)
+is complete at actual clean/locked3a84cf0 with all six CI checks green. A distinct
+v2study repeats every token/float/fresh-process audit with no model use; the unrun
+old preparation remains closed and no prior proof is substituted.

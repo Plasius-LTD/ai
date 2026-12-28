@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Materialise the exact six-check-qualified feature checkout and distinct v2study;
+  repeat all token/float/fresh-process audits, retire the model-free old preparation
+  and preserve the active GPU experiment and every gate (#72,#93).
+
 - Rebind unrun feature research to an actual fully checked, code-identical commit
   through a new immutable source/study and repeated CPU audits; retain all six CI
   checks, original evidence and separate real proof requirements (#72,#93).
