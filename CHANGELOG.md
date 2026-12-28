@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the rejected full binding curriculum: 69 old errors fixed, 118 new
+  regressions and 19 withheld clear requests; keep the baseline and all gates (#72).
+
 - Add an explicit 4,500-update intermediate binding candidate, preserving the
   3,000 default, 6,000 option and all unchanged accuracy/time guards (#72).
 

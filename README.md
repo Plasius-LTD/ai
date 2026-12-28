@@ -579,6 +579,11 @@ and adds observation-only clock diagnostics; all guards and model gates remain.
 
 [TDR0016](docs/tdrs/tdr-0016-intermediate-binding-horizon.md) predeclares a
 separate 4,500-update candidate on the same binding corpus. The default remains
-3,000, the explicit 6,000 option remains, and the active 6,000 run uses its
-unchanged sealed source. The intermediate candidate is unmeasured until its
+3,000, the explicit 6,000 option remains, and the 6,000 run retains its
+unchanged sealed source for replay. The intermediate candidate is unmeasured until its
 complete fixed-plan training and all-case evaluation have actually run.
+
+The [full binding-curriculum result](docs/design/semantic-binding-curriculum-results-20261228.md)
+rejects the 6,000-update candidate: 2,807/3,000 exact, 174 wrong proposals and
+19 withheld clear requests. It fixes 69 old errors but adds 118 regressions.
+All cases, guards and gates remain; the earlier 144-error baseline stays open.
