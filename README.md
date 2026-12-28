@@ -648,3 +648,12 @@ rate. The new isolated durable runner admits that rate only for the exact additi
 version/variant/row-count declaration; the old0.0002route is retained. Full corpus
 verification, exact sourceCI and its own real continuation parity precede model
 use. No additive retained-rate result is established.
+
+[The generic literal-index control](docs/tdrs/tdr-0023-generic-known-literal-index.md)
+adds a separately declared `literal-index.v1` input profile. It lists occurrences
+of known literal identities with original text/offsets, choosing no requested,
+excluded or target role. The existing `field-context.v1` remains the unchanged
+default. Select the new profile only during immutable research preparation with
+`role_training.py prepare --input-profile literal-index.v1`; subsequent execution
+uses the sealed study. Source CI and its own real continuation proof precede model
+use. This is preparation, not an accuracy or latency qualification.

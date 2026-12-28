@@ -30,7 +30,7 @@ class RoleProfileTests(unittest.TestCase):
         role.role_check('reference',50,None);role.role_check('part',25,None)
         self.assertEqual(role.REFERENCE_POLICY,'profiled-loop-uninterrupted')
 
-    def fixture(self,root):
+    def fixture(self,root,input_profile=profile.PROFILE):
         import test_durable_training as td
         import types
         helper=td.DurableTrainingTests();self.addCleanup(helper.doCleanups);f,cfg,parent=helper.fixture(root)
@@ -38,7 +38,7 @@ class RoleProfileTests(unittest.TestCase):
         pp=root/'inputs/profile-parent.json';role.probe.write(pp,parent)
         patches=[patch.object(role.probe,'dependencies',return_value=(f,None)),patch.object(f,'development_admission',return_value={'checkpointWeightsSha256':'CPU-only'}),patch.object(f.evaluation,'verify',return_value={'outerSourceDigest':None,'modelSha256':'CPU-only'})]
         for q in patches:q.start();self.addCleanup(q.stop)
-        study=role.prepare(pp,role.state.sha(pp),root/'profile-study')
+        study=role.prepare(pp,role.state.sha(pp),root/'profile-study',input_profile=input_profile)
         f.verify_sources=lambda *a:None;f.stop_owned=lambda *a:None;f.inventory=lambda:{}
         return study,f,pp
 
@@ -108,9 +108,15 @@ class RoleProfileTests(unittest.TestCase):
             delegate=types.SimpleNamespace(encode=lambda s,**k:[1],marker='CPU-only');view=profile.TokenizerView(delegate,cfg['inputProfile']);self.assertEqual(view.marker,'CPU-only')
 
     def test_full_original_population_profiled_encoding_timing_accounting_and_cleanup(self):
+        for input_profile in profile.SUPPORTED:
+            with self.subTest(input_profile=input_profile):
+                try:self.check_full_profiled_population(input_profile)
+                finally:self.doCleanups()
+
+    def check_full_profiled_population(self,input_profile):
         import types
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp);study,f,parent=self.fixture(root);stage=root/'stage';stage.mkdir();cfg={**role.probe.read(parent)['config'],'updates':3000,'inputProfile':study['inputProfile']}
+            root=Path(temp);study,f,parent=self.fixture(root,input_profile);stage=root/'stage';stage.mkdir();cfg={**role.probe.read(parent)['config'],'updates':3000,'inputProfile':study['inputProfile']}
             role.core.write(stage/'stage.json',{'config':cfg});role.core.write(stage/'train-execution.json',{'status':'finished','exitCode':0,'sourceIntegrityAfter':True,'cleanupSucceeded':True})
             f.evaluation.verify.return_value={'outerSourceDigest':role.state.digest(study),'modelSha256':'CPU-only'}
             rows=dataset.rows('development',3000);closed=[];tokenizer=profile.TokenizerView(Tokenizer(),study['inputProfile'])
@@ -124,7 +130,7 @@ class RoleProfileTests(unittest.TestCase):
             self.assertEqual(result['rows'],3000);self.assertEqual(result['actualBackbonePythonForwards'],3000);self.assertFalse(result['qualified']);self.assertEqual(closed,[True])
             raw=[json.loads(x) for x in (stage/'evaluate-padded/raw.jsonl').read_text().splitlines()]
             self.assertEqual([x['packet'] for x in raw],[x['packet'] for x in rows])
-            packed=protocol.pack(profile.roles().apply(rows[0]['packet'],study['inputProfile']['id']),Tokenizer())
+            packed=protocol.pack(rows[0]['packet'],profile.TokenizerView(Tokenizer(),study['inputProfile']))
             self.assertEqual(raw[0]['computeAccounting']['profiledInputTokenSha256'],protocol.digest(packed['tokens']))
 
     def test_immutable_cli_execution_limits_and_guard_failure_receipts(self):

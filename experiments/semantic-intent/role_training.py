@@ -15,10 +15,10 @@ import training_state as state
 VERSION='matched-role-training.v1'
 REFERENCE_POLICY='profiled-loop-uninterrupted'
 HERE=Path(__file__).resolve().parent
-LOCAL=['role_training.py','role_profile.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
+LOCAL=['role_training.py','role_profile.py','literal_index.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
 
 
-def construct(parent_path,parent_sha):
+def construct(parent_path,parent_sha,input_profile=profile.PROFILE):
     if state.sha(parent_path)!=parent_sha:raise ValueError('Immutable completed G-control required')
     parent=probe.read(parent_path)
     if (parent.get('version')!='public-language-trial.v1' or parent.get('qualified') is not False or parent.get('resourceMode')!='shared'
@@ -29,16 +29,16 @@ def construct(parent_path,parent_sha):
     if cfg['updates']!=6000 or cfg['optimizer']['learningRate']!=.0001 or 'inputProfile' in cfg:raise ValueError('Declared unprofiled6000 rate0.0001 control required')
     checkpoint=Path(parent_path).resolve().parent/'train'
     ad=f.development_admission(cfg,parent['baseFiles'],checkpoint,{'id':'metadata-only-not-resource-authority'});f.evaluation.verify(cfg,ad,checkpoint)
-    s={'version':VERSION,'parent':str(Path(parent_path).resolve()),'parentSha256':parent_sha,'inputProfile':profile.declaration(),
+    s={'version':VERSION,'parent':str(Path(parent_path).resolve()),'parentSha256':parent_sha,'inputProfile':profile.declaration(input_profile),
        'sources':{**parent['sources'],**{str(HERE/n):state.sha(HERE/n) for n in LOCAL}},'horizons':[3000,4500,6000],
        'referencePolicy':REFERENCE_POLICY,'resourceMode':'shared','qualified':False}
     return s,parent,f
 
 
-def prepare(parent_path,parent_sha,destination):
+def prepare(parent_path,parent_sha,destination,*,input_profile=profile.PROFILE):
     dest=Path(destination)
     if dest.exists() or dest.is_symlink():raise FileExistsError('New immutable matched-profile study required')
-    s,parent,_=construct(parent_path,parent_sha)
+    s,parent,_=construct(parent_path,parent_sha,input_profile)
     protected=[Path(parent['config'][k]).resolve() for k in ['dataRoot','base']]+[Path(p).resolve().parent for p in s['sources']]+[Path(parent_path).resolve().parent]
     if any(p==dest.resolve() or p in dest.resolve().parents for p in protected):raise ValueError('Cannot alter source/data/base/control')
     dest.mkdir(parents=True,exist_ok=False,mode=0o700);core.write(dest/'study.json',s);return s
@@ -49,7 +49,8 @@ def verify(study):
             or study.get('horizons')!=[3000,4500,6000] or study.get('referencePolicy')!=REFERENCE_POLICY):raise ValueError('Exact profiled training plan required')
     sealed=study.get('sources')
     if not isinstance(sealed,dict) or not sealed or any(state.sha(p)!=h for p,h in sealed.items()):raise RuntimeError('Full profile source closure drift')
-    current,parent,f=construct(study['parent'],study['parentSha256'])
+    spec=profile.validate(study.get('inputProfile'))
+    current,parent,f=construct(study['parent'],study['parentSha256'],spec['id'])
     if study!=current:raise RuntimeError('Profile/control/data/base/config identity drift')
     return parent,f
 
@@ -156,11 +157,13 @@ def execute(path,seal,destination,phase,budget,role=None,steps=None,resume=None,
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=['prepare','run','worker','evaluate','evaluate-worker','compare'])
     for key in ['parent','parent-sha','study','expected-sha','destination','budget','resume','parity','reference','part','resumed']:p.add_argument('--'+key)
-    p.add_argument('--role',choices=['reference','part','resume','candidate']);p.add_argument('--updates',type=int);a=p.parse_args()
+    p.add_argument('--role',choices=['reference','part','resume','candidate']);p.add_argument('--updates',type=int)
+    p.add_argument('--input-profile',choices=profile.SUPPORTED);a=p.parse_args()
     if a.phase=='prepare':
         if not all([a.parent,a.parent_sha,a.destination]):p.error('Original immutable G-control and destination required')
-        result=prepare(a.parent,a.parent_sha,a.destination)
+        result=prepare(a.parent,a.parent_sha,a.destination,input_profile=a.input_profile or profile.PROFILE)
     else:
+        if a.input_profile is not None:p.error('Choose input profile only during immutable preparation')
         if not all([a.study,a.expected_sha,a.destination]) or state.sha(a.study)!=a.expected_sha:p.error('Sealed profile study/hash and destination required')
         study=probe.read(a.study)
         if a.phase=='compare':

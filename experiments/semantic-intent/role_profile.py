@@ -5,8 +5,10 @@ from pathlib import Path
 import re
 import types
 import durable_training as core
+import literal_index
 
 PROFILE='field-context.v1'
+SUPPORTED=(PROFILE,literal_index.VERSION)
 
 
 def roles():
@@ -15,11 +17,15 @@ def roles():
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
 
-def declaration():return roles().declaration(PROFILE)
+def declaration(profile_id=PROFILE):
+    base=roles().declaration(PROFILE)
+    if profile_id==PROFILE:return base
+    if profile_id==literal_index.VERSION:return literal_index.declaration(base)
+    raise ValueError('Unknown source-bound input profile')
 
 
 def validate(value):
-    if value!=declaration():raise ValueError('Exact source-bound field-role declaration required')
+    if not isinstance(value,dict) or value!=declaration(value.get('id')):raise ValueError('Exact source-bound field-role declaration required')
     return value
 
 
@@ -37,7 +43,8 @@ class TokenizerView:
             try:body=json.loads(text[text.index('{'):])
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
-            encoded=self.spec['text']+text
+            encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
+                     if self.spec['id']==literal_index.VERSION else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 

@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare a generic known-literal mention index as a separate training/inference
+  input profile, retaining the default profile, original packets and every gate (#72).
+
 - Record exact matched-role uninterrupted50 versus25+restore+25 training parity,
   explicitly labelled separately from the original unprofiled control (#72,#93).
 
