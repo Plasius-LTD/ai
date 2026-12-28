@@ -736,3 +736,9 @@ continuation proof after the selected mentions campaign. No model quality is cla
 The mentions4,500[full result](docs/design/semantic-literal-mentions-results-20261228.md)
 regressed to2,526exact/474wrongACT, with no deadline/error rows. The declared6,000
 continuation is running; all failures remain retained and no model is accepted.
+
+The [complete mentions sequence](docs/design/semantic-literal-mentions-results-20261228.md)
+ends at2,903exact/97wrongACT with no withheld, late or error rows. It fixes119of
+original144,but introduces72new regressions;10prior regressions remain. This is
+the best complete development score, still unqualified. The selected campaign
+finished and released owned resources before the new field-head real proof.

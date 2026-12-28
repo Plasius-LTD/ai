@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the full mentions6,000result:2,903exact/97wrongACT, zero withheld/late/errors;
+  best complete score remains unqualified and all failures are retained (#72).
+
 - Retain full mentions4,500rejection (2,526 exact,474wrongACT), including all
   original/prior/new regressions and source/timing/cleanup evidence (#72).
 
