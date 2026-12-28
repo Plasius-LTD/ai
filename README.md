@@ -657,3 +657,9 @@ default. Select the new profile only during immutable research preparation with
 `role_training.py prepare --input-profile literal-index.v1`; subsequent execution
 uses the sealed study. Source CI and its own real continuation proof precede model
 use. This is preparation, not an accuracy or latency qualification.
+
+[Training-budget selection](docs/tdrs/tdr-0024-adaptive-training-budget.md) compares
+each complete first stage with the measured3,000-update G control before allocating
+the fixed4,500/6,000continuations. A weaker stage is rejected and its extensions
+deferred; every original3,000request still runs. Model acceptance,90%confidence,
+250ms and all actor flags remain unchanged.

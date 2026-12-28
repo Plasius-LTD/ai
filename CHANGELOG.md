@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Allocate extended research training only after complete matched-horizon results,
+  retaining every original case and all model acceptance/resource gates (#72).
+
 - Prepare a generic known-literal mention index as a separate training/inference
   input profile, retaining the default profile, original packets and every gate (#72).
 
