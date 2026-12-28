@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Design an isolated field-head capacity control with explicit host metadata routing,
+  original inputs/loss and strict full-state/latency/accuracy gates (#72,#93).
+
 - Retain direct-query first-stage rejection (2,354 exact, 622 wrong ACT, 24 withheld
   clear) and the complete first-stage allocation; no accuracy gate relaxed (#72).
 

@@ -18,3 +18,5 @@
 - [ADR0014: Semantic research outside the published foundation](adr-0014-semantic-research-outside-published-foundation.md)
 
 - [ADR0015: Exact experiment state checkpoints](adr-0015-exact-experiment-state-checkpoints.md)
+
+- [ADR0016: Explicit field routing for experimental scorer heads](adr-0016-field-typed-experimental-scorer-heads.md)

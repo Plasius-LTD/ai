@@ -719,3 +719,10 @@ failed with2,354exact,622wrongACT and24withheld clear requests, zero late/errors
 Its p95 was105.321083ms, but the accuracy gate still fails. TDR0028 defers its
 extensions and selects mentions2,739for the declared4,500/6,000continuations.
 No model is accepted, and the best completed score remains additive4,500.
+
+[ADR0016](docs/adrs/adr-0016-field-typed-experimental-scorer-heads.md) and
+[TDR0029](docs/tdrs/tdr-0029-independent-field-head-control.md) define an isolated
+field-head capacity experiment. Host field metadata routes independent MLP heads
+over one shared backbone pass; original tokens, data, loss and all gates stay.
+CPU preparation can proceed while selected mentions extensions run. No model
+quality or implementation result is claimed by the design.
