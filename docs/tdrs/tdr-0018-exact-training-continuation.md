@@ -44,3 +44,25 @@ candidate stages execute. No early selection, private bank, provider/voice/world
 action, merge, publication or rollout. Tasks/model qualification remain open.
 
 Checkpoint compatibility additionally records a passive trace of the unchanged original50 runner's final local tensors/moments; it never replaces its function or alters arithmetic. New resume worker deliberately advances PRNG once before restoring25, then exact final state proves that restore replaces the perturbation. This is a compatibility diagnostic, not a latency or independent accuracy benchmark.
+
+## Installed-runtime adapter correction
+
+The first real original50 control completed; part25 stopped before any updates
+because the installed MLX0.33 random state is an iterable `_RandomState` sentinel,
+not a mutable Python list. Guard/cleanup/source checks passed and no candidate
+ran. Preserve that entire failure; do not reinterpret it as compatible.
+
+Read the actual one-key uint32[2] state through iteration. Restore its exact two
+32-bit words via the public `random.seed(uint64)` API, which maps the high/low
+32-bit words directly into the key; this restores the saved current key, never
+the initial training seed. Validate representation/range and exact resulting key.
+No private setter, module shadowing, slice assignment or approximate PRNG state.
+Requirements-first CPU sentinel doubles cover nonmutable state and high-word
+preservation; rerun full source/coverage/CI, then a fresh original50/part25/resume50
+comparison under a new outer source identity. Old snapshots remain immutable.
+
+The pinned upstream [random.cpp](https://github.com/ml-explore/mlx/blob/v0.33.0/python/src/random.cpp)
+exposes the iterable sentinel and public seed update on the calling thread;
+[key construction](https://github.com/ml-explore/mlx/blob/v0.33.0/mlx/random.cpp)
+uses the high and low32bits without changing their values. Real parity remains
+mandatory regardless of API/source evidence.
