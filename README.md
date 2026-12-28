@@ -754,3 +754,8 @@ passes403local tests and fresh-process/token/routing checks. It requires100exact
 optimizer keys with two moments each (still200tensors), rejects absent post-update
 state, and preserves observed counts in failure diagnostics. A new v2 source/study
 awaits exact CI and its own real proof; failedv1 evidence remains immutable.
+
+The corrected field-head v2 [real continuation proof](docs/design/semantic-field-heads-v2-parity-20261228.md)
+passed after exact sourceCI and independent full301tensor/loss audit. All100
+parameter tensors/200moments/PRNG match; failedv1 remains preserved. Fresh3,000
+candidate training is active, with no model-quality result yet.

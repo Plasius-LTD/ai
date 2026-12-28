@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record successful corrected field-head real continuation proof for all100parameter/
+  200moment/PRNG tensors and every loss/batch/clipping record; quality unproven (#72,#93).
+
 - Fix field-head optimizer validation against the actual100-key nested AdamW map,
   retaining200moment tensors and strict keys/pairs/state signatures; add real-helper
   regressions and uncommitted-forward diagnostics (#72,#93).
