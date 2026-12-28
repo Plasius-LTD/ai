@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Preserve the interrupted 5,249-update binding trial, post-stop integrity audit
+  and identical fresh-run plan; no incomplete checkpoint is evaluated (#72).
+
 - Record all three failed full binding-scope comparisons, including new
   regressions, withheld requests and the measured deadline miss; retain no profile (#72).
 

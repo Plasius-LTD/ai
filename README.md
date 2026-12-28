@@ -571,3 +571,8 @@ The [full binding-scope comparison](docs/design/semantic-binding-scope-results-2
 rejects all three instruction variants: 2,750/2,741/2,483 exact against the
 2,856-case baseline. Every new regression, withheld request and deadline miss
 is retained. The original 144 wrong proposals remain an open fix.
+
+The [first binding-curriculum execution](docs/design/semantic-binding-curriculum-interruption-20261228.md)
+stopped at update 5,249 on the existing strict clock-reversal guard. No
+checkpoint or evaluation exists. A fresh identical plan preserves that failure
+and adds observation-only clock diagnostics; all guards and model gates remain.
