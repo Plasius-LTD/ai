@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare direct field/value queries with unchanged context and complete candidate
+  lists, preserving older encodings and all accuracy/resource gates (#72).
+
 - Prepare isolated literal-mention metadata without static role definitions,
   preserving both previous profiles and all accuracy/resource gates (#72).
 - Record real original50 versus25+restore+25 parity for the additive retained-rate

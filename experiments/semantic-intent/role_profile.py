@@ -1,5 +1,6 @@
 """Static protocol-role encoding, not a player-language resolver or answer selector."""
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -8,7 +9,8 @@ import durable_training as core
 import literal_index
 
 PROFILE='field-context.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY)
+VALUE_QUERY='field-value-query.v1'
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY)
 
 
 def roles():
@@ -21,6 +23,7 @@ def declaration(profile_id=PROFILE):
     base=roles().declaration(PROFILE)
     if profile_id==PROFILE:return base
     if profile_id in [literal_index.VERSION,literal_index.ONLY]:return literal_index.declaration(base,profile_id)
+    if profile_id==VALUE_QUERY:return {'id':VALUE_QUERY,'text':'','textSha256':hashlib.sha256(b'').hexdigest(),'queryPolicy':'field-equals-value.v1'}
     raise ValueError('Unknown source-bound input profile')
 
 
@@ -38,7 +41,7 @@ class TokenizerView:
         query=re.fullmatch(r'\nField ([^:\n]+): ([\s\S]+)\. Correct\?',text)
         if query:
             if query[1] not in self.fields:raise ValueError('Unsupported semantic field')
-            encoded=text
+            encoded=f'\n{query[1]}={query[2]}' if self.spec['id']==VALUE_QUERY else text
         else:
             try:body=json.loads(text[text.index('{'):])
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error

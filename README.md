@@ -673,3 +673,10 @@ use `literal-mentions.v1`, retaining the neutral metadata header/index without
 static role definitions. Both previous profiles remain byte-identical; the combined
 profile's model schedule is deferred. All3,000real-tokenizer inputs fit below the
 unchanged cap, max1,394tokens. SourceCI and its own real parity precede model use.
+
+[The field/value query control](docs/design/semantic-value-query-preparation.md)
+retains the original context and every candidate, while encoding the internal
+queries as field=value and scoring at the final value token. All older profiles
+remain unchanged. The CPU-only audit saves270tokens on every original request,
+max887tokens. Its model accuracy remains untested and requires its own sourceCI,
+real continuation proof and full evaluation.
