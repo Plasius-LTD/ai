@@ -16,3 +16,5 @@
 
 - [ADR0008: Superseded semantic research proposal](adr-0008-semantic-intent-catalogue-and-verified-learning.md)
 - [ADR0014: Semantic research outside the published foundation](adr-0014-semantic-research-outside-published-foundation.md)
+
+- [ADR0015: Exact experiment state checkpoints](adr-0015-exact-experiment-state-checkpoints.md)
