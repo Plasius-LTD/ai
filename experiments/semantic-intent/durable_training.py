@@ -15,6 +15,22 @@ def write(path,value):
         Path(path).chmod(0o600);stream.write(json.dumps(value,indent=2,allow_nan=False)+'\n')
 
 
+def capture_rng(mx):
+    values=list(mx.random.state)
+    if len(values)!=1 or tuple(values[0].shape)!=(2,) or values[0].dtype!=mx.uint32:raise ValueError('One actual training-thread uint32[2] PRNG key required')
+    return values
+
+
+def restore_rng(mx,values):
+    if not isinstance(values,(list,tuple)) or len(values)!=1 or tuple(values[0].shape)!=(2,) or values[0].dtype!=mx.uint32:raise ValueError('One complete saved uint32[2] PRNG key required')
+    words=values[0].tolist()
+    if len(words)!=2 or any(type(v) is not int or not 0<=v<=0xffffffff for v in words):raise ValueError('Exact saved key words required')
+    # Public key(uint64) maps its high/low words directly; this is the saved key,
+    # not the initial training seed. The sentinel is intentionally nonmutable.
+    mx.random.seed((words[0]<<32)|words[1]);mx.eval(mx.random.state)
+    if capture_rng(mx)[0].tolist()!=words:raise RuntimeError('Actual training-thread PRNG restoration differs')
+
+
 def runtime_identity(mx,body_module):
     return {'python':sys.version,'platform':platform.platform(),'device':str(mx.default_device()),
             'mlx':importlib.metadata.version('mlx'),'mlx_lm':importlib.metadata.version('mlx-lm'),
@@ -65,7 +81,7 @@ class MLXEngine:
                 factory=importlib.util.module_from_spec(spec);spec.loader.exec_module(factory)
             else:factory=factory_loader()
             self.model,self.tokenizer=factory.build_scorer(cfg['variant'],factory_ad,cfg['base'],cfg['seed'])
-            if type(mx.random.state) is not list or not mx.random.state:raise RuntimeError('Supported training-thread PRNG state required')
+            capture_rng(mx)
             self.rows=f.training.read_rows(Path(cfg['dataRoot'])/'training.jsonl');dev=f.training.read_rows(Path(cfg['dataRoot'])/'development.jsonl')
             f.training.verify_split(self.rows,dev)
             self.encoded=f.training.prepare(self.rows,self.tokenizer);encoded_dev=f.training.prepare(dev,self.tokenizer)
@@ -82,13 +98,13 @@ class MLXEngine:
     @property
     def moment_tensors(self):return self.moments
     @property
-    def rng(self):return list(self.mx.random.state)
+    def rng(self):return capture_rng(self.mx)
     def finite(self,value):return self.mx.all(self.mx.isfinite(value)).item()
     def save_arrays(self,path,arrays):self.mx.eval(arrays);self.mx.save_safetensors(str(path),arrays)
     def load_arrays(self,path):return self.mx.load(str(path))
     def restore(self,snapshot):
         self.f.evaluation.validate_weights(self.parameters,snapshot['parameters'],list(snapshot['parameters']),self.finite)
-        self.model.update(self.unflatten(list(snapshot['parameters'].items())));self.moments=snapshot['moments'];self.mx.random.state[:]=snapshot['rng']
+        self.model.update(self.unflatten(list(snapshot['parameters'].items())));self.moments=snapshot['moments'];restore_rng(self.mx,snapshot['rng'])
         self.mx.eval(self.model.parameters(),self.moments,self.mx.random.state)
     def update(self,indices,step):
         batch=self.f.training.collate([self.encoded[i] for i in indices]);started=time.perf_counter()

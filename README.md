@@ -606,3 +606,9 @@ shared clock/source/time/owned-cleanup guards. [TDR0018](docs/tdrs/tdr-0018-exac
 requires real50-update uninterrupted versus25+restore+25 parity before any
 candidate. Full-state continuation and model accuracy are separate gates; failed
 models remain unqualified, and all actor flags remain off.
+
+The [first real checkpoint diagnostic](docs/design/semantic-training-state-runtime-correction.md)
+completed the original50control but rejected part25 before any update because
+MLX0.33 exposes a nonmutable random-state sentinel. The corrected adapter restores
+the exact saved current key through public APIs and verifies both words. A fresh
+real parity run is required before candidate use; the failed attempt is retained.

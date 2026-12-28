@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Correct exact training-state restoration for MLX's nonmutable random sentinel;
+  validate both saved uint32 key words and actual restoration (#93). Preserve the
+  first failed compatibility attempt; require fresh full source/CI and parity.
+
 - Add opt-in immutable full-AdamW experiment snapshots and sealed continuation
   workers, with exact compatibility proof required before candidate training (#93).
   Preserve strict guards, original maths and all actor rollout/accuracy gates.

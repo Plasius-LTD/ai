@@ -114,6 +114,7 @@ class Number(float):
     @property
     def value(self):return float(self)
     def item(self):return float(self)
+    def tolist(self):return [0,int(self)]
     def astype(self,dtype):return Number(self,dtype=dtype)
     def __add__(self,x):return Number(float(self)+x)
     __radd__=__add__
@@ -126,6 +127,35 @@ class Number(float):
 
 
 class MLXBridgeTests(unittest.TestCase):
+    def test_nonmutable_random_sentinel_preserves_both_full_words_and_rejects_invalid_state(self):
+        import types
+        class Key:
+            shape=(2,);dtype='uint32'
+            def __init__(self,words):self.words=words
+            def tolist(self):return self.words
+        class Sentinel:
+            def __init__(self,key):self.key=key
+            def __iter__(self):return iter([self.key])
+            def __len__(self):return 1
+            def __getitem__(self,index):return self.key if index==0 else (_ for _ in ()).throw(IndexError())
+        sentinel=Sentinel(Key([0,17]));calls=[]
+        def seed(value):calls.append(value);sentinel.key=Key([value>>32,value&0xffffffff])
+        mx=types.SimpleNamespace(random=types.SimpleNamespace(state=sentinel,seed=seed),uint32='uint32',eval=lambda *a:None)
+        for words in [[0,0],[0,17],[123456789,987654321],[0xffffffff,0xffffffff]]:
+            durable.restore_rng(mx,[Key(words)])
+            self.assertEqual(durable.capture_rng(mx)[0].tolist(),words)
+            self.assertEqual(calls[-1],(words[0]<<32)|words[1])
+        for words in [[True,1],[-1,2],[1,2**32],[1],[1.,2]]:
+            before=len(calls)
+            with self.assertRaises(ValueError):durable.restore_rng(mx,[Key(words)])
+            self.assertEqual(len(calls),before)
+        for values in [[],[Key([1,2]),Key([3,4])]]:
+            with self.assertRaises(ValueError):durable.restore_rng(mx,values)
+        bad=Key([1,2]);bad.dtype='float32'
+        with self.assertRaises(ValueError):durable.restore_rng(mx,[bad])
+        mx.random.seed=lambda value:None
+        with self.assertRaises(RuntimeError):durable.restore_rng(mx,[Key([3,4])])
+
     def test_guarded_bridge_observes_forward_state_and_setup_failure_cleanup(self):
         import sys
         import types
@@ -146,7 +176,14 @@ class MLXBridgeTests(unittest.TestCase):
                 def __init__(self,value):self.value=value
                 def item(self):return self.value
             mx=types.ModuleType('mlx.core');mx.__file__=str(root/'core-stub');Path(mx.__file__).write_text('CPU stub')
-            mx.random=types.SimpleNamespace(state=[Number(17,(2,),'uint32')]);mx.array=lambda x:x;mx.logsumexp=lambda *a:None;mx.mean=lambda x:x;mx.stack=lambda x:x
+            class Sentinel:
+                def __init__(self,values):self.values=values
+                def __iter__(self):return iter(self.values)
+                def __len__(self):return len(self.values)
+                def __getitem__(self,key):return self.values[key]
+            sentinel=Sentinel([Number(17,(2,),'uint32')]);mx.uint32='uint32'
+            mx.random=types.SimpleNamespace(state=sentinel,seed=lambda value:setattr(sentinel,'values',[Number(value,(2,),'uint32')]))
+            mx.array=lambda x:x;mx.logsumexp=lambda *a:None;mx.mean=lambda x:x;mx.stack=lambda x:x
             mx.eval=lambda *a:None;mx.sqrt=lambda x:Number(math.sqrt(x));mx.sum=lambda x:Number(x);mx.float32='float32';mx.isfinite=lambda x:math.isfinite(x);mx.all=lambda x:Bool(x);mx.default_device=lambda:'CPU-double'
             cleared=[];mx.clear_cache=lambda:cleared.append(True);mx.save_safetensors=lambda p,a:save(p,a);mx.load=lambda p:{k:Number(v.value,v.shape,v.dtype) for k,v in load(p).items()}
             nn=types.ModuleType('mlx.nn')
