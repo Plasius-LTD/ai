@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the rejected3,000-update rate0.0002comparison:2,660/3,000exact,288wrong
+  ACT proposals,2withheld clear and0deadline misses; all quality gates retained (#72).
+
 - Record successful real original50-versus25+restore+25 exact training parity
   after the MLX sentinel adapter correction; semantic qualification remains open (#93).
 

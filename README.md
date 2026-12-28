@@ -622,5 +622,7 @@ any new model use. This is not an accuracy result.
 The [fresh real continuation comparison](docs/design/semantic-exact-training-parity-20261228.md)
 passed: original50 versus25+restore+25 matched all losses/batches and byte-identical
 weights, moments and PRNG. This validates continuation on the pinned runtime,
-not semantic accuracy. The fixed higher-rate candidate is now in training and
-will score every original public request before any extension is selected.
+not semantic accuracy. The [first higher-rate result](docs/design/semantic-binding-rate-results-20261228.md)
+failed with2,660/3,000exact,288wrong ACT proposals,2withheld clear requests and
+0deadline misses. The predeclared4,500stage continues from full state; no later
+quality result or promotion is claimed.
