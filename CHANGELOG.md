@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the rejected full3,000-request matched-role trial:2,189exact,775wrongACT,
+  31old errors fixed and698new regressions; defer extended training and retain all gates (#72).
+
 - Allocate extended research training only after complete matched-horizon results,
   retaining every original case and all model acceptance/resource gates (#72).
 

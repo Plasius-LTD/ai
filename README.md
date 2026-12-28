@@ -639,8 +639,11 @@ uses the existing static role definitions consistently during fresh training and
 inference, retaining original source packets/golds. All3,000inputs fit the unchanged
 cap with310extra tokens. Source2690eae passed exactCI52313609287 and377local tests
 before the separately labelled [real profile-parity check](docs/design/semantic-matched-role-parity-20261228.md).
-It passed with identical losses/batches/weights/moments/PRNG; fresh candidate
-training follows. No candidate quality result or qualification is established.
+It passed with identical losses/batches/weights/moments/PRNG. The
+[completed first model stage](docs/design/semantic-matched-role-results-20261228.md)
+failed with2,189/3,000exact,775wrongACT,36other nonexact and0late/errors. It fixes31
+old errors but adds698new regressions. Extended horizons are deferred under the
+unchanged acceptance gates and adaptive training-budget rule; no model is promoted.
 
 [The retained-rate additive control](docs/tdrs/tdr-0022-additive-retained-rate-control.md)
 isolates the existing15,000-row additive corpus at the retained0.0001learning
