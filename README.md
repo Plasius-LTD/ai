@@ -850,3 +850,9 @@ passes426final code tests, actual combined coverage and eight fresh admissions.
 All3,000tokens/positions and1,449,000feature floats match their CPU audits without
 model loading. Exact sourceCI and its own real continuation proof remain required;
 no accuracy or confidence improvement is inferred from these code contracts.
+
+The [paired field-head closure](docs/design/semantic-paired-field-head-closure-20261228.md)
+retains fully rehashed immutable evidence and all failed full evaluations. The
+retained additive/literal-mentions combination separately passes its own real
+60parameter/120moment/PRNG continuation proof before fresh training. Its candidate
+quality remains unmeasured; source and proof evidence never imply model acceptance.
