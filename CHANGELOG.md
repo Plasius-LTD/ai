@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the direct-query v2 real continuation proof before fresh training; retain
+  all state, loss, timing and accuracy gates (#72,#93).
+
 - Retain the full mentions v2 rejection: 2,739 exact, 164 wrong ACT, 60 withheld
   clear and 37 other mismatches; all 3,000 cases and unchanged gates retained (#72).
 

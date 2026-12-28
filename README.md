@@ -709,3 +709,7 @@ The mentions v2 [complete first-stage evaluation](docs/design/semantic-literal-m
 failed: 2,739 exact of 3,000, 164 wrong ACT proposals, 60 withheld clear requests
 and 37 other mismatches; zero late/error rows. Its extended horizons are deferred
 while the direct-query first stage is tested under TDR0028. No model is promoted.
+
+The direct-query v2 [real continuation proof](docs/design/semantic-value-query-parity-20261228.md)
+passed, including the independent full-state/loss audit, after exact source and
+scheduling CI. Fresh 3,000-update training is active; quality remains unmeasured.
