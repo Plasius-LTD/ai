@@ -559,3 +559,10 @@ resource/prohibition and target/predicate instruction probes on the completed
 checkpoint. They retain each original packet, unchanged labels and every
 development case. The reusable padding diagnostic preserves its old defaults.
 These are research interventions, not promoted behaviour or calibrated confidence.
+
+[TDR0015](docs/tdrs/tdr-0015-binding-curriculum.md) introduces a separately
+verified training-language variant. Three of four per-mode G rows remain literal;
+the fourth uses new binding compositions with varied parameter order, passive
+requests and effect-selection discourse. All labels, menus, knowledge and
+development bytes stay unchanged. Its fixed fresh-base candidate is unqualified
+until full accuracy, latency and calibration gates pass.

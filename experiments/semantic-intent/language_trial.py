@@ -19,7 +19,7 @@ write=probe.write
 
 def closure(legacy):
     paths=set(legacy['sources'])|{str(HERE/name) for name in [
-        'language_trial.py','language_coverage.py','retained_coverage.py','context_probe.py','context_profiles.py',
+        'language_trial.py','language_coverage.py','retained_coverage.py','binding_curriculum.py','context_probe.py','context_profiles.py',
         'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py','bucket_probe.py']}
     return {p:sha(p) for p in sorted(paths)}
 
@@ -27,7 +27,7 @@ def closure(legacy):
 def construct(legacy_path, legacy_sha, control, corpus,updates=3000):
     if type(updates) is not int or updates not in [3000,6000]:raise ValueError('Declared fixed training schedule required')
     legacy=probe.legacy_study(legacy_path,legacy_sha)
-    for name in ['language_coverage','retained_coverage','context_profiles']:
+    for name in ['language_coverage','retained_coverage','binding_curriculum','context_profiles']:
         cached=sys.modules.get(name)
         if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=HERE/(name+'.py'):
             raise RuntimeError('Conflicting cached authorship module; fresh process required')

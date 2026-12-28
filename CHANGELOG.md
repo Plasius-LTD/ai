@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a separately sealed binding curriculum retaining three of four G rows,
+  with unchanged semantic labels, class counts, development bytes and gates (#72).
+
 - Add sealed full-population binding-scope probes preserving every original packet,
   control error and gate; fixed generic instructions never repair model answers (#72).
 

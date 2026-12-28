@@ -45,7 +45,7 @@ class LanguageTrialTests(unittest.TestCase):
         import types
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);s,_=self.fixture(root)
-            for name in ['language_coverage','retained_coverage','context_profiles']:
+            for name in ['language_coverage','retained_coverage','binding_curriculum','context_profiles']:
                 with self.subTest(name=name),patch.dict(sys.modules,{name:types.SimpleNamespace(__file__='/different/'+name+'.py')}):
                     with self.assertRaises(RuntimeError):trial.verify(s)
 

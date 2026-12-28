@@ -78,7 +78,8 @@ def transformed(originals):
 
 def sources():
     return {**context_profiles._sources(), "language_coverage.py": training.sha(__file__),
-            "retained_coverage.py":training.sha(Path(__file__).with_name('retained_coverage.py'))}
+            "retained_coverage.py":training.sha(Path(__file__).with_name('retained_coverage.py')),
+            "binding_curriculum.py":training.sha(Path(__file__).with_name('binding_curriculum.py'))}
 
 
 def stats(rows):
@@ -87,6 +88,9 @@ def stats(rows):
 
 def variant_parts(variant):
     if variant=='coverage':return VERSION,transformed,None
+    if variant=='retained-binding':
+        import binding_curriculum
+        return binding_curriculum.VERSION,binding_curriculum.transformed,binding_curriculum.inventory()
     if variant!='retained-compositional':raise ValueError('Declared training-surface variant required')
     import retained_coverage
     return retained_coverage.VERSION,retained_coverage.transformed,retained_coverage.inventory()
@@ -102,6 +106,10 @@ def inventory(source_seal,variant='coverage'):
         base['templates']['training']={**dataset.TRAIN_FAMILIES,**base['templates']['training'],**{k:composed['grammar'] for k in composed['families']}}
         base['nonActFamilyModes']={**dataset.NONACT,**base['nonActFamilyModes'],**{k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in composed['families'].items() if mode!='act'}}
         base['compositionalAuthorship']=composed
+    if variant=='retained-binding':
+        import retained_coverage
+        base['templates']['training'].update({k:retained_coverage.GRAMMAR for k in retained_coverage.FAMILIES})
+        base['nonActFamilyModes'].update({k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in retained_coverage.FAMILIES.items() if mode!='act'})
     return {**base, "coverageVersion":version, "trainingConstructionTemplates":TEMPLATES,
             "sourceManifestSha256":source_seal, "developmentCopiedByteForByte":True,
             "scope":"Known public construction debugging only; unchanged labels/knowledge; no private data or model calls"}
