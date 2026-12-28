@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the corrected mentions v2 real continuation proof and independent state
+  audit; fresh candidate quality remains unproven (#72,#93).
+
 - Fix fresh-process profile admission order without relaxing cached-dependency or
   source guards; add regressions and preserve every profile encoding (#72,#93).
 

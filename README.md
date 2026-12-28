@@ -694,3 +694,8 @@ All four profiles passed actual preparation and verification in separate CPU
 processes. Replacement mentions/direct-query studies retain all 3,000 token
 sequences byte-for-byte. Each still requires exact-source CI and its own real
 continuation proof before candidate training.
+
+The corrected mentions v2 source passed exact CI and its
+[own real continuation proof](docs/design/semantic-literal-mentions-parity-20261228.md),
+including all losses, parameters, optimizer moments and PRNG. Fresh candidate
+training is active; semantic quality remains unproven.
