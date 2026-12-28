@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the completed paired field-head sequence ending2,770exact/195wrongACT/
+  35withheld,zero late/errors; specify a learned untrusted literal-evidence head
+  control with unchanged candidates/tokens/gates and separate proof requirements (#72,#93).
+
 - Add an opt-in stateless global-step cosine training profile with local original-
   AdamW composition, per-update effective-rate journaling, contract/continuation
   tests and unchanged literal tokens; CPU-validate all seven profiles (#72,#93).

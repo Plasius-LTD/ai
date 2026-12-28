@@ -471,12 +471,13 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Field heads,original corpus,3,000updates |2,673|298|29|0/0|
 | Field heads,retained additive corpus,3,000updates |2,747|224|29|0/0|
 | Field heads,retained additive corpus,4,500updates |2,294|683|23|0/0|
+| Field heads,retained additive corpus,6,000updates |2,770|195|35|0/0|
 
 [Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
 retain every failure and independent artifact audit. The prospective TDR0031rule
-selects additive data for fixed4,500/6,000continuations, with full3,000evaluations
-at each horizon. Training allocation never accepts a model. G extensions remain
+selected additive data for completed fixed4,500/6,000continuations, each with all
+3,000original requests. The final2,770exact result remains rejected. Training allocation never accepts a model. G extensions remain
 unexecuted. Next, TDR0032's existing-source literal/data combinations and TDR0033's
 hybrid query control each require separate real proofs and complete evaluations.
 
@@ -837,3 +838,9 @@ passes414local tests and actual combined coverage, seven fresh-process admission
 and all3,000token/position plus6,000exact-rate CPU audits. Literal context/query
 bytes remain unchanged. Exact sourceCI and a separate real full-state proof remain
 required after prior campaigns; no model quality result follows from CPU preparation.
+
+[ADR0018](docs/adrs/adr-0018-learned-literal-evidence-features.md) and
+[TDR0035](docs/tdrs/tdr-0035-shared-head-literal-evidence-control.md) specify a learned
+literal-evidence channel for the shared head. It retains every candidate and all
+original tokens; untrusted occurrence features never select or authorise actions.
+CPU preparation is prospective and needs separate source/model proof gates.
