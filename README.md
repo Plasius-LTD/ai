@@ -632,3 +632,9 @@ reuse the interpolation/runtime while evaluating every original3,000request at
 each fixed profile. Both completed parents and their complete source/raw/cleanup
 evidence are required. Local checks pass; exactCI and completed rate6,000parent
 remain gates before any model use. No quality or promotion is claimed.
+
+[Matched field-role training](docs/design/semantic-role-training-preparation.md)
+uses the existing static role definitions consistently during fresh training and
+inference, retaining original source packets/golds. All3,000inputs fit the unchanged
+cap with310extra tokens; model quality/latency and real profile parity are not yet
+proven. Local source checks pass; exactCI precedes any new model use.

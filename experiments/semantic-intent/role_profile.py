@@ -1,0 +1,60 @@
+"""Static protocol-role encoding, not a player-language resolver or answer selector."""
+import importlib.util
+import json
+from pathlib import Path
+import re
+import types
+import durable_training as core
+
+PROFILE='field-context.v1'
+
+
+def roles():
+    path=Path(__file__).with_name('context_profiles.py')
+    spec=importlib.util.spec_from_file_location('verified_training_role_definitions',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+
+def declaration():return roles().declaration(PROFILE)
+
+
+def validate(value):
+    if value!=declaration():raise ValueError('Exact source-bound field-role declaration required')
+    return value
+
+
+class TokenizerView:
+    def __init__(self,delegate,spec):
+        self.delegate=delegate;self.spec=validate(spec);self.fields={g['id'] for g in roles().domain.groups()}
+    def __getattr__(self,name):return getattr(self.delegate,name)
+    def encode(self,text,**kwargs):
+        if not isinstance(text,str) or not text:raise ValueError('Complete protocol segment required')
+        query=re.fullmatch(r'\nField ([^:\n]+): ([\s\S]+)\. Correct\?',text)
+        if query:
+            if query[1] not in self.fields:raise ValueError('Unsupported semantic field')
+            encoded=text
+        else:
+            try:body=json.loads(text[text.index('{'):])
+            except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
+            if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
+            encoded=self.spec['text']+text
+        return self.delegate.encode(encoded,**kwargs)
+
+
+class ProfileEngine(core.MLXEngine):
+    def __init__(self,f,cfg,ad):
+        f.training.verify_admission(cfg,ad);validate(cfg.get('inputProfile'))
+        def factory_loader():
+            spec=importlib.util.spec_from_file_location('unchanged_profile_training_factory',f.training.FACTORY)
+            original=importlib.util.module_from_spec(spec);spec.loader.exec_module(original)
+            def build(*args):
+                model,tokenizer=original.build_scorer(*args)
+                return model,TokenizerView(tokenizer,cfg['inputProfile'])
+            return types.SimpleNamespace(build_scorer=build)
+        super().__init__(f,cfg,ad,factory_loader=factory_loader)
+
+
+def runtime(f,cfg,ad,checkpoint,meta):
+    validate(cfg.get('inputProfile'));result=f.load_runtime(cfg,ad,checkpoint,meta)
+    try:result.tokenizer=TokenizerView(result.tokenizer,cfg['inputProfile']);return result
+    except BaseException:result.close();raise

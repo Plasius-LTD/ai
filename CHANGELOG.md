@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare matched static field-role encoding during training and inference, with
+  explicit new-loop reference labels, original raw packets and full token accounting (#72).
+- Record rejected4,500/6,000rate0.0002stages:2,678/2,694exact,all original3,000cases,
+  no deadline/error rows; preserve all wrong proposals and the retained baseline (#72).
+
 - Prepare complete3,000-request fixed parameter combinations of two completed,
   source-bound models, retaining all raw failures and original quality gates (#72).
 

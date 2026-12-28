@@ -71,7 +71,7 @@ def role_check(role,steps,resume):
     if role=='candidate' and steps!=3000 and resume is None:raise ValueError('Candidate must follow declared full-state horizons')
 
 
-def check_resume(outer,role,steps,resume):
+def check_resume(outer,role,steps,resume,*,verifier=None):
     if resume is None:return
     path,seal,allowed=resume
     if state.sha(Path(path)/'manifest.json')!=seal:raise ValueError('Bound full-state snapshot required')
@@ -96,15 +96,16 @@ def check_resume(outer,role,steps,resume):
         if any(evaluated.get(k)!=v for k,v in {'status':'finished','exitCode':0,'sourceIntegrityAfter':True,'cleanupSucceeded':True}.items()):raise ValueError('Full prior scoring guard required')
         raw_path=previous/'evaluate-padded/raw.jsonl'
         if state.sha(raw_path)!=summary.get('rawSha256') or summary.get('checkpointWeightsSha256')!=probe.read(previous/'train/checkpoint-metadata.json')['modelSha256']:raise ValueError('Prior raw/model identity changed')
-        parent,f=verify(outer);source=f.training.read_rows(Path(parent['corpus'])/'development.jsonl');raw=f.training.read_rows(raw_path)
+        parent,f=(verifier or verify)(outer);source=f.training.read_rows(Path(parent['corpus'])/'development.jsonl');raw=f.training.read_rows(raw_path)
         if len(source)!=3000 or len(raw)!=3000 or len({r['id'] for r in raw})!=3000 or any(any(a.get(k)!=b[k] for k in ['id','packet','goldFields','goldIntent']) for a,b in zip(raw,source)):raise ValueError('Original full evaluation population required')
         if sum(r['exactIR'] for r in raw)!=summary.get('exactIR') or sum(r['timedOut'] for r in raw)!=summary.get('lateRows') or sum(r['error'] is not None for r in raw)!=summary.get('errorRows'):raise ValueError('Prior counters differ from raw')
         if summary.get('exactIR')==3000 and summary.get('lateRows')==0 and summary.get('errorRows')==0:raise ValueError('No further known-population improvement needed')
 
 
-def compare_compatibility(outer,original,part,resumed,destination):
-    verify(outer);roots=[Path(p) for p in [original,part,resumed]];results=[]
-    for root,role,steps in zip(roots,['original','part','resume'],[50,25,50]):
+def compare_compatibility(outer,original,part,resumed,destination,*,verifier=None,reference_role='original'):
+    if reference_role not in ['original','reference']:raise ValueError('Declared compatibility reference required')
+    (verifier or verify)(outer);roots=[Path(p) for p in [original,part,resumed]];results=[]
+    for root,role,steps in zip(roots,[reference_role,'part','resume'],[50,25,50]):
         receipt=probe.read(root/'train-execution.json');result=probe.read(root/'result.json')
         if (receipt.get('status')!='finished' or receipt.get('exitCode')!=0 or receipt.get('cleanupSucceeded') is not True
                 or receipt.get('sourceIntegrityAfter') is not True or receipt.get('outerStudySha256')!=state.digest(outer)
@@ -131,6 +132,7 @@ def compare_compatibility(outer,original,part,resumed,destination):
     proof={'version':'exact-training-parity.v1','outerStudySha256':state.digest(outer),'passed':True,'independentSamples':0,'qualified':False,
            'workers':[{'path':str(r.resolve()),'receiptSha256':state.sha(r/'train-execution.json'),'resultSha256':state.sha(r/'result.json')} for r in roots],
            'comparedUpdates':50,'stateSha256':state.sha(a[1]/'state.safetensors'),'modelSha256':a[3]['modelSha256']}
+    if reference_role=='reference':proof['referencePolicy']='profiled-loop-uninterrupted'
     core.write(destination,proof);return proof
 
 
