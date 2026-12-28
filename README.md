@@ -770,3 +770,9 @@ passed original development/token/routing and retained-prefix audits, exact sour
 CI, and its own real 100-parameter/200-moment/PRNG continuation proof. Fresh
 3,000-update training is active; its semantic quality remains unmeasured. Complete
 first-stage results will allocate eligible fixed extensions. No model is promoted.
+
+[TDR0032](docs/tdrs/tdr-0032-combine-retained-data-with-literal-evidence.md) plans
+separate combinations of the existing additive corpus with literal mentions and
+with mentions plus static role definitions. CPU preparation may proceed during
+the unchanged paired field-head campaign; each combination needs its own real
+proof and complete original evaluation before any training allocation or claim.

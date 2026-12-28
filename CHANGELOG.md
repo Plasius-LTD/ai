@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Define prospective retained-data/literal-profile combinations with separate
+  real continuation proofs and unchanged full-case accuracy/timing gates (#72,#93).
+
 - Retain the full original-corpus field-head result: 2,673 exact, 298 wrong ACT,
   29 withheld clear requests, zero late/errors; no model promotion. Record the
   paired additive corpus's independent real continuation proof before training (#72,#93).
