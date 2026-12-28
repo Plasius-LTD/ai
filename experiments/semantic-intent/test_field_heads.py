@@ -8,6 +8,32 @@ import field_heads as typed
 class FieldRoutingTests(unittest.TestCase):
     FIELDS=['mode','resource','forbidden']
 
+    def test_real_original_adamw_mapping_has_two_moments_per_parameter(self):
+        import training
+        import domain
+        spec=typed.declaration([g['id'] for g in domain.groups()])
+        params={f'p{i}':float(i+1) for i in range(100)}
+        updated,moments,_=training.adamw_step(params,{k:.01 for k in params},{},1,dict(training.OPTIMIZER))
+        self.assertEqual(set(moments),set(updated));self.assertEqual(len(moments),100)
+        self.assertEqual(sum(len(pair) for pair in moments.values()),200)
+        typed.validate_counts(updated,moments,spec)
+
+    def test_moment_map_rejects_flat_missing_replaced_or_incomplete_state(self):
+        import domain
+        spec=typed.declaration([g['id'] for g in domain.groups()])
+        params={f'p{i}':i for i in range(100)};moments={k:(0.,0.) for k in params}
+        bad=[None,{}, {f'm{i}':0. for i in range(200)},
+             {**{k:v for k,v in moments.items() if k!='p99'},'unknown':(0.,0.)},
+             {**moments,'p99':(0.,)},{**moments,'p99':(0.,0.,0.)},
+             {**moments,'p99':None}]
+        for value in bad:
+            with self.subTest(value=type(value)),self.assertRaises(ValueError):typed.validate_counts(params,value,spec)
+        typed.validate_counts(params,None,spec,parameters_only=True)
+        with self.assertRaises(ValueError):typed.validate_counts(params,moments,spec,parameters_only=True)
+        with self.assertRaises(ValueError):typed.validate_counts(params,None,spec,parameters_only=1)
+        altered=copy.deepcopy(spec);altered['architecture']['momentTensors']=199
+        with self.assertRaises(ValueError):typed.validate_counts(params,moments,altered)
+
     def test_routes_field_identity_under_group_and_choice_permutations(self):
         groups=[('forbidden',3),('mode',2),('resource',4)]
         ranges=[[0,3],[3,5],[5,9]]
@@ -59,9 +85,9 @@ class FieldRoutingTests(unittest.TestCase):
         self.assertEqual(spec['architecture']['trainableTensors'],100)
         self.assertEqual(spec['architecture']['momentTensors'],200)
         self.assertEqual(spec['architecture']['routing'],'group-id-metadata.v1')
-        typed.validate_counts({str(i):i for i in range(100)},{str(i):i for i in range(200)},spec)
-        for params,moments in [(99,200),(100,199),(101,200)]:
-            with self.assertRaises(ValueError):typed.validate_counts({str(i):i for i in range(params)},{str(i):i for i in range(moments)},spec)
+        typed.validate_counts({str(i):i for i in range(100)},{str(i):(0.,0.) for i in range(100)},spec)
+        for params,moments in [(99,100),(100,99),(101,100)]:
+            with self.assertRaises(ValueError):typed.validate_counts({str(i):i for i in range(params)},{str(i):(0.,0.) for i in range(moments)},spec)
 
     def test_training_adapter_preserves_loss_and_original_module(self):
         calls=[]

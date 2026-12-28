@@ -748,3 +748,9 @@ the new adapter counted nested AdamW entries as flat moment tensors. No proof,
 checkpoint or candidate training completed. [TDR0030](docs/tdrs/tdr-0030-validate-nested-optimizer-moments.md)
 corrects the representation check while retaining100parameters/200moment tensors
 and all signatures/guards. The failed source and artifacts remain preserved.
+
+The [nested-state correction](docs/design/semantic-field-moments-correction-20261228.md)
+passes403local tests and fresh-process/token/routing checks. It requires100exact
+optimizer keys with two moments each (still200tensors), rejects absent post-update
+state, and preserves observed counts in failure diagnostics. A new v2 source/study
+awaits exact CI and its own real proof; failedv1 evidence remains immutable.

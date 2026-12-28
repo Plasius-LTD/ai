@@ -158,16 +158,19 @@ print('all profiles admitted before definitions; zero model imports')
             model=types.SimpleNamespace(trainable_parameters=lambda:dict(params))
             def init(instance,factor,*args,**kwargs):
                 instance.model,instance.tokenizer=kwargs['factory_loader']().build_scorer('CPU-only')
-                instance.flatten=lambda values:list(values.items());instance.moments={str(i):i for i in range(200)}
+                instance.flatten=lambda values:list(values.items());instance.moments={str(i):(0.,0.) for i in range(100)}
                 instance.mx=types.SimpleNamespace(clear_cache=lambda:cleared.append(True))
                 self.assertIsNot(factor.training,f.training)
             with patch.object(profile.core.MLXEngine,'__init__',init),patch.object(profile.field_heads,'build_model',return_value=model) as build:
                 engine=profile.ProfileEngine(f,cfg,{})
                 self.assertEqual(build.call_args.args[1],spec['architecture']['fields'])
-                with patch.object(profile.core.MLXEngine,'update',return_value={'CPU-only':True}):
-                    self.assertEqual(engine.update([0],1),{'CPU-only':True})
-                    engine.moments.pop('199')
-                    with self.assertRaises(ValueError):engine.update([0],2)
+                returned={'CPU-only':True,'actualBackbonePythonForwards':1}
+                with patch.object(profile.core.MLXEngine,'update',return_value=returned):
+                    self.assertEqual(engine.update([0],1),returned)
+                    engine.moments.pop('99')
+                    with self.assertRaises(ValueError) as failure:engine.update([0],2)
+                    self.assertEqual(failure.exception.actualBackbonePythonForwards,1)
+                    self.assertTrue(failure.exception.uncommittedUpdate)
                 params.pop('99')
                 with self.assertRaises(ValueError):profile.ProfileEngine(f,cfg,{})
                 self.assertEqual(cleared,[True])

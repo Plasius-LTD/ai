@@ -68,10 +68,17 @@ def training_view(f,fields):
     return types.SimpleNamespace(**{**vars(f),'training':types.SimpleNamespace(**view)})
 
 
-def validate_counts(parameters,moments,spec):
+def validate_counts(parameters,moments,spec,*,parameters_only=False):
     geometry=spec['architecture']
     if not isinstance(parameters,dict) or len(parameters)!=geometry['trainableTensors']:raise ValueError('Exact declared trainable tensor count required')
-    if moments is not None and (not isinstance(moments,dict) or len(moments)!=geometry['momentTensors']):raise ValueError('Exact declared optimizer tensor count required')
+    if type(parameters_only) is not bool:raise ValueError('Explicit parameter-only check required')
+    if parameters_only:
+        if moments is not None:raise ValueError('Parameter-only checks cannot accept optimizer state')
+        return
+    if (not isinstance(moments,dict) or set(moments)!=set(parameters)
+            or any(not isinstance(pair,(list,tuple)) or len(pair)!=2 for pair in moments.values())
+            or sum(len(pair) for pair in moments.values())!=geometry['momentTensors']):
+        raise ValueError('Every parameter requires both declared AdamW moment tensors')
 
 
 def normalised_queries(hidden,positions,mx):
@@ -127,7 +134,7 @@ def runtime(f,cfg,ad,checkpoint,meta,builder,mx=None,flatten=None):
     try:
         model,tokenizer=builder()
         expected=dict(flatten(model.trainable_parameters()));weights=mx.load(str(checkpoint/'model.safetensors'))
-        validate_counts(expected,None,cfg['inputProfile'])
+        validate_counts(expected,None,cfg['inputProfile'],parameters_only=True)
         f.evaluation.validate_weights(expected,weights,meta['initialTrainableKeys'],lambda p:bool(mx.all(mx.isfinite(p)).item()))
         model.load_weights(list(weights.items()),strict=False);model.eval();mx.eval(model.parameters())
     except BaseException:

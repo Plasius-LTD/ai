@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Fix field-head optimizer validation against the actual100-key nested AdamW map,
+  retaining200moment tensors and strict keys/pairs/state signatures; add real-helper
+  regressions and uncommitted-forward diagnostics (#72,#93).
+
 - Preserve the field-head reference failure and define strict nested AdamW moment
   validation using the original optimizer interface; no tensor requirement relaxed (#72,#93).
 

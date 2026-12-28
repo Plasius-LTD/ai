@@ -71,11 +71,17 @@ class ProfileEngine(core.MLXEngine):
         training=field_heads.training_view(f,spec['architecture']['fields']) if self.typed_spec else f
         super().__init__(training,cfg,ad,factory_loader=lambda:factory_for(f,cfg))
         if self.typed_spec:
-            try:field_heads.validate_counts(self.parameters,None,self.typed_spec)
+            try:field_heads.validate_counts(self.parameters,None,self.typed_spec,parameters_only=True)
             except BaseException:self.close();raise
     def update(self,indices,step):
         result=super().update(indices,step)
-        if self.typed_spec:field_heads.validate_counts(self.parameters,self.moment_tensors,self.typed_spec)
+        if self.typed_spec:
+            try:field_heads.validate_counts(self.parameters,self.moment_tensors,self.typed_spec)
+            except ValueError as failure:
+                count=result.get('actualBackbonePythonForwards')
+                error=ValueError(f'{failure}; uncommitted update; actualBackbonePythonForwards={count}')
+                error.actualBackbonePythonForwards=count;error.uncommittedUpdate=True
+                raise error from failure
         return result
 
 
