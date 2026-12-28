@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the full paired4,500failure (2,294exact/683wrongACT/23withheld,no late/errors)
+  and prospectively specify a source-bound fixed global-step cosine control with
+  exact continuation/rate auditing; all acceptance gates unchanged (#72,#93).
+
 - Retain the paired additive field-head first stage:2,747exact/224wrongACT/29withheld,
   zero late/errors; audit all original cases and declare unchanged fixed continuations.
   Clarify current README results versus retained phase history and shared-resource policy (#72,#93).

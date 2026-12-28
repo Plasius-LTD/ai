@@ -470,6 +470,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Literal mentions,6,000updates (best) |2,903|97|0|0/0|
 | Field heads,original corpus,3,000updates |2,673|298|29|0/0|
 | Field heads,retained additive corpus,3,000updates |2,747|224|29|0/0|
+| Field heads,retained additive corpus,4,500updates |2,294|683|23|0/0|
 
 [Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -824,3 +825,9 @@ The [hybrid query implementation/preparation](docs/design/semantic-hybrid-query-
 passes408local tests, actual combined coverage and all six fresh-process admissions.
 Its3,000original contexts/choices/positions match the fixed policy with no truncation;
 exact sourceCI and separate real model proof remain prerequisites, not quality claims.
+
+[ADR0017](docs/adrs/adr-0017-source-bound-step-based-training-schedules.md) and
+[TDR0034](docs/tdrs/tdr-0034-fixed-global-step-cosine-control.md) specify a fixed
+cosine learning-rate control under identical literal context/query bytes. The
+schedule uses the restored global step and remains in full-state contracts;
+requirements-first CPU tests and separate real proof precede any model claim.

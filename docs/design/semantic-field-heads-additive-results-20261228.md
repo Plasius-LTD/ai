@@ -11,10 +11,12 @@ Candidate training starts fresh from the original base, using the retained15,000
 | Updates | Exact / 3,000 | Wrong ACT | Withheld clear | Other nonexact | Late / errors |
 |---|---:|---:|---:|---:|---:|
 | 3,000 | 2,747 | 224 | 29 | 0 | 0 / 0 |
+| 4,500 | 2,294 | 683 | 23 | 0 | 0 / 0 |
 
 | Updates | Original144 fixed | Original errors remaining | New regressions | Prior60 fixed | Prior regressions remaining |
 |---|---:|---:|---:|---:|---:|
 | 3,000 | 72 | 72 | 181 | 40 | 20 |
+| 4,500 | 85 | 59 | 647 | 40 | 20 |
 
 At 3,000 updates: p95 136.298042 ms; maximum 144.530417 ms. New physical training updates 3,000; historical committed prefix 0. Overlapping field errors: condition=46, duration=26, flow=16, forbidden=77, mode=29, reach=22, resource=98, shape=30, strength=48, target=34.
 
@@ -22,7 +24,13 @@ Weights SHA256: `28fd0bf6b20e8f38475d41735f79e55d72627fac02f7fb8a2a195b7abb4ea21
 Raw SHA256: `58314eed83d34e5e2549fce28515539a8d99fd8e55ca01de203ca24e60a73ea7`.
 Stage evidence SHA256: `b310743577bced31596606f51b903febb1c714fa0557615193cb156c92aa5afe` (36 files).
 
-Completed stages account for 3,000 new physical training updates and 3,000 actual inference forwards. Historical prefixes are not counted as new computation. Every stage listed completed all original 3,000 requests with source/time/clock/owned-cleanup guards passing. Every batch ID matches the declared15,000-row additive plan; it is not the12,000-row G sampler prefix. All real stage checkpoints have the declared100trainable tensors, including44head tensors, and301complete state tensors. The independent audit verifies every host field-routing ID/group against original packets and the CPU audit.
+At 4,500 updates: p95 135.960291 ms; maximum 142.432042 ms. New physical training updates 1,500; historical committed prefix 3,000. Overlapping field errors: condition=26, duration=91, flow=112, forbidden=472, mode=521, reach=90, resource=406, shape=325, strength=191, target=359.
+
+Weights SHA256: `1aa0bd4804a2c0c08d5041be708d53f670f2d4ab1ad386d6acb8110149e55efd`.
+Raw SHA256: `8e94189df11526fc13666763d7b1afe4c55703a9b0161f1e32536507911ca3b3`.
+Stage evidence SHA256: `8828197220a424146fc790d3962ae4ca7d7286147288dfb19e24784109d9adb5` (32 files).
+
+Completed stages account for 4,500 new physical training updates and 6,000 actual inference forwards. Historical prefixes are not counted as new computation. Every stage listed completed all original 3,000 requests with source/time/clock/owned-cleanup guards passing. Every batch ID matches the declared15,000-row additive plan; it is not the12,000-row G sampler prefix. All real stage checkpoints have the declared100trainable tensors, including44head tensors, and301complete state tensors. The independent audit verifies every host field-routing ID/group against original packets and the CPU audit.
 
 The independent audit checks unique IDs, unchanged original packets/golds, raw IR comparisons, the original144 failures/prior60 regressions/new regressions, field errors and actual forwards/latency. All 3,000 actual profiled token counts and SHA256 digests match their CPU-only predeclared audit. No truncation, warmup, hidden retry, score cache, phrase parser, gold-driven mask, default remapping or answer repair. All tokenisation/profile construction/padding/scoring/selection/IR work stays inside the request timer. Timings cover interpretation, not the full catalogue/target/native-host SLA.
 
