@@ -458,6 +458,41 @@ replace the length checks.
 
 ## Semantic research (repository only)
 
+Model qualification remains blocked. Best completed public-development result:
+2,903/3,000 exact,97wrongACT,zero withheld/late/errors. It fixes119original
+failures, leaves25 and introduces72new regressions;10of the prior60regressions remain.
+All actor flags remain off; independently calibrated90%complete-binding confidence,
+the full250ms deadline and all accuracy checks are unchanged.
+
+| Completed control | Exact /3,000 | Wrong ACT | Withheld clear | Late/errors |
+|---|---:|---:|---:|---:|
+| Original reference |2,856|144|0|0/0|
+| Literal mentions,6,000updates (best) |2,903|97|0|0/0|
+| Field heads,original corpus,3,000updates |2,673|298|29|0/0|
+| Field heads,retained additive corpus,3,000updates |2,747|224|29|0/0|
+
+[Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
+[paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
+retain every failure and independent artifact audit. The prospective TDR0031rule
+selects additive data for fixed4,500/6,000continuations, with full3,000evaluations
+at each horizon. Training allocation never accepts a model. G extensions remain
+unexecuted. Next, TDR0032's existing-source literal/data combinations and TDR0033's
+hybrid query control each require separate real proofs and complete evaluations.
+
+Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
+including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
+Its CPU audits pass without model use; semantic quality remains unmeasured. The
+active paired model stays on separately sealed/admitted source283017d. All
+experimental code remains outside published package exports/artifacts. Public
+development is not freshheldout/full30,000catalogue/nativehost or confidence
+qualification. PR92draft/tasksopen; no model promotion or rollout.
+
+### Retained experiment history
+
+The following phase notes preserve their as-recorded status. Current measured
+results are above; linked reports retain complete evidence. GitHub Project and
+linked Tasksai#72/ai-game#154/ai#93 govern work definition and completion.
+
 Current functional comparisons use the [shared-resource runner](docs/design/semantic-shared-resource-probes.md)
 under the user's direction. Other processes are recorded without blocking work;
 source/time/owned-cleanup controls and all model qualification gates remain.
@@ -474,8 +509,8 @@ matching, target, confidence and correction oracles. This is neither a released
 resolver nor a qualified language model. Product orchestration belongs downstream
 under [ADR0006](docs/adrs/adr-0006-agentic-foundation-contracts-and-package-family-split.md);
 [ADR0014](docs/adrs/adr-0014-semantic-research-outside-published-foundation.md) records
-the research boundary. Real model work still requires the confirmed resource
-window and the unchanged full250ms/.90/accuracy gates.
+the research boundary. Model work uses recorded bounded shared-resource authorization, no overlapping
+owned GPU experiments, and the unchanged full250ms/.90/accuracy gates.
 
 The [27 December public-development experiment](docs/design/semantic-factor-window-20261227.md)
 completed the fixed3,000-update run and retained an interrupted249-row evaluation.

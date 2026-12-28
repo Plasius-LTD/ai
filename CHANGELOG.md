@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the paired additive field-head first stage:2,747exact/224wrongACT/29withheld,
+  zero late/errors; audit all original cases and declare unchanged fixed continuations.
+  Clarify current README results versus retained phase history and shared-resource policy (#72,#93).
+
 - Implement the opt-in hybrid literal query profile with requirements-first tests,
   exact preservation of five older profiles and full CPU token/admission audits.
   Retain prepared existing-source additive/literal combinations; no model qualified (#72,#93).
