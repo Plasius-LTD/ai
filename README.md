@@ -553,3 +553,9 @@ The [full convergence result](docs/design/semantic-binding-convergence-results-2
 is 2,856/3,000 exact, zero withheld clear cases and zero deadline misses, but
 144 wrong raw proposals remain, including 60 regressions. The requested fix is
 unfinished; all actor flags and qualification gates remain unchanged.
+
+[TDR0014](docs/tdrs/tdr-0014-binding-scope-probes.md) defines three generic
+resource/prohibition and target/predicate instruction probes on the completed
+checkpoint. They retain each original packet, unchanged labels and every
+development case. The reusable padding diagnostic preserves its old defaults.
+These are research interventions, not promoted behaviour or calibrated confidence.

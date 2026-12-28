@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add sealed full-population binding-scope probes preserving every original packet,
+  control error and gate; fixed generic instructions never repair model answers (#72).
+
 - Record the failed full convergence candidate: all four withheld cases fixed,
   220 original wrong cases fixed, 60 regressions and 144 total wrong proposals
   retained; zero observed deadline misses does not qualify the model (#72).

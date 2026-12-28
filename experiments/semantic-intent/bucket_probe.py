@@ -97,10 +97,12 @@ def score_difference(a,b):
     return max(abs(x-y) for x,y in zip(a,b))
 
 
-def diagnostic(study,arm,budget,destination,loader=None):
-    if arm not in PROFILES:raise ValueError('Predeclared bucket required')
+def diagnostic(study,arm,budget,destination,loader=None,*,verifier=None,packet_transform=None,profile_sizes=None,version=None):
+    sizes=PROFILES if profile_sizes is None else profile_sizes
+    if arm not in sizes:raise ValueError('Predeclared bucket required')
     guard.validate_budget(budget,time.time()*1000)
-    f,ad,meta,baseline=verify(study);ad['resourceAdmissionId']=budget['id']
+    verify_study=verify if verifier is None else verifier
+    f,ad,meta,baseline=verify_study(study);ad['resourceAdmissionId']=budget['id']
     dest=Path(destination);dest.mkdir(parents=True,exist_ok=False,mode=0o700)
     write(dest/'admission.json',{'study':study,'resourceBudget':budget,'checkpointAdmission':ad,'qualified':False})
     runtime=None;written=0;same_fields=same_ir=0;differences=[];accounting={}
@@ -108,13 +110,18 @@ def diagnostic(study,arm,budget,destination,loader=None):
         started=time.perf_counter();runtime=(loader or f.load_runtime)(study['config'],ad,Path(study['checkpoint']),meta)
         load_ms=(time.perf_counter()-started)*1000
         rows=f.training.read_rows(Path(study['config']['dataRoot'])/'development.jsonl')[:study['rows']]
+        originals=copy.deepcopy(rows) if packet_transform is not None else None
+        if packet_transform is not None:
+            rows=copy.deepcopy(rows)
+            for row in rows:row['packet']=packet_transform(row['packet'],arm)
         def forward(packed):
-            accounting.clear();new=padded(packed,PROFILES[arm],study['config']['maxTokens'])
+            accounting.clear();new=padded(packed,sizes[arm],study['config']['maxTokens'])
             accounting.update(encodedTokens=len(packed['tokens']),paddingTokens=len(new['tokens'])-len(packed['tokens']),forwardedTokens=len(new['tokens']),forwardReturned=False)
             result=runtime.score(new,new['positions']);accounting['forwardReturned']=True;return result
         with (dest/'raw.jsonl').open('x') as stream:
             def record(value):
                 nonlocal written,same_fields,same_ir
+                if originals is not None:value['originalPacket']=originals[written]['packet']
                 control=baseline[written];diff=score_difference(value['scores'],control['scores'])
                 fields=value['selected'] is not None and value['selected']==control['selected']
                 intent=value['rawIntent'] is not None and value['rawIntent']==control['rawIntent']
@@ -125,8 +132,8 @@ def diagnostic(study,arm,budget,destination,loader=None):
                 value.update(studyArm=arm,computeAccounting=counts,sameFieldsAsControl=fields,sameIRAsControl=intent,maxAbsoluteScoreDifference=diff)
                 stream.write(f.protocol.canonical(value)+'\n');stream.flush();written+=1;accounting.clear()
             result=f.evaluation.evaluate_rows(rows,runtime.tokenizer,forward,record)
-        verify(study)
-        result.update(version=VERSION,studyArm=arm,sameFieldsAsControl=same_fields,sameIRAsControl=same_ir,
+        verify_study(study)
+        result.update(version=VERSION if version is None else version,studyArm=arm,sameFieldsAsControl=same_fields,sameIRAsControl=same_ir,
                       comparableScoreRows=len(differences),exactScoreRows=sum(v==0 for v in differences),
                       maxAbsoluteScoreDifference=max(differences) if differences else None,loadMs=load_ms,backend=runtime.backend,
                       resourceMode='shared',exclusiveResourceClaim=False,independentSamples=0,sourceIntegrityAfter=True,
