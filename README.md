@@ -651,7 +651,10 @@ rate. The new isolated durable runner admits that rate only for the exact additi
 version/variant/row-count declaration; the old0.0002route is retained. Full corpus
 verification, exact sourceCI and its own real continuation parity precede model
 use. The [real additive continuation proof](docs/design/semantic-additive-retained-rate-parity-20261228.md)
-passed, and fresh candidate training is running. No semantic accuracy result is established.
+passed. Its [complete first-stage model result](docs/design/semantic-additive-retained-rate-results-20261228.md)
+fails with2,787/3,000exact,183wrongACT and30withheld clear requests,0late/errors.
+It improves on the matched3,000-update control and continues to the fixed4,500stage;
+the2,856exact reference remains retained and all model acceptance checks stay open.
 
 [The generic literal-index control](docs/tdrs/tdr-0023-generic-known-literal-index.md)
 adds a separately declared `literal-index.v1` input profile. It lists occurrences
