@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the complete additive 6,000-stage rejection: 2,442 exact and 558 wrong
+  proposals, zero deadline/error rows; preserve all three full evaluations (#72).
+- Record the pre-model profile import conflict and plan admission before definition
+  imports, retaining strict dependency guards and all failed evidence (#72,#93).
+
 - Record full additive4,500-stage results:2,889exact,93wrongACT,18withheld clear,
   all3,000cases retained and no deadline/errors; acceptance remains unmet (#72).
 

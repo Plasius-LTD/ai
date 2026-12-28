@@ -651,10 +651,11 @@ rate. The new isolated durable runner admits that rate only for the exact additi
 version/variant/row-count declaration; the old0.0002route is retained. Full corpus
 verification, exact sourceCI and its own real continuation parity precede model
 use. The [real additive continuation proof](docs/design/semantic-additive-retained-rate-parity-20261228.md)
-passed. Its [complete first-stage model result](docs/design/semantic-additive-retained-rate-results-20261228.md)
-records2,787/3,000exact at3,000updates and2,889at4,500, with0late/errors.
-The4,500stage still has93wrongACT and18withheld clear requests; the fixed6,000
-continuation is running. No model is promoted; all acceptance checks stay open.
+passed. Its [complete model results](docs/design/semantic-additive-retained-rate-results-20261228.md)
+record 2,787/2,889/2,442 exact at 3,000/4,500/6,000 updates, with zero late or error rows.
+The best stage still has 93 wrong ACT proposals and 18 withheld clear requests.
+The final stage regressed to 558 wrong proposals; every failure remains retained.
+No model is promoted; all acceptance checks stay open.
 
 [The generic literal-index control](docs/tdrs/tdr-0023-generic-known-literal-index.md)
 adds a separately declared `literal-index.v1` input profile. It lists occurrences
@@ -683,3 +684,9 @@ queries as field=value and scoring at the final value token. All older profiles
 remain unchanged. The CPU-only audit saves270tokens on every original request,
 max887tokens. Its model accuracy remains untested and requires its own sourceCI,
 real continuation proof and full evaluation.
+
+The [profile admission correction](docs/tdrs/tdr-0027-profile-admission-before-definition-import.md)
+preserves the frozen dependency guard. A fresh-process mentions reference stopped
+before any model load because profile validation imported local dependency names
+before frozen-source admission. New source and new study identities will correct
+the order; the failed attempt and blocked direct-query queue remain preserved.
