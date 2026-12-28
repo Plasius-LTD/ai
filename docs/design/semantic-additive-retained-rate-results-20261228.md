@@ -16,6 +16,7 @@ batch4/seed17, other optimizer fields and fixed3000/4500/6000horizons.
 | Updates | Exact/3,000 | Wrong ACT | Withheld clear | Other nonexact | Late/errors |
 |---|---:|---:|---:|---:|---:|
 | 3,000 | 2,787 | 183 | 30 | 0 | 0/0 |
+| 4,500 | 2,889 | 93 | 18 | 0 | 0/0 |
 
 At3,000updates: fixes85 of the original144errors,
 leaves59 and introduces154new regressions.
@@ -26,7 +27,16 @@ Weights SHA:3f1617fda406b9ce1d3226aa99454cc807eeb3c80649863a75d280e04a34a196.
 Raw SHA:b65a00013b3b37c39018f60b9815163a0bbe0caf0e1dc3a59a99318309044103.
 Evidence manifest SHA:886fdb60fc6ac1bf513df1274fad15d7a6c010add0d952b6dafc2e6e4de230ac (38 files).
 
-Completed stages account for3,000 new physical training updates and3,000 actual inference forwards.
+At4,500updates: fixes115 of the original144errors,
+leaves29 and introduces82new regressions.
+Of the prior60, fixes52 and leaves8.
+p95=135.574667ms,max=145.664333ms.
+New physical training updates1,500; historical prefix3,000.
+Weights SHA:55e01cbfeccc12f2e608c5c701a1dd741def51d80e325e250044702374d46f83.
+Raw SHA:afd17ac8ade5a7ddd6ee87f87bd7a5b291c039982aa637897c03a060e6037a85.
+Evidence manifest SHA:cef7790e0ec77d6d0cec3eebc7256348662afdac61ce5d18b1cd03afedc9563c (34 files).
+
+Completed stages account for4,500 new physical training updates and6,000 actual inference forwards.
 
 Every original packet, gold, menu and knowledge context remains unchanged; the
 independent audit checks unique IDs, every raw IR/gold comparison, original144,
@@ -54,11 +64,9 @@ Local evidence: semantic-intent-ai/output/semantic-additive-control-v1.
 Outer file SHA:45f40c242b536555287328e2250d11cd26d63bcb4f0a73b5fecf11005a510a4c.
 Proof SHA:c5ad826c51fdbcb9e64457d67b79e6300da917d257ddd1952306e802fdf4bca4.
 
-The3,000stage fails acceptance:183wrongACT and30withheld clear requests remain.
-Its2,787exact exceeds the matched3,000-update G control's2,692 with0late/errors,
-so TDR0024allocates the fixed4,500continuation from its complete full-state snapshot.
-That stage is running; no4,500quality result or model promotion is claimed. All
-original cases were scored and independently audited before continuation began.
-An additional training-only label audit checks all1,875new authored ACT examples
-for resource/flow/shape/strength/reach/duration/exclusion alignment, with0mismatches;
-this is not a runtime recognizer or a substitute for full model accuracy checks.
+At4,500the model remains rejected for use despite exceeding the original6,000-update
+reference by33exact cases. It fixes115of144original errors, leaves29and adds82new
+regressions;52ofprior60fixed,8remain.93wrongACT and18withheld clear requests fail
+acceptance. Both guards/full-case audits passed before exact-state6,000continuation.
+No6,000quality result is claimed. Total new physical training through4,500is4,500,
+not the sum of logical horizons. All accuracy/confidence/deadline/actor flags stay.

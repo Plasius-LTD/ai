@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record full additive4,500-stage results:2,889exact,93wrongACT,18withheld clear,
+  all3,000cases retained and no deadline/errors; acceptance remains unmet (#72).
+
 - Record additive retained-rate3,000-stage failure:2,787exact,183wrongACT and30
   withheld clear requests; retain every raw case and unchanged acceptance gates (#72).
 
