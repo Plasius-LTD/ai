@@ -8,11 +8,12 @@ import types
 import durable_training as core
 import literal_index
 import field_heads
+import optimizer_schedule
 
 PROFILE='field-context.v1'
 VALUE_QUERY='field-value-query.v1'
 HYBRID='literal-hybrid-query.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID)
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID,optimizer_schedule.PROFILE)
 
 
 def roles():
@@ -28,6 +29,9 @@ def declaration(profile_id=PROFILE):
     if profile_id==HYBRID:
         return {**literal_index.declaration(base,literal_index.ONLY),'id':HYBRID,
                 'queryPolicy':'fixed-strength-forbidden-values.v1','valueQueryFields':['strength','forbidden']}
+    if profile_id==optimizer_schedule.PROFILE:
+        return {**literal_index.declaration(base,literal_index.ONLY),'id':profile_id,
+                'trainingSchedule':optimizer_schedule.declaration()}
     if profile_id==VALUE_QUERY:return {'id':VALUE_QUERY,'text':'','textSha256':hashlib.sha256(b'').hexdigest(),'queryPolicy':'field-equals-value.v1'}
     if profile_id==field_heads.PROFILE:return field_heads.declaration([g['id'] for g in roles().domain.groups()])
     raise ValueError('Unknown source-bound input profile')
@@ -55,7 +59,7 @@ class TokenizerView:
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
             encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
-                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID] else self.spec['text']+text)
+                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID,optimizer_schedule.PROFILE] else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 
@@ -74,7 +78,9 @@ class ProfileEngine(core.MLXEngine):
     def __init__(self,f,cfg,ad):
         f.training.verify_admission(cfg,ad);spec=validate(cfg.get('inputProfile'))
         self.typed_spec=spec if spec['id']==field_heads.PROFILE else None
-        training=field_heads.training_view(f,spec['architecture']['fields']) if self.typed_spec else f
+        training=f
+        if self.typed_spec:training=field_heads.training_view(f,spec['architecture']['fields'])
+        elif spec['id']==optimizer_schedule.PROFILE:training=optimizer_schedule.training_view(f,spec['trainingSchedule'])
         super().__init__(training,cfg,ad,factory_loader=lambda:factory_for(f,cfg))
         if self.typed_spec:
             try:field_heads.validate_counts(self.parameters,None,self.typed_spec,parameters_only=True)

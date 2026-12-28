@@ -831,3 +831,9 @@ exact sourceCI and separate real model proof remain prerequisites, not quality c
 cosine learning-rate control under identical literal context/query bytes. The
 schedule uses the restored global step and remains in full-state contracts;
 requirements-first CPU tests and separate real proof precede any model claim.
+
+The [fixed cosine control preparation](docs/design/semantic-cosine-training-preparation-20261228.md)
+passes414local tests and actual combined coverage, seven fresh-process admissions,
+and all3,000token/position plus6,000exact-rate CPU audits. Literal context/query
+bytes remain unchanged. Exact sourceCI and a separate real full-state proof remain
+required after prior campaigns; no model quality result follows from CPU preparation.

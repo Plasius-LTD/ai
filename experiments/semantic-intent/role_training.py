@@ -16,7 +16,7 @@ import field_heads
 VERSION='matched-role-training.v1'
 REFERENCE_POLICY='profiled-loop-uninterrupted'
 HERE=Path(__file__).resolve().parent
-LOCAL=['role_training.py','role_profile.py','literal_index.py','field_heads.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
+LOCAL=['role_training.py','role_profile.py','literal_index.py','field_heads.py','optimizer_schedule.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
 
 
 def construct(parent_path,parent_sha,input_profile=profile.PROFILE):

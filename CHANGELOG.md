@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an opt-in stateless global-step cosine training profile with local original-
+  AdamW composition, per-update effective-rate journaling, contract/continuation
+  tests and unchanged literal tokens; CPU-validate all seven profiles (#72,#93).
+
 - Retain the full paired4,500failure (2,294exact/683wrongACT/23withheld,no late/errors)
   and prospectively specify a source-bound fixed global-step cosine control with
   exact continuation/rate auditing; all acceptance gates unchanged (#72,#93).
