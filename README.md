@@ -549,4 +549,7 @@ TDR0013 declares the next binding-convergence candidate: 6,000 fixed updates
 from the original base on the unchanged G corpus. The default remains 3,000.
 Direct padded evaluation reuses the verified 32-token configuration and scores
 all original cases, retaining every wrong, withheld, late and error result.
-This candidate is unmeasured until training and full evaluation finish.
+The [full convergence result](docs/design/semantic-binding-convergence-results-20261228.md)
+is 2,856/3,000 exact, zero withheld clear cases and zero deadline misses, but
+144 wrong raw proposals remain, including 60 regressions. The requested fix is
+unfinished; all actor flags and qualification gates remain unchanged.
