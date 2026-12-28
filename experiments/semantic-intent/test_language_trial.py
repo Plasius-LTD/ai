@@ -38,6 +38,27 @@ class LanguageTrialTests(unittest.TestCase):
             with patch.object(sys,'argv',argv):trial.main()
             self.assertEqual(probe.read(root/'cli-intermediate/study.json')['trainingUpdates'],4500)
 
+    def test_declared_rate_is_isolated_default_unchanged_and_drift_rejected(self):
+        import sys
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);baseline,args=self.fixture(root);original=copy.deepcopy(baseline)
+            self.assertNotIn('learningRate',baseline)
+            faster=trial.prepare(*args,root/'faster',learning_rate=.0002)
+            self.assertEqual(faster['learningRate'],.0002)
+            self.assertEqual(faster['config'],{**baseline['config'],'optimizer':{**baseline['config']['optimizer'],'learningRate':.0002}})
+            f,_=trial.verify(faster)
+            self.assertEqual(f.training.OPTIMIZER['learningRate'],.0001)
+            self.assertEqual(baseline,original)
+            same=trial.prepare(*args,root/'explicit-original',learning_rate=.0001)
+            self.assertEqual(same['config'],baseline['config'])
+            with self.assertRaises(RuntimeError):trial.verify({**faster,'learningRate':.0001})
+            for rate in [True,0,-.0002,.0003,float('nan'),float('inf'),'.0002']:
+                with self.assertRaises(ValueError):trial.prepare(*args,root/'bad-rate',learning_rate=rate)
+            argv=['trial','prepare','--learning-rate','0.0002','--legacy-study',str(args[0]),'--legacy-sha',args[1],'--control',str(args[2]),'--corpus',str(args[3]),'--destination',str(root/'cli-rate')]
+            with patch.object(sys,'argv',argv):trial.main()
+            self.assertEqual(probe.read(root/'cli-rate/study.json')['learningRate'],.0002)
+            with patch.object(sys,'argv',['trial','train','--learning-rate','0.0002']),self.assertRaises(SystemExit):trial.main()
+
     def test_direct_padded_evaluation_retains_all_rows_and_closes_runtime(self):
         from test_training import Tokenizer
         import types

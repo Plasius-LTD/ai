@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a sealed optional learning-rate candidate using the existing optimizer,
+  preserving defaults, other parameters and every model/guard acceptance gate (#72).
+
 - Record the rejected full binding curriculum: 69 old errors fixed, 118 new
   regressions and 19 withheld clear requests; keep the baseline and all gates (#72).
 

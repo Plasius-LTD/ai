@@ -587,3 +587,8 @@ The [full binding-curriculum result](docs/design/semantic-binding-curriculum-res
 rejects the 6,000-update candidate: 2,807/3,000 exact, 174 wrong proposals and
 19 withheld clear requests. It fixes 69 old errors but adds 118 regressions.
 All cases, guards and gates remain; the earlier 144-error baseline stays open.
+
+[TDR0017](docs/tdrs/tdr-0017-declared-learning-rate.md) prepares an isolated
+learning-rate candidate on byte-identical original G data. Default optimiser
+settings remain; explicit rates are recorded in the immutable study before
+training. Runtime overrides are rejected. Preparation is not a model result.

@@ -24,8 +24,9 @@ def closure(legacy):
     return {p:sha(p) for p in sorted(paths)}
 
 
-def construct(legacy_path, legacy_sha, control, corpus,updates=3000):
+def construct(legacy_path, legacy_sha, control, corpus,updates=3000,learning_rate=None):
     if type(updates) is not int or updates not in [3000,4500,6000]:raise ValueError('Declared fixed training schedule required')
+    if learning_rate is not None and (type(learning_rate) is not float or learning_rate not in [.0001,.0002]):raise ValueError('Declared finite learning rate required')
     legacy=probe.legacy_study(legacy_path,legacy_sha)
     for name in ['language_coverage','retained_coverage','binding_curriculum','context_profiles']:
         cached=sys.modules.get(name)
@@ -41,11 +42,13 @@ def construct(legacy_path, legacy_sha, control, corpus,updates=3000):
     manifest=coverage.verify_prepared(corpus,original['dataRoot'],original['dataManifestDigest'])
     config={**original,'updates':updates,'dataRoot':str(Path(corpus).resolve()),'dataFiles':manifest['files'],
             'dataManifestDigest':sha(Path(corpus)/'manifest.json')}
+    if learning_rate is not None:config['optimizer']={**config['optimizer'],'learningRate':learning_rate}
     s={'version':VERSION,'legacyStudy':str(Path(legacy_path).resolve()),'legacySha256':legacy_sha,
        'control':str(Path(control).resolve()),'controlWeightsSha256':ad['checkpointWeightsSha256'],
        'controlMetadataSha256':ad['checkpointMetadataSha256'],'baseFiles':original_base,
        'corpus':str(Path(corpus).resolve()),'corpusManifestSha256':config['dataManifestDigest'],
        'config':config,'trainingUpdates':updates,'sources':closure(legacy),'resourceMode':'shared','qualified':False}
+    if learning_rate is not None:s['learningRate']=learning_rate
     f.training.verify_admission(config,training_admission(s,f,'metadata-only-not-resource-authority'))
     return s,f,coverage
 
@@ -57,10 +60,10 @@ def training_admission(study,f,resource_id):
             'dataDigest':f.protocol.digest(cfg['dataFiles']),'baseFiles':study['baseFiles']}
 
 
-def prepare(legacy_path,legacy_sha,control,corpus,destination,updates=3000):
+def prepare(legacy_path,legacy_sha,control,corpus,destination,updates=3000,learning_rate=None):
     dest=Path(destination)
     if dest.exists() or dest.is_symlink():raise FileExistsError('New immutable trial required')
-    s,_,_=construct(legacy_path,legacy_sha,control,corpus,updates)
+    s,_,_=construct(legacy_path,legacy_sha,control,corpus,updates,learning_rate)
     legacy=read(legacy_path)
     protected=[Path(p).resolve() for p in [corpus,control,legacy['originalConfig']['dataRoot'],s['config']['base']]]
     if any(p==dest.resolve() or p in dest.resolve().parents for p in protected):
@@ -75,7 +78,7 @@ def verify(study):
     legacy=probe.legacy_study(study['legacyStudy'],study['legacySha256'])
     if study.get('sources')!=closure(legacy):
         raise RuntimeError('Complete source drift before dependency imports')
-    current,f,coverage=construct(study['legacyStudy'],study['legacySha256'],study['control'],study['corpus'],study['trainingUpdates'])
+    current,f,coverage=construct(study['legacyStudy'],study['legacySha256'],study['control'],study['corpus'],study['trainingUpdates'],study.get('learningRate'))
     if current!=study:raise RuntimeError('Data/config/base/control/source identity drift')
     return f,coverage
 
@@ -165,12 +168,14 @@ def main():
     parser.add_argument('phase',choices=['prepare',*LIMITS,'padded-worker'])
     parser.add_argument('--updates',type=int,choices=[3000,4500,6000],default=3000)
     parser.add_argument('--budget-json')
+    parser.add_argument('--learning-rate',type=float,choices=[.0001,.0002])
     for key in ['legacy-study','legacy-sha','control','corpus','destination','study','expected-sha','budget']:
         parser.add_argument('--'+key)
     args=parser.parse_args()
+    if args.phase!='prepare' and args.learning_rate is not None:parser.error('Learning rate must be predeclared in immutable study')
     if args.phase=='prepare':
         if not all([args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination]):parser.error('All immutable input/output bindings required')
-        prepare(args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination,args.updates)
+        prepare(args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination,args.updates,args.learning_rate)
         print(json.dumps({'prepared':True,'qualified':False}));return
     if args.phase=='padded-worker':
         if not all([args.study,args.expected_sha,args.budget_json]) or sha(args.study)!=args.expected_sha:parser.error('Sealed worker binding required')
