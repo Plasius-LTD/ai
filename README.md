@@ -732,3 +732,7 @@ passes401local tests and all five fresh-process profile checks. Its3,000CPU toke
 sequences match the unprofiled original exactly; routing uses host field metadata.
 The new profile still requires exact-sourceCI and its own real100parameter/200moment
 continuation proof after the selected mentions campaign. No model quality is claimed.
+
+The mentions4,500[full result](docs/design/semantic-literal-mentions-results-20261228.md)
+regressed to2,526exact/474wrongACT, with no deadline/error rows. The declared6,000
+continuation is running; all failures remain retained and no model is accepted.

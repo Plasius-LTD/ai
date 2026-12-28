@@ -38,3 +38,6 @@ directquery2,354, both with zero late/errors. Directquery falls below the unchan
 2,692training eligibility screen; its4,500/6,000horizons are deferred, not executed
 or marked passed. Mentions was selected for its declared extensions; no model was
 accepted. Allocation evidence: profile-first-stage-allocation-v1.json.
+
+Closed direct-query v2 evidence SHA256:`9d82fd04c5453762e6b19e7fe262cafb975d65faeea98beb17e22ea94fcd3864`
+(120files). Its4,500/6,000horizons remain unexecuted/deferred.
