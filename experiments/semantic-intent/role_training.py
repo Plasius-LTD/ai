@@ -49,7 +49,10 @@ def verify(study):
             or study.get('horizons')!=[3000,4500,6000] or study.get('referencePolicy')!=REFERENCE_POLICY):raise ValueError('Exact profiled training plan required')
     sealed=study.get('sources')
     if not isinstance(sealed,dict) or not sealed or any(state.sha(p)!=h for p,h in sealed.items()):raise RuntimeError('Full profile source closure drift')
-    spec=profile.validate(study.get('inputProfile'))
+    # Definition loading imports domain modules. Admit the frozen dependency
+    # origins first; full profile validation follows through construct/equality.
+    spec=study.get('inputProfile')
+    if not isinstance(spec,dict) or not isinstance(spec.get('id'),str) or spec['id'] not in profile.SUPPORTED:raise ValueError('Known source-bound profile identifier required')
     current,parent,f=construct(study['parent'],study['parentSha256'],spec['id'])
     if study!=current:raise RuntimeError('Profile/control/data/base/config identity drift')
     return parent,f

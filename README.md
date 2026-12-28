@@ -688,5 +688,9 @@ real continuation proof and full evaluation.
 The [profile admission correction](docs/tdrs/tdr-0027-profile-admission-before-definition-import.md)
 preserves the frozen dependency guard. A fresh-process mentions reference stopped
 before any model load because profile validation imported local dependency names
-before frozen-source admission. New source and new study identities will correct
+before frozen-source admission. The new isolated source corrects
 the order; the failed attempt and blocked direct-query queue remain preserved.
+All four profiles passed actual preparation and verification in separate CPU
+processes. Replacement mentions/direct-query studies retain all 3,000 token
+sequences byte-for-byte. Each still requires exact-source CI and its own real
+continuation proof before candidate training.

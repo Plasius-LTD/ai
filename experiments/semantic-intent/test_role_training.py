@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import subprocess
+import sys
 from unittest.mock import patch
 import role_training as role
 import role_profile as profile
@@ -13,6 +15,45 @@ from test_training import Tokenizer
 
 
 class RoleProfileTests(unittest.TestCase):
+    def test_fresh_process_admits_frozen_dependencies_before_profile_definitions(self):
+        declarations=[profile.declaration(name) for name in profile.SUPPORTED]
+        program='''
+import json,sys
+from pathlib import Path
+import role_training as role
+for spec in json.loads(sys.argv[1]):
+    study={'version':role.VERSION,'qualified':False,'resourceMode':'shared',
+           'horizons':[3000,4500,6000],'referencePolicy':role.REFERENCE_POLICY,
+           'sources':{str(Path(role.__file__).resolve()):role.state.sha(role.__file__)},
+           'parent':'CPU-only-parent','parentSha256':'0'*64,'inputProfile':spec}
+    def admit(parent,seal,profile_id):
+        assert not any(name in sys.modules for name in
+                       ['domain','protocol','dataset','training','evaluate_checkpoint','factor_study']), \
+                       'Profile definitions cached local modules before frozen admission'
+        assert parent==study['parent'] and seal==study['parentSha256'] and profile_id==spec['id']
+        return study,'CPU-parent','CPU-factor'
+    role.construct=admit
+    assert role.verify(study)==('CPU-parent','CPU-factor')
+assert not any(name=='mlx' or name.startswith('mlx.') for name in sys.modules)
+print('all profiles admitted before definitions; zero model imports')
+'''
+        result=subprocess.run([sys.executable,'-c',program,json.dumps(declarations)],
+                              cwd=Path(role.__file__).resolve().parent,
+                              capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('all profiles admitted before definitions',result.stdout)
+
+    def test_profile_identifier_rejected_before_construction_without_definition_imports(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);study,_,_=self.fixture(root)
+            for spec in [None,{},[],{'id':None},{'id':True},{'id':[]},{'id':'unknown'}]:
+                with patch.object(role,'construct') as construct,patch.object(profile,'roles') as definitions:
+                    with self.assertRaises(ValueError):role.verify({**study,'inputProfile':spec})
+                    construct.assert_not_called();definitions.assert_not_called()
+            for spec in [{**study['inputProfile'],'text':'modified'},
+                         {**study['inputProfile'],'unexpected':True}]:
+                with self.assertRaises(RuntimeError):role.verify({**study,'inputProfile':spec})
+
     def test_only_context_gets_fixed_profile_queries_and_source_packet_stay_unchanged(self):
         spec=profile.declaration();view=profile.TokenizerView(Tokenizer(),spec)
         packet=dataset.rows('training',128)[0]['packet'];original=copy.deepcopy(packet)

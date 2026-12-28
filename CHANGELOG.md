@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Fix fresh-process profile admission order without relaxing cached-dependency or
+  source guards; add regressions and preserve every profile encoding (#72,#93).
+
 - Retain the complete additive 6,000-stage rejection: 2,442 exact and 558 wrong
   proposals, zero deadline/error rows; preserve all three full evaluations (#72).
 - Record the pre-model profile import conflict and plan admission before definition
