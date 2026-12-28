@@ -592,3 +592,17 @@ All cases, guards and gates remain; the earlier 144-error baseline stays open.
 learning-rate candidate on byte-identical original G data. Default optimiser
 settings remain; explicit rates are recorded in the immutable study before
 training. Runtime overrides are rejected. Preparation is not a model result.
+
+The [4,500-update binding comparison](docs/design/semantic-binding-horizon-results-20261228.md)
+completed all3,000 public requests with2,783exact,190wrong ACT proposals,26withheld
+clear requests and0deadline misses. It is rejected; the2,856exact baseline remains
+better. These are reused public-development cases, not independent qualification.
+
+[Exact training-state checkpoints](docs/adrs/adr-0015-exact-experiment-state-checkpoints.md)
+are opt-in repository research tooling under ai#93. `training_state.py` atomically
+stores parameters, every AdamW moment, training-thread PRNG and exact committed
+batch history. `durable_trial.py` seals a parent rate study and runs unchanged
+shared clock/source/time/owned-cleanup guards. [TDR0018](docs/tdrs/tdr-0018-exact-training-continuation.md)
+requires real50-update uninterrupted versus25+restore+25 parity before any
+candidate. Full-state continuation and model accuracy are separate gates; failed
+models remain unqualified, and all actor flags remain off.

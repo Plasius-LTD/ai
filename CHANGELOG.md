@@ -8,6 +8,12 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add opt-in immutable full-AdamW experiment snapshots and sealed continuation
+  workers, with exact compatibility proof required before candidate training (#93).
+  Preserve strict guards, original maths and all actor rollout/accuracy gates.
+- Record the rejected4,500-update binding comparison:2,783/3,000exact,190wrong
+  proposals,26withheld clear requests and0deadline misses (#72).
+
 - Add a sealed optional learning-rate candidate using the existing optimizer,
   preserving defaults, other parameters and every model/guard acceptance gate (#72).
 

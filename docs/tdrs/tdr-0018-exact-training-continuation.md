@@ -42,3 +42,5 @@ shared caps, no inference quality claim or confidence fit. Any mismatch blocks
 candidate continuation; retain every failure. Only after parity may the fixed
 candidate stages execute. No early selection, private bank, provider/voice/world
 action, merge, publication or rollout. Tasks/model qualification remain open.
+
+Checkpoint compatibility additionally records a passive trace of the unchanged original50 runner's final local tensors/moments; it never replaces its function or alters arithmetic. New resume worker deliberately advances PRNG once before restoring25, then exact final state proves that restore replaces the perturbation. This is a compatibility diagnostic, not a latency or independent accuracy benchmark.
