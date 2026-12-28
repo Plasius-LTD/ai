@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an explicit 6,000-update convergence candidate and direct full padded
+  evaluation with unchanged corpus, default schedule and accuracy gates (#72).
+
 - Record full bucket32 timing: 3,000 identical raw score vectors/decisions,
   zero observed interpretation deadline misses, unchanged failed semantic
   accuracy and explicit shared-resource/full-host limits (#72).

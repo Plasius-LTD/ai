@@ -10,7 +10,7 @@ import shared_resource_guard as guard
 
 VERSION='public-language-trial.v1'
 HERE=Path(__file__).resolve().parent
-LIMITS={'train':4500000,'evaluate':1200000}
+LIMITS={'train':4500000,'evaluate':1200000,'evaluate-padded':1200000}
 DATA_KEYS={'dataRoot','dataFiles','dataManifestDigest'}
 sha=probe.sha
 read=probe.read
@@ -20,11 +20,12 @@ write=probe.write
 def closure(legacy):
     paths=set(legacy['sources'])|{str(HERE/name) for name in [
         'language_trial.py','language_coverage.py','retained_coverage.py','context_probe.py','context_profiles.py',
-        'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py']}
+        'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py','bucket_probe.py']}
     return {p:sha(p) for p in sorted(paths)}
 
 
-def construct(legacy_path, legacy_sha, control, corpus):
+def construct(legacy_path, legacy_sha, control, corpus,updates=3000):
+    if type(updates) is not int or updates not in [3000,6000]:raise ValueError('Declared fixed training schedule required')
     legacy=probe.legacy_study(legacy_path,legacy_sha)
     for name in ['language_coverage','retained_coverage','context_profiles']:
         cached=sys.modules.get(name)
@@ -38,13 +39,13 @@ def construct(legacy_path, legacy_sha, control, corpus):
     ad=f.development_admission(original,original_base,control,{'id':'metadata-only-not-resource-authority'})
     f.evaluation.verify(original,ad,control)
     manifest=coverage.verify_prepared(corpus,original['dataRoot'],original['dataManifestDigest'])
-    config={**original,'dataRoot':str(Path(corpus).resolve()),'dataFiles':manifest['files'],
+    config={**original,'updates':updates,'dataRoot':str(Path(corpus).resolve()),'dataFiles':manifest['files'],
             'dataManifestDigest':sha(Path(corpus)/'manifest.json')}
     s={'version':VERSION,'legacyStudy':str(Path(legacy_path).resolve()),'legacySha256':legacy_sha,
        'control':str(Path(control).resolve()),'controlWeightsSha256':ad['checkpointWeightsSha256'],
        'controlMetadataSha256':ad['checkpointMetadataSha256'],'baseFiles':original_base,
        'corpus':str(Path(corpus).resolve()),'corpusManifestSha256':config['dataManifestDigest'],
-       'config':config,'sources':closure(legacy),'resourceMode':'shared','qualified':False}
+       'config':config,'trainingUpdates':updates,'sources':closure(legacy),'resourceMode':'shared','qualified':False}
     f.training.verify_admission(config,training_admission(s,f,'metadata-only-not-resource-authority'))
     return s,f,coverage
 
@@ -56,10 +57,10 @@ def training_admission(study,f,resource_id):
             'dataDigest':f.protocol.digest(cfg['dataFiles']),'baseFiles':study['baseFiles']}
 
 
-def prepare(legacy_path,legacy_sha,control,corpus,destination):
+def prepare(legacy_path,legacy_sha,control,corpus,destination,updates=3000):
     dest=Path(destination)
     if dest.exists() or dest.is_symlink():raise FileExistsError('New immutable trial required')
-    s,_,_=construct(legacy_path,legacy_sha,control,corpus)
+    s,_,_=construct(legacy_path,legacy_sha,control,corpus,updates)
     legacy=read(legacy_path)
     protected=[Path(p).resolve() for p in [corpus,control,legacy['originalConfig']['dataRoot'],s['config']['base']]]
     if any(p==dest.resolve() or p in dest.resolve().parents for p in protected):
@@ -74,9 +75,49 @@ def verify(study):
     legacy=probe.legacy_study(study['legacyStudy'],study['legacySha256'])
     if study.get('sources')!=closure(legacy):
         raise RuntimeError('Complete source drift before dependency imports')
-    current,f,coverage=construct(study['legacyStudy'],study['legacySha256'],study['control'],study['corpus'])
+    current,f,coverage=construct(study['legacyStudy'],study['legacySha256'],study['control'],study['corpus'],study['trainingUpdates'])
     if current!=study:raise RuntimeError('Data/config/base/control/source identity drift')
     return f,coverage
+
+
+def checkpoint_admission(study,f,checkpoint,budget):
+    ad=f.development_admission(study['config'],study['baseFiles'],checkpoint,budget)
+    return ad,f.evaluation.verify(study['config'],ad,checkpoint)
+
+
+def evaluate_padded(study,budget,destination,loader=None):
+    guard.validate_budget(budget,time.time()*1000,LIMITS['evaluate-padded'])
+    f,_=verify(study)
+    import bucket_probe
+    dest=Path(destination);checkpoint=dest.parent/'train'
+    ad,meta=checkpoint_admission(study,f,checkpoint,budget)
+    dest.mkdir(parents=True,exist_ok=False,mode=0o700)
+    write(dest/'admission.json',ad);write(dest/'training-config.json',study['config'])
+    runtime=None;written=0;accounting={}
+    try:
+        started=time.perf_counter();runtime=(loader or f.load_runtime)(study['config'],ad,checkpoint,meta)
+        load_ms=(time.perf_counter()-started)*1000
+        rows=f.training.read_rows(Path(study['corpus'])/'development.jsonl')
+        def forward(packed):
+            accounting.clear();new=bucket_probe.padded(packed,32,study['config']['maxTokens'])
+            accounting.update(encodedTokens=len(packed['tokens']),paddingTokens=len(new['tokens'])-len(packed['tokens']),processedTokens=None)
+            outcome=runtime.score(new,new['positions'])
+            if outcome['actualBackbonePythonForwards']==1:accounting['processedTokens']=len(new['tokens'])
+            return outcome
+        with (dest/'raw.jsonl').open('x') as stream:
+            def record(value):
+                nonlocal written
+                value['computeAccounting']=dict(accounting);stream.write(f.protocol.canonical(value)+'\n');stream.flush();written+=1;accounting.clear()
+            result=f.evaluation.evaluate_rows(rows,runtime.tokenizer,forward,record)
+        verify(study);checkpoint_admission(study,f,checkpoint,budget)
+        result.update(completeDevelopment=written==len(rows),expectedDevelopmentRows=len(rows),sourceIntegrityAfter=True,
+                      checkpointWeightsSha256=ad.get('checkpointWeightsSha256'),loadMs=load_ms,backend=runtime.backend,
+                      paddingBucket=32,resourceMode='shared',exclusiveResourceClaim=False,qualified=False,rawSha256=sha(dest/'raw.jsonl'))
+        write(dest/'summary.json',result);return result
+    finally:
+        try:
+            if runtime is not None:runtime.close()
+        finally:write(dest/'completion.json',{'rowsWritten':written,'summaryWritten':(dest/'summary.json').exists(),'qualified':False})
 
 
 def execute(study_path,expected_sha,phase,budget):
@@ -100,6 +141,8 @@ def execute(study_path,expected_sha,phase,budget):
     write(files[2],study['config']);write(files[3],admission)
     command=[sys.executable,str(script),'--config',str(files[2]),'--admission',str(files[3]),'--destination',str(dest)]
     if phase=='evaluate':command+=['--checkpoint',str(checkpoint)]
+    if phase=='evaluate-padded':
+        command=[sys.executable,str(Path(__file__).resolve()),'padded-worker','--study',str(Path(study_path).resolve()),'--expected-sha',expected_sha,'--budget-json',json.dumps(budget)]
     write(execution,{'status':'running','studySha256':expected_sha,'budget':budget,'phase':phase,'resourceMode':'shared','qualified':False})
     try:
         with files[4].open('x') as stream:
@@ -119,14 +162,20 @@ def execute(study_path,expected_sha,phase,budget):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('phase',choices=['prepare',*LIMITS])
+    parser.add_argument('phase',choices=['prepare',*LIMITS,'padded-worker'])
+    parser.add_argument('--updates',type=int,choices=[3000,6000],default=3000)
+    parser.add_argument('--budget-json')
     for key in ['legacy-study','legacy-sha','control','corpus','destination','study','expected-sha','budget']:
         parser.add_argument('--'+key)
     args=parser.parse_args()
     if args.phase=='prepare':
         if not all([args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination]):parser.error('All immutable input/output bindings required')
-        prepare(args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination)
+        prepare(args.legacy_study,args.legacy_sha,args.control,args.corpus,args.destination,args.updates)
         print(json.dumps({'prepared':True,'qualified':False}));return
+    if args.phase=='padded-worker':
+        if not all([args.study,args.expected_sha,args.budget_json]) or sha(args.study)!=args.expected_sha:parser.error('Sealed worker binding required')
+        result=evaluate_padded(read(args.study),json.loads(args.budget_json),Path(args.study).resolve().parent/'evaluate-padded')
+        print(json.dumps(result));return
     if not all([args.study,args.expected_sha,args.budget]):parser.error('Sealed study/hash and shared operator budget required')
     result=execute(args.study,args.expected_sha,args.phase,read(args.budget))
     print(json.dumps(result))

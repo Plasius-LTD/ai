@@ -12,6 +12,34 @@ import test_context_probe
 
 
 class LanguageTrialTests(unittest.TestCase):
+    def test_convergence_changes_only_explicit_schedule_and_rejects_undeclared_updates(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);baseline,args=self.fixture(root)
+            extended=trial.prepare(*args,root/'extended',updates=6000)
+            self.assertEqual(extended['trainingUpdates'],6000)
+            self.assertEqual({**baseline['config'],'updates':6000},extended['config'])
+            trial.verify(extended)
+            with self.assertRaises((ValueError,RuntimeError)):trial.verify({**extended,'trainingUpdates':3000})
+            with self.assertRaises(ValueError):trial.prepare(*args,root/'bad',updates=4000)
+
+    def test_direct_padded_evaluation_retains_all_rows_and_closes_runtime(self):
+        from test_training import Tokenizer
+        import types
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);s,_=self.fixture(root);f,_=trial.verify(s);closed=[]
+            runtime=types.SimpleNamespace(tokenizer=Tokenizer(),backend='CPU-double',close=lambda:closed.append(True))
+            def score(packed,positions):
+                self.assertEqual(len(packed['tokens'])%32,0)
+                return {'scores':list(range(len(positions))),'actualBackbonePythonForwards':1}
+            runtime.score=score
+            with patch.object(trial,'checkpoint_admission',return_value=({},{})):
+                result=trial.evaluate_padded(s,self.budget('evaluate-padded'),root/'padded',loader=lambda *_:runtime)
+            self.assertEqual(result['rows'],60);self.assertFalse(result['qualified']);self.assertEqual(closed,[True])
+            rows=f.training.read_rows(root/'padded/raw.jsonl')
+            self.assertEqual(len(rows),60)
+            self.assertTrue(all(r['computeAccounting']['processedTokens']%32==0 for r in rows))
+            with self.assertRaises(FileNotFoundError):trial.checkpoint_admission(s,f,root/'absent',self.budget('evaluate-padded'))
+
     def test_conflicting_cached_authorship_module_is_rejected(self):
         import sys
         import types

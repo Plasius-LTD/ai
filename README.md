@@ -544,3 +544,9 @@ p95 139.915 ms and maximum 151.622 ms, at about 1.25% additional padding tokens.
 These shared interpretation timings do not prove a full host SLA; the unchanged
 304 wrong raw ACT proposals and four withheld clear requests still block model
 qualification. All flags remain off.
+
+TDR0013 declares the next binding-convergence candidate: 6,000 fixed updates
+from the original base on the unchanged G corpus. The default remains 3,000.
+Direct padded evaluation reuses the verified 32-token configuration and scores
+all original cases, retaining every wrong, withheld, late and error result.
+This candidate is unmeasured until training and full evaluation finish.
