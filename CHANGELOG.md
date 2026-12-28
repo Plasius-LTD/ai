@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Rebind unrun feature research to an actual fully checked, code-identical commit
+  through a new immutable source/study and repeated CPU audits; retain all six CI
+  checks, original evidence and separate real proof requirements (#72,#93).
+
 - Close failed paired field-head evidence with immutable rehashed manifests; retain
   the separate additive/literal-mentions real full-state proof before new training,
   keeping all acceptance gates and failures visible (#72,#93).

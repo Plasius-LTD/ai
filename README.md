@@ -856,3 +856,8 @@ retains fully rehashed immutable evidence and all failed full evaluations. The
 retained additive/literal-mentions combination separately passes its own real
 60parameter/120moment/PRNG continuation proof before fresh training. Its candidate
 quality remains unmeasured; source and proof evidence never imply model acceptance.
+
+The [feature CI rebind](docs/design/semantic-literal-feature-ci-rebind-20261228.md)
+preserves an unrun preparation whose external patch check is absent, and creates
+a fresh study at the code-identical commit with all six checks green. Exact source
+identity and the separate real proof remain mandatory; no CI gate is waived.
