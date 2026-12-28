@@ -618,3 +618,9 @@ keeps all12,000earlier training rows verbatim and adds3,000binding compositions
 without replacing earlier coverage. Development bytes and semantic labels remain
 unchanged. Local source checks pass; exactCI and real parity are required before
 any new model use. This is not an accuracy result.
+
+The [fresh real continuation comparison](docs/design/semantic-exact-training-parity-20261228.md)
+passed: original50 versus25+restore+25 matched all losses/batches and byte-identical
+weights, moments and PRNG. This validates continuation on the pinned runtime,
+not semantic accuracy. The fixed higher-rate candidate is now in training and
+will score every original public request before any extension is selected.

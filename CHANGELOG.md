@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record successful real original50-versus25+restore+25 exact training parity
+  after the MLX sentinel adapter correction; semantic qualification remains open (#93).
+
 - Prepare additive binding-language coverage retaining the complete12,000-row G
   corpus and appending3,000authored compositions with unchanged semantics and
   development bytes; no model-quality or rollout claim (#72).
