@@ -713,3 +713,9 @@ while the direct-query first stage is tested under TDR0028. No model is promoted
 The direct-query v2 [real continuation proof](docs/design/semantic-value-query-parity-20261228.md)
 passed, including the independent full-state/loss audit, after exact source and
 scheduling CI. Fresh 3,000-update training is active; quality remains unmeasured.
+
+The [complete direct-query first stage](docs/design/semantic-value-query-results-20261228.md)
+failed with2,354exact,622wrongACT and24withheld clear requests, zero late/errors.
+Its p95 was105.321083ms, but the accuracy gate still fails. TDR0028 defers its
+extensions and selects mentions2,739for the declared4,500/6,000continuations.
+No model is accepted, and the best completed score remains additive4,500.
