@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare the paired retained-additive field-head configuration using existing
+  source/corpus, exact original development bytes and independent proof gates (#72).
+
 - Define prospective paired retained/additive data comparison under unchanged
   field-head code, original full evaluations and all acceptance gates (#72,#93).
 

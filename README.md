@@ -765,3 +765,8 @@ the field-head architecture with the existing retained additive corpus. The acti
 G3,000stage will finish unchanged before the separate corpus proof/test; only then
 will complete first-stage results allocate eligible fixed extensions. No quality
 result or model promotion is implied.
+
+The [paired additive field-head study](docs/design/semantic-field-heads-additive-preparation-20261228.md)
+passes unchanged-corpus-prefix/development/token/routing/fresh-process CPU audits,
+with no model use. It waits for the original G full first-stage audit and its own
+separate real proof; no failed weights are reused and no accuracy gate changes.
