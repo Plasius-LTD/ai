@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare complete3,000-request fixed parameter combinations of two completed,
+  source-bound models, retaining all raw failures and original quality gates (#72).
+
 - Record the rejected3,000-update rate0.0002comparison:2,660/3,000exact,288wrong
   ACT proposals,2withheld clear and0deadline misses; all quality gates retained (#72).
 

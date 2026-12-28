@@ -626,3 +626,9 @@ not semantic accuracy. The [first higher-rate result](docs/design/semantic-bindi
 failed with2,660/3,000exact,288wrong ACT proposals,2withheld clear requests and
 0deadline misses. The predeclared4,500stage continues from full state; no later
 quality result or promotion is claimed.
+
+[Full completed-model combinations](docs/design/semantic-completed-blends-preparation.md)
+reuse the interpolation/runtime while evaluating every original3,000request at
+each fixed profile. Both completed parents and their complete source/raw/cleanup
+evidence are required. Local checks pass; exactCI and completed rate6,000parent
+remain gates before any model use. No quality or promotion is claimed.
