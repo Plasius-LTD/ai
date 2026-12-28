@@ -8,7 +8,7 @@ import durable_training as core
 import literal_index
 
 PROFILE='field-context.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION)
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY)
 
 
 def roles():
@@ -20,7 +20,7 @@ def roles():
 def declaration(profile_id=PROFILE):
     base=roles().declaration(PROFILE)
     if profile_id==PROFILE:return base
-    if profile_id==literal_index.VERSION:return literal_index.declaration(base)
+    if profile_id in [literal_index.VERSION,literal_index.ONLY]:return literal_index.declaration(base,profile_id)
     raise ValueError('Unknown source-bound input profile')
 
 
@@ -44,7 +44,7 @@ class TokenizerView:
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
             encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
-                     if self.spec['id']==literal_index.VERSION else self.spec['text']+text)
+                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY] else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 

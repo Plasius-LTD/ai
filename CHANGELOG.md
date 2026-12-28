@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare isolated literal-mention metadata without static role definitions,
+  preserving both previous profiles and all accuracy/resource gates (#72).
+- Record real original50 versus25+restore+25 parity for the additive retained-rate
+  corpus; fresh model quality remains unproven (#72,#93).
+
 - Record the rejected full3,000-request matched-role trial:2,189exact,775wrongACT,
   31old errors fixed and698new regressions; defer extended training and retain all gates (#72).
 

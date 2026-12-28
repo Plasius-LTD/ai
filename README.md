@@ -650,7 +650,8 @@ isolates the existing15,000-row additive corpus at the retained0.0001learning
 rate. The new isolated durable runner admits that rate only for the exact additive
 version/variant/row-count declaration; the old0.0002route is retained. Full corpus
 verification, exact sourceCI and its own real continuation parity precede model
-use. No additive retained-rate result is established.
+use. The [real additive continuation proof](docs/design/semantic-additive-retained-rate-parity-20261228.md)
+passed, and fresh candidate training is running. No semantic accuracy result is established.
 
 [The generic literal-index control](docs/tdrs/tdr-0023-generic-known-literal-index.md)
 adds a separately declared `literal-index.v1` input profile. It lists occurrences
@@ -666,3 +667,9 @@ each complete first stage with the measured3,000-update G control before allocat
 the fixed4,500/6,000continuations. A weaker stage is rejected and its extensions
 deferred; every original3,000request still runs. Model acceptance,90%confidence,
 250ms and all actor flags remain unchanged.
+
+[Isolated literal mentions](docs/design/semantic-literal-mentions-preparation.md)
+use `literal-mentions.v1`, retaining the neutral metadata header/index without
+static role definitions. Both previous profiles remain byte-identical; the combined
+profile's model schedule is deferred. All3,000real-tokenizer inputs fit below the
+unchanged cap, max1,394tokens. SourceCI and its own real parity precede model use.

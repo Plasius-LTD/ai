@@ -13,6 +13,29 @@ from test_training import Tokenizer
 
 
 class LiteralIndexTests(unittest.TestCase):
+    def test_mentions_without_role_definitions_are_separate_while_old_profiles_stay_identical(self):
+        import literal_index as index
+        import contextlib,io,sys
+        only=profile.declaration(index.ONLY)
+        self.assertEqual(only['id'],'literal-mentions.v1');self.assertEqual(only['text'],index.HEADER)
+        self.assertIn(index.ONLY,profile.SUPPORTED)
+        self.assertNotIn('Semantic field definitions',only['text'])
+        self.assertEqual(profile.declaration(index.VERSION)['textSha256'],'50edc3e0c93ad132b425a39a649cf9840c752a23c8ee41561a60c7d3c685e3d9')
+        self.assertEqual(profile.declaration(),profile.roles().declaration(profile.PROFILE))
+        packet=dataset.rows('development',6)[0]['packet'];original=packet['context']
+        delegate=type('Capture',(),{'encode':lambda self,text,**kw:text})()
+        actual=profile.TokenizerView(delegate,only).encode(original)
+        combined=profile.declaration(index.VERSION);both=profile.TokenizerView(delegate,combined).encode(original)
+        self.assertEqual(actual[len(only['text']):],both[len(combined['text']):])
+        from test_role_training import RoleProfileTests
+        helper=RoleProfileTests();self.addCleanup(helper.doCleanups)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);baseline,f,parent=helper.fixture(root)
+            args=['trial','prepare','--parent',str(parent),'--parent-sha',trial.state.sha(parent),'--destination',str(root/'mentions'),'--input-profile',index.ONLY]
+            with patch.object(sys,'argv',args),contextlib.redirect_stdout(io.StringIO()):trial.main()
+            study=json.loads((root/'mentions/study.json').read_text());self.assertEqual(study['inputProfile'],only);trial.verify(study)
+        with self.assertRaises(ValueError):index.declaration(profile.declaration(),'unknown')
+
     def test_profile_separately_declared_all_mentions_and_unchanged_query_encoding(self):
         import literal_index as index
         row=dataset.rows('development',6)[0];packet=copy.deepcopy(row['packet']);before=copy.deepcopy(packet)
