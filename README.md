@@ -742,3 +742,9 @@ ends at2,903exact/97wrongACT with no withheld, late or error rows. It fixes119of
 original144,but introduces72new regressions;10prior regressions remain. This is
 the best complete development score, still unqualified. The selected campaign
 finished and released owned resources before the new field-head real proof.
+
+The field-head v1 real reference stopped after its first optimizer update because
+the new adapter counted nested AdamW entries as flat moment tensors. No proof,
+checkpoint or candidate training completed. [TDR0030](docs/tdrs/tdr-0030-validate-nested-optimizer-moments.md)
+corrects the representation check while retaining100parameters/200moment tensors
+and all signatures/guards. The failed source and artifacts remain preserved.

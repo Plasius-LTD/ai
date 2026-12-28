@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Preserve the field-head reference failure and define strict nested AdamW moment
+  validation using the original optimizer interface; no tensor requirement relaxed (#72,#93).
+
 - Retain the full mentions6,000result:2,903exact/97wrongACT, zero withheld/late/errors;
   best complete score remains unqualified and all failures are retained (#72).
 
