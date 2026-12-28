@@ -1,6 +1,6 @@
 # TDR0018: Exact checkpoint and continuation validation
 
-Feature site#2606 / Story site#2614. Before implementation; current 4,500 plan
+Task ai#93 / Feature site#2606 / Story site#2614. Before implementation; current 4,500 plan
 continues in its sealed source tree. All actor flags and services flag remain off.
 
 Build repository-only full-state storage/orchestration under ADR0015. Reuse the

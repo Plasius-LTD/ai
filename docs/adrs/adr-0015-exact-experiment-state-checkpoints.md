@@ -1,7 +1,7 @@
 # ADR0015: Exact state checkpoints for admitted ML experiments
 
 Status: accepted for repository-only research tooling.
-Feature site#2606 / Story site#2614; services flag harmony.actor.services.enabled
+Task ai#93 / Feature site#2606 / Story site#2614; services flag harmony.actor.services.enabled
 remains off. No public foundation export, game service or world authority changes.
 
 ## Context
@@ -16,7 +16,7 @@ and full-state storage do not. Frozen sources and every old failure must remain.
 
 Add opt-in research orchestration reusing the verified original preparation,
 collation, loss, AdamW, model factory, forward counter and evaluator. Preserve
-legacy entry points. Store trainable tensors, every AdamW moment, actual global
+legacy entry points. Store trainable tensors, every AdamW moment, actual training-thread
 PRNG state, completed step, exact batch-prefix journal and pinned configuration,
 base, data, source and runtime identities. Supported architecture is the existing
 stateless full-context lora4-r8-mlp with zero dropout and no attention cache.
@@ -48,3 +48,7 @@ Snapshots use additional disk and synchronous I/O, while avoiding full restarts.
 Runtime/architecture changes require new compatibility evidence. Existing broken
 runs lacking full state remain broken; this cannot recover their lost tensors.
 Model quality remains independent of successful snapshot storage or parity.
+
+The MLX [state-capture documentation](https://ml-explore.github.io/mlx/build/html/usage/compile.html)
+includes random state alongside model and optimiser state. Capture and restore
+it on the single owned training thread; runtime compatibility is measured.
