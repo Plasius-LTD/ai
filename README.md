@@ -480,6 +480,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Fixed cosine rate,original corpus,3,000updates |2,893|87|20|0|0/0|
 | Fixed cosine rate,original corpus,4,500updates |2,926|62|12|0|0/0|
 | Fixed cosine rate,original corpus,6,000updates |2,945|46|9|0|0/0|
+| Learned literal evidence,original corpus,3,000updates |2,921|79|0|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -538,8 +539,13 @@ cosine study is complete and rejected. The [cosine closure and learned-feature p
 retain217read-only rehashed artifacts and the next control's separate real
 continuation proof. All60parameters/120moments/PRNG bytes match; the903-wide head
 and its moments pass inspection, with nonzero learned weights in its initially
-zero feature block. Fresh3,000training is running; semantic quality remains
-unmeasured and no model passes acceptance.
+zero feature block. Its [complete first-stage result](docs/design/semantic-literal-feature-head-results-20261228.md)
+is2,921exact/79wrongACT,zero withheld/other/late/errors,p95 164.864125ms,
+max175.302041ms. It fixes128original failures,leaves16,+63new regressions;four
+prior regressions remain. All actual float32 feature fingerprints match the
+independent CPU reference. Against the37-error reference it fixes29,shares8errors
+and regresses71previously correct cases. Fixed4,500/6,000continuations still require
+every original request; no model passes acceptance.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.

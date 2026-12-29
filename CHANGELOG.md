@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the learned-evidence first stage:2,921exact/79wrongACT,zero withheld/
+  late/errors, with every actual float32 feature input verified and original/prior/
+  new/best-reference regressions retained; every acceptance gate unchanged (#72,#93).
+
 - Close cosine evidence read-only and retain the learned-feature control's own
   real continuation proof,181state tensors and verified nonzero learned feature
   block; fresh training is unqualified and all acceptance gates remain (#72,#93).
