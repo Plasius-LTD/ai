@@ -15,6 +15,19 @@ from test_training import Tokenizer
 
 
 class RoleProfileTests(unittest.TestCase):
+    def test_fixture_cleanup_restores_source_inventory_and_owned_child_guards(self):
+        import factor_study
+        sentinels={'verify_sources':lambda *a:None,'stop_owned':lambda *a:None,'inventory':lambda:{}}
+        helper=RoleProfileTests()
+        with patch.multiple(factor_study,**sentinels):
+            try:
+                with tempfile.TemporaryDirectory() as temp:
+                    _,factor,_=helper.fixture(Path(temp))
+                    self.assertIs(factor,factor_study)
+            finally:helper.doCleanups()
+            for name,value in sentinels.items():
+                with self.subTest(guard=name):self.assertIs(getattr(factor_study,name),value)
+
     def test_fresh_process_admits_frozen_dependencies_before_profile_definitions(self):
         declarations=[profile.declaration(name) for name in profile.SUPPORTED]
         program='''
@@ -80,7 +93,8 @@ print('all profiles admitted before definitions; zero model imports')
         patches=[patch.object(role.probe,'dependencies',return_value=(f,None)),patch.object(f,'development_admission',return_value={'checkpointWeightsSha256':'CPU-only'}),patch.object(f.evaluation,'verify',return_value={'outerSourceDigest':None,'modelSha256':'CPU-only'})]
         for q in patches:q.start();self.addCleanup(q.stop)
         study=role.prepare(pp,role.state.sha(pp),root/'profile-study',input_profile=input_profile)
-        f.verify_sources=lambda *a:None;f.stop_owned=lambda *a:None;f.inventory=lambda:{}
+        for name,value in [('verify_sources',lambda *a:None),('stop_owned',lambda *a:None),('inventory',lambda:{})]:
+            q=patch.object(f,name,value);q.start();self.addCleanup(q.stop)
         return study,f,pp
 
     def test_control_config_source_and_profile_sealing_before_imports(self):

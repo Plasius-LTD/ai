@@ -484,6 +484,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Learned literal evidence,original corpus,4,500updates |2,839|114|1|46|0/0|
 | Learned literal evidence,original corpus,6,000updates |2,904|42|0|54|0/0|
 | Retained data + fixed cosine,3,000updates |2,924|47|29|0|0/0|
+| Retained data + fixed cosine,4,500updates |2,937|34|29|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -573,6 +574,12 @@ matches. Against the37-error reference it fixes31,shares6errors and regresses70
 previously correct cases. It remains rejected; fixed4,500/6,000continuations require
 every original request and all prior acceptance gates.
 
+Its full4,500continuation reaches2,937exact/34wrongACT/29withheld,zero other/
+late/errors,p95 162.144167ms,max185.813958ms. It fixes125original failures,
+leaves19,+44new regressions;nine prior regressions remain. Against the37-error
+reference it fixes33,shares4errors and regresses59previously correct cases.
+The fixed6,000continuation is running; no model passes acceptance.
+
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
 Its [CPU preparation](docs/design/semantic-additive-cosine-preparation-20261229.md)
@@ -585,8 +592,11 @@ separate generic identity/exact-value input contract under the same research
 boundary. The existing ontology distinguishes resource identities from their
 properties and preserves explicit integer strengths; the new profile states that
 contract without changing candidates, labels, original context or output assembly.
-Tests, isolated source CI, CPU token audits and its own real proof are required
-before any later training; the active combined study remains unchanged.
+The isolated implementation passes433local CPU tests and all code/package checks;
+actual combinedLCOV includes every changed executable. All eight old declarations
+are pinned unchanged. A scoped fixture cleanup fixes leaked guard doubles without
+changing guard assertions. Exact source CI, real-tokenizer CPU audits and its own
+real proof remain required before any later training; the active study is unchanged.
 
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The

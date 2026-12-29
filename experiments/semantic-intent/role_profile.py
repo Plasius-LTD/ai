@@ -14,7 +14,11 @@ import literal_features
 PROFILE='field-context.v1'
 VALUE_QUERY='field-value-query.v1'
 HYBRID='literal-hybrid-query.v1'
-SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE)
+EXACT_VALUES='literal-exact-values.v1'
+EXACT_VALUES_CONTRACT=('Treat each supplied resource name as a distinct identity. Described properties '
+                       'do not make that name an alias of another resource. Preserve an explicitly '
+                       'requested integer strength exactly.\n')
+SUPPORTED=(PROFILE,literal_index.VERSION,literal_index.ONLY,VALUE_QUERY,field_heads.PROFILE,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE,EXACT_VALUES)
 
 
 def roles():
@@ -27,6 +31,10 @@ def declaration(profile_id=PROFILE):
     base=roles().declaration(PROFILE)
     if profile_id==PROFILE:return base
     if profile_id in [literal_index.VERSION,literal_index.ONLY]:return literal_index.declaration(base,profile_id)
+    if profile_id==EXACT_VALUES:
+        spec=literal_index.declaration(base,literal_index.ONLY);text=EXACT_VALUES_CONTRACT+spec['text']
+        return {**spec,'id':EXACT_VALUES,'text':text,'textSha256':hashlib.sha256(text.encode()).hexdigest(),
+                'semanticContractPolicy':'distinct-resource-identity-exact-integers.v1'}
     if profile_id==HYBRID:
         return {**literal_index.declaration(base,literal_index.ONLY),'id':HYBRID,
                 'queryPolicy':'fixed-strength-forbidden-values.v1','valueQueryFields':['strength','forbidden']}
@@ -64,7 +72,7 @@ class TokenizerView:
             except (ValueError,TypeError) as error:raise ValueError('Original structured context required') from error
             if not isinstance(body,dict) or set(body)!={'vocabulary','characterContext','originalRequest'}:raise ValueError('Complete original context schema required')
             encoded=(literal_index.encode_context(text,body,self.spec,[c for g in roles().domain.groups() for c in g['choices']])
-                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE] else self.spec['text']+text)
+                     if self.spec['id'] in [literal_index.VERSION,literal_index.ONLY,HYBRID,optimizer_schedule.PROFILE,literal_features.PROFILE,EXACT_VALUES] else self.spec['text']+text)
         return self.delegate.encode(encoded,**kwargs)
 
 

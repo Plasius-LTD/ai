@@ -8,6 +8,14 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add the isolated exact-identity/value input profile with fixed source-bound
+  ontology text, unchanged query/candidate/scalar math and pinned legacy profiles;
+  repair test fixture guard cleanup and pass433local CPU tests (#72,#93).
+
+- Retain the full combined4,500stage:2,937exact/34wrongACT/29withheld,zero
+  late/errors, with every declared batch/rate and all regression cohorts retained;
+  all acceptance gates unchanged (#72,#93).
+
 - Specify TDR0037's request-independent resource-identity/exact-value contract
   control, preserving old profiles, authoritative labels, candidates, active
   experiments and every source/proof/rollout/confidence/deadline/accuracy gate (#72,#93).
