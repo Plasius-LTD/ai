@@ -610,7 +610,7 @@ unchanged. All nine fresh admissions import no model. Exact source32fb58c and
 designb05c125 CI/all six checks are green. After predecessor cleanup, its own
 [real continuation proof](docs/design/semantic-additive-cosine-closure-exact-value-proof-20261229.md)
 passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons.
-Fresh3,000training has begun; this proves reproducibility, not accuracy.
+That proof establishes reproducibility, not accuracy.
 
 The [first complete exact-value result](docs/design/semantic-exact-values-results-20261229.md)
 scores2,693exact/276wrongACT/one withheld/30wait-to-clarify errors,zero late/errors,
@@ -619,8 +619,14 @@ introduces255new regressions;19prior regressions remain. Against the37-error
 reference it fixes23,shares14errors and regresses293previously correct cases.
 All original cases and declared token/batch/state/source/clock/time/cleanup
 audits pass. This stage fails acceptance. Its2,693exact cases narrowly exceed
-the predeclared2,692training-budget screen; fixed4,500/6,000continuations remain
-eligible with all original cases required. Budget eligibility never accepts a model.
+the predeclared2,692training-budget screen. The full4,500stage scores2,848exact/
+152wrongACT,zero withheld/other/late/errors,p95 178.457500ms,max215.039125ms.
+Its final6,000stage completes at2,928exact/72wrongACT,zero withheld/other/late/
+errors,p95 165.546583ms,max180.430750ms. It fixes127original failures,leaves17,
+introduces55new regressions and leaves6prior regressions. Against the37-error
+reference it fixes28,shares9errors and regresses63previously correct cases.
+The completed study is rejected; its216-file evidence is rehashed/read-only.
+Budget eligibility never accepts a model.
 
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
@@ -653,6 +659,16 @@ The existing matched-role-training.v1 completed-parent guard remains unchanged;
 the separate constructor still requires its own real proof before model use.
 Its separately confirmed implementation prepares fresh-data studies for the
 existing guarded workers; CPU tests confer no completed training or model acceptance.
+
+The [closed exact-value study and paired ontology CPU preparation](docs/design/semantic-exact-value-closure-ontology-preparation-20261229.md)
+retain all failed evidence and admit exact source568324d with453passing CPU tests,
+actual combinedLCOV covering every changed executable, and exact source/design
+CI/all six checks. Both16,472-row corpora retain the full15,000-row byte/token
+prefix. All38,944CPU token packs pass actual padding/collation, source and original
+development comparisons; maximum training1417tokens, original development1394.
+All nine legacy profiles pass fresh process admission with no model imports.
+No new model has run: each arm still requires its own real continuation proof,
+then the predeclared complete evaluations and every qualification gate.
 
 ### Retained experiment history
 

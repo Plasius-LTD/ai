@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Reject the completed exact-value sequence ending at 2,928 exact/72 wrong
+  proposals with no withheld, late or execution-error requests; close its216-file
+  evidence. Admit the paired ontology data/source/token preparations after exact
+  CI, preserving all original inputs, nine legacy profiles and every gate (#72,#93).
+
 - Add the retained-prefix ontology contrast/control authorship and explicit
   fresh-data profile plan with exact corpus/retention/source admission, preserving
   legacy completed-parent guards and all experiment/rollout/accuracy gates; pass453
