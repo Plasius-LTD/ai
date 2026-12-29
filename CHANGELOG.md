@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the219-file learned-evidence closure and the retained-data/cosine study's
+  separate real full-state/every-rate proof before fresh training, preserving
+  original cases, failed evidence and every rollout/confidence/timing/accuracy gate (#72,#93).
+
 - Retain the completed learned-evidence sequence ending2,904exact/42wrongACT/
   54other nonexact,zero withheld/late/errors; reject all96failures and preserve
   read-only219-file evidence, full audits and every acceptance gate (#72,#93).

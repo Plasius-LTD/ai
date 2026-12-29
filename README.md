@@ -560,8 +560,12 @@ max175.398542ms. It fixes132original failures,leaves12,+84new regressions;three
 prior regressions remain. Against the37-error reference it fixes33,shares4errors
 and regresses92previously correct cases. The study is complete and rejected;
 all96incorrect rows remain failures. Its219-file evidence is rehashed/read-only.
-The retained-data/cosine combination is now executing its own real proof after
-predecessor cleanup; source/design CI and all prior acceptance gates remain.
+The [feature closure and retained-data/cosine proof](docs/design/semantic-feature-closure-additive-cosine-proof-20261229.md)
+retain all219rehashed read-only artifacts and the next configuration's separate
+real continuation proof after predecessor cleanup and exact source/design CI.
+Every loss/batch/clipping/effective rate and all60parameter/120moment/PRNG bytes
+match after perturbation. Fresh3,000training is running; no accuracy result yet
+and every prior acceptance gate remains.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
