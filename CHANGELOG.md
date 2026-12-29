@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the paired ontology control's own real full-state continuation proof,
+  with every loss/batch/clipping and60parameter/120moment/PRNG bytes matching
+  before fresh candidate training; model quality remains unmeasured (#72,#93).
+
 - Reject the completed exact-value sequence ending at 2,928 exact/72 wrong
   proposals with no withheld, late or execution-error requests; close its216-file
   evidence. Admit the paired ontology data/source/token preparations after exact

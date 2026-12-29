@@ -670,6 +670,13 @@ All nine legacy profiles pass fresh process admission with no model imports.
 No new model has run: each arm still requires its own real continuation proof,
 then the predeclared complete evaluations and every qualification gate.
 
+The control arm's [own real continuation proof](docs/design/semantic-ontology-control-parity-20261229.md)
+now passes every loss/batch/clipping and all60parameter/120moment/PRNG byte
+comparisons after perturbation, including actual181-tensor headers and finite
+payloads. It executed100new physical training forwards and retained25historical
+resumed records. Fresh3,000candidate training starts from the original base;
+no candidate quality result exists. The grid arm requires its own separate proof.
+
 ### Retained experiment history
 
 The following phase notes preserve their as-recorded status. Current measured
