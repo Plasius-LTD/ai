@@ -477,6 +477,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Retained additive + literal mentions,6,000updates (best) |2,963|37|0|0|0/0|
 | Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
 | Hybrid literal/value queries,original corpus,3,000updates |2,526|474|0|0|0/0|
+| Fixed cosine rate,original corpus,3,000updates |2,893|87|20|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -489,7 +490,7 @@ allocation selects literal mentions (2,821exact versus2,749) for4,500/6,000updat
 continuations; each still requires the complete original3,000request evaluation.
 The static-role variant fixes96original failures but adds203new regressions and
 leaves17prior regressions. Neither candidate is accepted. TDR0033's hybrid query
-control still requires its own real proof and complete evaluations.
+control has also completed its own real proof and rejected full evaluation.
 
 The selected [4,500-update continuation](docs/design/semantic-additive-mentions-results-20261228.md)
 fixes125original failures and52prior regressions, leaving19and8respectively, but
@@ -510,11 +511,23 @@ max162.367583ms. It fixes118original failures,leaves26 and adds448new regression
 10prior regressions remain. TDR0024defers its unexecuted4,500/6,000horizons without
 relaxing acceptance. The [hybrid closure and separate cosine proof](docs/design/semantic-hybrid-closure-cosine-proof-20261229.md)
 retain immutable rehashed failed evidence and the next control's independently
-verified full-state/every-effective-rate continuation. Its fresh candidate is
-training; no semantic quality result is inferred from that proof.
+verified full-state/every-effective-rate continuation. Its full first-stage model
+result is below; no semantic quality result is inferred from that proof.
+
+The [cosine control's full first stage](docs/design/semantic-cosine-training-results-20261228.md)
+completes all3,000requests at2,893exact/87wrongACT/20withheld,zero other/late/errors;
+p95 163.018084ms,max176.009458ms. It fixes115original failures,leaves29 and adds78
+new regressions;12prior regressions remain. Every actual effective rate matches
+the declared global-step schedule. It improves the matched first stage but fails
+acceptance; the predeclared4,500/6,000continuations remain full-case evaluations.
+Relative to the best additive6,000model, it fixes32of37errors,leaves5 but regresses
+102previously correct cases. This CPU-only comparison is diagnosis, never output
+selection, fusion, confidence fitting or a training label source.
+
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
-active corpus/profile combination stays on separately sealed/admitted source283017d. All
+completed corpus/profile combination stays on sealed/admitted source283017d;
+the active cosine study uses its separately checked source108c6a3. All
 experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
 qualification. PR92draft/tasksopen; no model promotion or rollout.

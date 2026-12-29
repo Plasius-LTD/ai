@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the cosine control's full first stage:2,893exact/87wrongACT/20withheld,
+  zero late/errors, with independently verified every-step rates, all original
+  failures and new regressions; fixed continuations preserve every gate (#72,#93).
+
 - Close rejected hybrid evidence read-only and retain the separate real cosine
   continuation proof, including every effective rate and all181state tensors;
   fresh candidate quality remains unmeasured and all gates unchanged (#72,#93).
