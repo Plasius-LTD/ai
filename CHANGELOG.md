@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Specify TDR0037's request-independent resource-identity/exact-value contract
+  control, preserving old profiles, authoritative labels, candidates, active
+  experiments and every source/proof/rollout/confidence/deadline/accuracy gate (#72,#93).
+
 - Retain the combined retained-data/cosine first stage:2,924exact/47wrongACT/
   29withheld,zero late/errors, with every declared batch/rate and original/prior/
   new/best-reference cohort audited; all acceptance gates unchanged (#72,#93).

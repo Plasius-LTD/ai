@@ -580,6 +580,14 @@ verifies that only data configuration changes, all original3,000tokens and6000ra
 remain, and all seven fresh admissions load no model. It has no model result;
 design/source CI, predecessor cleanup and its own real proof remain mandatory.
 
+[TDR0037](docs/tdrs/tdr-0037-explicit-identity-and-value-contract.md) specifies a
+separate generic identity/exact-value input contract under the same research
+boundary. The existing ontology distinguishes resource identities from their
+properties and preserves explicit integer strengths; the new profile states that
+contract without changing candidates, labels, original context or output assembly.
+Tests, isolated source CI, CPU token audits and its own real proof are required
+before any later training; the active combined study remains unchanged.
+
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;
