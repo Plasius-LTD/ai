@@ -1,5 +1,23 @@
 # @plasius/ai
 
+The optional server entry `@plasius/ai/openai-audio` provides bounded current
+`gpt-transcribe` file STT and `gpt-realtime-2.1-mini` exact-text speech rendering.
+Supply project-scoped credentials, a fresh synchronous admission callback over
+an already-funded budget reservation, and a server WebSocket factory for TTS.
+For STT, inject the released `readBoundedJsonBody` from
+`@plasius/api/body-reader` as `readJsonBody`; host injection keeps API server
+runtime dependencies out of existing AI consumers. File input is verified
+mono16kHz PCM16 WAV, at most12seconds. TTS validates fixed
+voice/PCM24kHz, transcript fidelity and modality-specific usage before returning
+audio. The entry imports no UI or socket
+runtime and performs no billing polls, retries, model escalation or gameplay
+authorization. Failed attempted calls may still be billed and remain reserved.
+
+The focused Responses entry additionally accepts `reasoningEffort: "none"` for
+models qualified by the host and reports fixed `budget`/`rate-limit` failures.
+Omitting this option preserves the prior default. Legacy root adapters remain
+unchanged. See [ADR0014](docs/adrs/adr-0014-bounded-current-openai-audio.md).
+
 Portable intent consumers can import pure contracts and helpers from
 `@plasius/ai/adaptive-intent` in ESM, CommonJS and strict browser TypeScript. See
 [ADR0013](docs/adrs/adr-0013-pure-adaptive-intent-entry.md) and
