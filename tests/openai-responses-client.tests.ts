@@ -43,6 +43,15 @@ function fixture(fetchFn = vi.fn<typeof fetch>(async () => json(completed()))) {
 }
 
 describe("bounded OpenAI Responses client", () => {
+  it("cancels an unread response delivered after a noncooperative fetch deadline", async () => {
+    let release!: (response: Response) => void;
+    const cancelled = vi.fn();
+    const f = fixture(vi.fn<typeof fetch>(() => new Promise(resolve => { release = resolve; })));
+    expect(await f.client.completeText({ ...request(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline" });
+    release(new Response(new ReadableStream({ cancel: cancelled })));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
   it("supports explicit no-reasoning policy and rejects unsupported overrides before I/O", async () => {
     const f = fixture();
     expect(await f.client.completeText({ ...request(), reasoningEffort: "none" })).toMatchObject({ status: "completed" });

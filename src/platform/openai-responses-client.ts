@@ -216,47 +216,56 @@ export function createOpenAIResponsesClient(
           signal: controller.signal,
           ...(encoded === undefined ? {} : { body: encoded }),
         });
-        check();
-        if (controller.signal.aborted) return fail("cancelled");
-        if (response.redirected) return fail("http");
-        if (!response.body) return fail("response");
-        const maximum = response.ok ? 1024 * 1024 : 65536;
-        if (Number(response.headers.get("content-length")) > maximum)
-          return fail("limit");
-        reader = response.body.getReader();
-        const chunks: Uint8Array[] = [];
-        let bytes = 0;
-        for (;;) {
-          const next = await reader.read();
+        let handedToReader = false;
+        try {
           check();
           if (controller.signal.aborted) return fail("cancelled");
-          if (next.done) break;
-          bytes += next.value.byteLength;
-          if (bytes > maximum) return fail("limit");
-          chunks.push(next.value);
+          if (response.redirected) return fail("http");
+          if (!response.body) return fail("response");
+          const maximum = response.ok ? 1024 * 1024 : 65536;
+          if (Number(response.headers.get("content-length")) > maximum)
+            return fail("limit");
+          reader = response.body.getReader();
+          handedToReader = true;
+          const chunks: Uint8Array[] = [];
+          let bytes = 0;
+          for (;;) {
+            const next = await reader.read();
+            check();
+            if (controller.signal.aborted) return fail("cancelled");
+            if (next.done) break;
+            bytes += next.value.byteLength;
+            if (bytes > maximum) return fail("limit");
+            chunks.push(next.value);
+          }
+          const buffer = new Uint8Array(bytes);
+          let offset = 0;
+          for (const chunk of chunks) {
+            buffer.set(chunk, offset);
+            offset += chunk.byteLength;
+          }
+          let value: unknown;
+          try {
+            value = JSON.parse(
+              new TextDecoder("utf-8", { fatal: true }).decode(buffer),
+            );
+          } catch {
+            return fail(response.ok ? "response" : "http");
+          }
+          if (!response.ok) {
+            const code = object(object(value).error).code;
+            if (["project_spend_limit_exceeded", "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded", "insufficient_quota"].includes(String(code))) return fail("budget");
+            return fail(response.status === 429 ? "rate-limit" : "http");
+          }
+          const result = parse(value);
+          check();
+          return result;
+        } finally {
+          if (!handedToReader) {
+            try { void response.body?.cancel().catch(() => {}); }
+            catch { /* A late response cannot escape as a raw provider error. */ }
+          }
         }
-        const buffer = new Uint8Array(bytes);
-        let offset = 0;
-        for (const chunk of chunks) {
-          buffer.set(chunk, offset);
-          offset += chunk.byteLength;
-        }
-        let value: unknown;
-        try {
-          value = JSON.parse(
-            new TextDecoder("utf-8", { fatal: true }).decode(buffer),
-          );
-        } catch {
-          return fail(response.ok ? "response" : "http");
-        }
-        if (!response.ok) {
-          const code = object(object(value).error).code;
-          if (["project_spend_limit_exceeded", "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded", "insufficient_quota"].includes(String(code))) return fail("budget");
-          return fail(response.status === 429 ? "rate-limit" : "http");
-        }
-        const result = parse(value);
-        check();
-        return result;
       };
       return await Promise.race([work(), stopped]);
     } catch (error) {

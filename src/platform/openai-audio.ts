@@ -122,17 +122,28 @@ export function createOpenAIAudioClient(options: OpenAIAudioOptions) {
         const form = new FormData(); form.set("model", "gpt-transcribe"); form.set("file", new Blob([audio], { type: "audio/wav" }), "utterance.wav");
         active++;
         const work = (async (): Promise<OpenAITranscriptionResult> => {
+          let response: Response | undefined, handedToReader = false;
           try {
             c.check(); attempted = true;
-            const response = await fetchFn("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: c.headers, body: form, redirect: "error", signal: controller.signal });
+            response = await fetchFn("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: c.headers, body: form, redirect: "error", signal: controller.signal });
             c.check(); if (controller.signal.aborted) return fail("cancelled");
-            if (response.redirected) { void response.body?.cancel().catch(() => {}); return fail("http"); }
+            if (response.redirected) return fail("http");
+            handedToReader = true;
             const raw = await options.readJsonBody!(response.body, { maxBytes: 65536, maxChunks: 4096, timeoutMs: Math.max(1, Math.ceil(c.deadlineAtMs - now())) }, controller.signal);
             c.check(); const value = object(raw);
             if (!response.ok) return fail(providerReason(value.error === undefined ? undefined : object(value.error).code, response.status));
             if (value.error != null || typeof value.text !== "string" || !value.text.trim() || value.text.length > 4096) return fail("response");
             return Object.freeze({ status: "completed", dispatch: "attempted", model: "gpt-transcribe", text: value.text.trim(), durationMs });
-          } finally { active--; }
+          } finally {
+            let released = true;
+            if (response?.body && !handedToReader) {
+              try { await response.body.cancel(); }
+              catch { released = false; }
+            }
+            // A late noncooperative response is physical work until its unread
+            // body is closed. Unknown cleanup cannot grant another slot.
+            if (released) active--;
+          }
         })();
         return await Promise.race([work, stopped]);
       } catch (error) { return failure(error instanceof Error && "code" in error && error.code === "limit" ? new Failed("limit") : error, attempted); }

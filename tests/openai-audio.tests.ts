@@ -123,6 +123,21 @@ describe("current bounded file STT", () => {
     expect(await client.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "capacity", dispatch: "not-started" });
     expect(fetchFn).toHaveBeenCalledTimes(4);
   });
+
+  it("cancels a late response body and retains its slot until cancellation completes", async () => {
+    let resolveFetch!: (response: Response) => void, resolveCancel!: () => void;
+    const cancelled = vi.fn(() => new Promise<void>(resolve => { resolveCancel = resolve; }));
+    const fetchFn = vi.fn<typeof fetch>().mockImplementationOnce(() => new Promise(resolve => { resolveFetch = resolve; })).mockImplementation(async () => new Promise<Response>(() => {}));
+    const client = audioClient({ credentials, fetchFn, admit: () => true });
+    expect(await client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline" });
+    resolveFetch(new Response(new ReadableStream({ cancel: cancelled })));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    expect(cancelled).toHaveBeenCalledTimes(1);
+    await Promise.all(Array.from({ length: 3 }, () => client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })));
+    expect(await client.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "capacity", dispatch: "not-started" });
+    resolveCancel(); await new Promise<void>(resolve => setTimeout(resolve, 0));
+    expect(await client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline", dispatch: "attempted" });
+  });
 });
 
 describe("exact-text current Realtime speech", () => {
