@@ -476,6 +476,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Retained additive + literal mentions,4,500updates |2,902|96|2|0|0/0|
 | Retained additive + literal mentions,6,000updates (best) |2,963|37|0|0|0/0|
 | Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
+| Hybrid literal/value queries,original corpus,3,000updates |2,526|474|0|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -498,13 +499,17 @@ all3,000requests at2,963exact,37wrongACT and zero withheld/other/late/errors;
 p95 162.210709ms,max177.392833ms. It fixes139original failures and all60prior
 regressions, leaving5original failures and adding32new regressions. The paired
 study is complete; this improved model still fails acceptance. The next fixed
-hybrid profile is executing its separate real continuation proof before training.
+hybrid profile completed its separate real proof and full first-stage evaluation.
 
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
-Its CPU audits passed without model use. Its separate real continuation proof
-now passes and fresh candidate training is running; semantic quality remains
-unmeasured. The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
+Its CPU audits passed without model use. Its own real continuation proof passed,
+but its [complete3,000-request result](docs/design/semantic-hybrid-query-results-20261228.md)
+is2,526exact/474wrongACT,zero withheld/other/late/errors,p95 151.454041ms,
+max162.367583ms. It fixes118original failures,leaves26 and adds448new regressions;
+10prior regressions remain. TDR0024defers its unexecuted4,500/6,000horizons without
+relaxing acceptance. The fixed cosine control now requires its own real proof.
+The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 active corpus/profile combination stays on separately sealed/admitted source283017d. All
 experimental code remains outside published package exports/artifacts. Public

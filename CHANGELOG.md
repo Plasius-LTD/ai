@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the rejected hybrid-query full first stage:2,526exact/474wrongACT,zero
+  withheld/late/errors, including all448new regressions. Defer its unexecuted
+  extensions under the predeclared rule and preserve every acceptance gate (#72,#93).
+
 - Close both completed additive/literal studies with independently rehashed,
   read-only evidence; record the next hybrid control's own real full-state proof
   before fresh training, preserving all failures and acceptance gates (#72,#93).
