@@ -632,6 +632,18 @@ experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
 qualification. PR92draft/tasksopen; no model promotion or rollout.
 
+[TDR0038](docs/tdrs/tdr-0038-retained-ontology-contrast-grid.md) prospectively
+compares a training-authored ontology role/strength contrast grid with independent
+ontology-sampled additions. Both retain the complete15,000-row byte prefix and
+append1,472rows, yielding16,472rows with10,295ACT/4,118WAIT/2,059CLARIFY. Registered
+resource definitions, all original development requests/labels/menus/knowledge and
+the existing literal-mentions scalar model remain. The comparison reports actual
+marginals and does not assume pairing alone is causally isolated. Requirements-first
+tests, exact manifests/source CI, each arm's own real continuation proof, completed
+predecessor horizons and unchanged2,692/zero-late/errors budget eligibility govern
+any model use. This is design only pending tracked-scope confirmation; all actor
+flags remain off and90%/250ms/accuracy gates remain unchanged.
+
 ### Retained experiment history
 
 The following phase notes preserve their as-recorded status. Current measured

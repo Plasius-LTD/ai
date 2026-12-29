@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Specify TDR0038's retained-prefix ontology contrast-grid/control design with
+  stable resource meanings, independently authored additions and unchanged
+  source/continuation/budget/confidence/deadline/accuracy gates; implementation
+  awaits tracked-scope confirmation and predecessor campaigns stay untouched (#72,#93).
+
 - Retain all 3,000 exact-value first-stage requests: 2,693 exact, 276 wrong
   proposals, one withheld clear request and 30 wait-to-clarify errors, with no
   late requests or execution errors. Preserve every regression and the unchanged
