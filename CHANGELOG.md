@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the complete additive/literal-mentions4,500stage:2,902exact,96wrongACT,
+  two withheld and zero late/errors. Record125original failures fixed,19remaining,
+  79new regressions and eight prior regressions remaining; all gates unchanged (#72,#93).
+
 - Retain the full paired additive/static-role result:2,749exact,235wrongACT and
   16withheld clear requests,zero late/errors. Record its original/regression audit
   and prospective selection of literal mentions for fixed continuations; no model

@@ -473,6 +473,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Field heads,retained additive corpus,4,500updates |2,294|683|23|0|0/0|
 | Field heads,retained additive corpus,6,000updates |2,770|195|35|0|0/0|
 | Retained additive + literal mentions,3,000updates |2,821|154|0|25|0/0|
+| Retained additive + literal mentions,4,500updates |2,902|96|2|0|0/0|
 | Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
 
 [Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
@@ -487,6 +488,12 @@ continuations; each still requires the complete original3,000request evaluation.
 The static-role variant fixes96original failures but adds203new regressions and
 leaves17prior regressions. Neither candidate is accepted. TDR0033's hybrid query
 control still requires its own real proof and complete evaluations.
+
+The selected [4,500-update continuation](docs/design/semantic-additive-mentions-results-20261228.md)
+fixes125original failures and52prior regressions, leaving19and8respectively, but
+adds79new regressions. Its96wrong proposals and2withheld clear requests remain
+failures; p95 161.903208ms,max173.258625ms. Its predeclared6,000continuation is
+running. The previous2,903exact candidate remains the best complete result.
 
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
