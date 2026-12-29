@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the resumed ontology control's full3,000-request result:2,843exact,
+  157wrong proposals, zero withheld/other/late/errors; verify all historical/new
+  updates, full state and regression cohorts without accepting the model (#72,#93).
+
 - Record the app-update pause and verified same-study continuation from update
   1,000, preserving full optimizer/random state, stopped evidence and explicit
   historical/new accounting; all model and rollout gates remain unchanged (#72,#93).

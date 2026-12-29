@@ -677,8 +677,10 @@ comparisons after perturbation, including actual181-tensor headers and finite
 payloads. It executed100new physical training forwards and retained25historical
 resumed records. The fresh-base3,000candidate paused at update1,000 for an app
 update and now resumes from its verified complete state, preserving the original
-journal and stopped receipt:1,000historical plus2,000new updates. No candidate
-quality result exists. The grid arm requires its own separate proof.
+journal and stopped receipt:1,000historical plus2,000new updates. Its complete
+[first-stage evaluation](docs/design/semantic-ontology-contrast-results-20261229.md)
+has2,843/3,000exact,157wrong proposals and zero withheld/other/late/errors. It fails
+acceptance. The grid arm requires its own separate proof before fresh training.
 
 ### Retained experiment history
 
