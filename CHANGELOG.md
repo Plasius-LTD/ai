@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain both full ontology first stages: control 2,843 exact/157 wrong; grid
+  2,816 exact/156 wrong/28 withheld clear requests, all zero late/errors. Apply
+  the unchanged budget rule to continue only the control, without accepting it (#72,#93).
+
 - Record the grid arm's separate real continuation proof: every loss, batch,
   clipping value, parameter/moment/PRNG byte and source/state check passes before
   fresh training; model quality and acceptance remain unproven (#72,#93).

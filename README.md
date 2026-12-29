@@ -680,8 +680,11 @@ update and now resumes from its verified complete state, preserving the original
 journal and stopped receipt:1,000historical plus2,000new updates. Its complete
 [first-stage evaluation](docs/design/semantic-ontology-contrast-results-20261229.md)
 has 2,843/3,000 exact, 157 wrong proposals and zero withheld/other/late/errors. It
-fails acceptance. The grid arm's separate full-state proof also passes; its fresh
-3,000-update training is active, with no completed grid quality result yet.
+fails acceptance. The grid arm's separate full-state proof passes, followed by
+2,816/3,000 exact, 156 wrong proposals and 28 withheld clear requests, with no
+late requests or execution errors. The fixed score-based rule selects the control
+for the 4,500/6,000 continuation; grid extensions remain deferred. Neither model
+passes acceptance.
 
 ### Retained experiment history
 
