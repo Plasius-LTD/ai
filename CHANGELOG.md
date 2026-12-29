@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the completed retained-data/cosine sequence: 2,957 exact, 40 wrong
+  proposals and three withheld clear requests, with no late requests or errors;
+  close its 214-file evidence and record the next profile's independent real
+  continuation proof before fresh training. All acceptance gates remain (#72,#93).
+
 - Prepare the exact-value profile against every original3,000input:33extra tokens,
   maximum1427, no truncation or changed queries/candidates; all nine fresh CPU
   admissions and exact source/design CI pass, with separate real proof required (#72,#93).

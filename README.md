@@ -578,14 +578,19 @@ Its full4,500continuation reaches2,937exact/34wrongACT/29withheld,zero other/
 late/errors,p95 162.144167ms,max185.813958ms. It fixes125original failures,
 leaves19,+44new regressions;nine prior regressions remain. Against the37-error
 reference it fixes33,shares4errors and regresses59previously correct cases.
-The fixed6,000continuation is running; no model passes acceptance.
+The final6,000continuation completes at2,957exact/40wrongACT/three withheld,
+zero other/late/errors,p95 162.205334ms,max176.053125ms. It fixes128original
+failures,leaves16,+27new regressions;six prior regressions remain. Against the
+37-error reference it fixes31,shares6errors and regresses37previously correct
+cases. The completed study is rejected; its214-file evidence is rehashed and
+read-only. No model passes acceptance.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
 Its [CPU preparation](docs/design/semantic-additive-cosine-preparation-20261229.md)
 verifies that only data configuration changes, all original3,000tokens and6000rates
-remain, and all seven fresh admissions load no model. It has no model result;
-design/source CI, predecessor cleanup and its own real proof remain mandatory.
+remain, and all seven fresh admissions load no model. The complete results above
+retain all original requests, failed proposals, withholding and regression cohorts.
 
 [TDR0037](docs/tdrs/tdr-0037-explicit-identity-and-value-contract.md) specifies a
 separate generic identity/exact-value input contract under the same research
@@ -596,19 +601,21 @@ The isolated implementation passes433local CPU tests and all code/package checks
 actual combinedLCOV includes every changed executable. All eight old declarations
 are pinned unchanged. A scoped fixture cleanup fixes leaked guard doubles without
 changing guard assertions. Exact source CI, real-tokenizer CPU audits and its own
-real proof remain required before any later training; the active study is unchanged.
+real proof govern model admission; no earlier study is changed.
 
 The [exact-value CPU preparation](docs/design/semantic-exact-values-preparation-20261229.md)
 passes all3,000real-tokenizer audits, adding exactly33tokens (maximum1427), with
 every original context/query/candidate retained and all eight older declarations
 unchanged. All nine fresh admissions import no model. Exact source32fb58c and
-designb05c125 CI/all six checks are green; predecessor cleanup and its own real
-proof still govern any later model admission.
+designb05c125 CI/all six checks are green. After predecessor cleanup, its own
+[real continuation proof](docs/design/semantic-additive-cosine-closure-exact-value-proof-20261229.md)
+passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons.
+Fresh3,000training has begun; this proves reproducibility, not accuracy.
 
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;
-the completed cosine and active retained-data/cosine studies use checked
+the completed cosine and retained-data/cosine studies use checked
 source108c6a3; the completed learned-evidence control uses its own exact
 six-check-qualified source3a84cf0. All
 experimental code remains outside published package exports/artifacts. Public
