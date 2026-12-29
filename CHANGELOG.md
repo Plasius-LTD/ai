@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the full paired additive/static-role result:2,749exact,235wrongACT and
+  16withheld clear requests,zero late/errors. Record its original/regression audit
+  and prospective selection of literal mentions for fixed continuations; no model
+  accepted and all rollout/confidence/deadline/accuracy gates unchanged (#72,#93).
+
 - Retain the separate retained-data/static-role/literal real full-state proof,
   including100new physical forwards and exact181state-tensor continuation, before
   fresh training; preserve all original accuracy/timing and rollout gates (#72,#93).

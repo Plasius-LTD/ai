@@ -473,14 +473,20 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Field heads,retained additive corpus,4,500updates |2,294|683|23|0|0/0|
 | Field heads,retained additive corpus,6,000updates |2,770|195|35|0|0/0|
 | Retained additive + literal mentions,3,000updates |2,821|154|0|25|0/0|
+| Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
 
 [Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
 retain every failure and independent artifact audit. The prospective TDR0031rule
 selected additive data for completed fixed4,500/6,000continuations, each with all
 3,000original requests. The final2,770exact result remains rejected. Training allocation never accepts a model. G extensions remain
-unexecuted. Next, TDR0032's existing-source literal/data combinations and TDR0033's
-hybrid query control each require separate real proofs and complete evaluations.
+unexecuted. TDR0032's [paired literal/data comparison](docs/design/semantic-additive-index-results-20261228.md)
+completed both separate real proofs and full first-stage evaluations. Its fixed
+allocation selects literal mentions (2,821exact versus2,749) for4,500/6,000update
+continuations; each still requires the complete original3,000request evaluation.
+The static-role variant fixes96original failures but adds203new regressions and
+leaves17prior regressions. Neither candidate is accepted. TDR0033's hybrid query
+control still requires its own real proof and complete evaluations.
 
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
