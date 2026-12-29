@@ -168,8 +168,9 @@ describe("exact-text current Realtime speech", () => {
       const f = realtime(), pending = f.start(); f.socket.event({ type: "response.output_audio.delta", response_id: "response-a", delta });
       expect(await pending).toMatchObject({ reason: "protocol" });
     }
+    const delta = Buffer.alloc(750000).toString("base64");
     const huge = realtime(), pending = huge.start();
-    for (let n = 0; n < 4; n++) huge.socket.event({ type: "response.output_audio.delta", response_id: "response-a", delta: Buffer.alloc(750000).toString("base64") });
+    for (let n = 0; n < 4; n++) huge.socket.event({ type: "response.output_audio.delta", response_id: "response-a", delta });
     expect(await pending).toMatchObject({ reason: "limit" });
     const ended = realtime(), end = ended.start(); ended.socket.event({ type: "response.output_audio.done", response_id: "response-a" });
     ended.finish(); expect(await end).toMatchObject({ reason: "protocol" });

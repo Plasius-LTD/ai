@@ -1,4 +1,5 @@
 import type { OpenAIResponsesContext, OpenAIResponsesCredentials } from "./openai-responses-client.js";
+import { Buffer } from "node:buffer";
 
 /** Minimal server WebSocket surface; inject an authenticated implementation such
  * as ws. This focused entry does not import a browser UI or socket dependency. */
@@ -194,8 +195,10 @@ export function createOpenAIAudioClient(options: OpenAIAudioOptions) {
               if (!responseId || (e.response_id ?? response?.id) !== responseId) return fail("protocol");
               if (e.type === "response.output_audio.delta") {
                 if (audioDone || typeof e.delta !== "string" || !e.delta.length || e.delta.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(e.delta)) return fail("protocol");
-                const bytes = Uint8Array.from(atob(e.delta), char => char.charCodeAt(0)); total += bytes.byteLength;
-                if (total > 2880000) return fail("limit"); if (firstAudioMs < 0) firstAudioMs = now() - c.startedAtMs; chunks.push(bytes);
+                const decodedLength = e.delta.length / 4 * 3 - (e.delta.endsWith("==") ? 2 : e.delta.endsWith("=") ? 1 : 0);
+                if (decodedLength > 2880000 - total) return fail("limit");
+                const bytes = Buffer.from(e.delta, "base64"); total += bytes.byteLength;
+                if (firstAudioMs < 0) firstAudioMs = now() - c.startedAtMs; chunks.push(bytes);
               } else if (e.type === "response.output_audio.done") audioDone = true;
               else if (e.type === "response.output_audio_transcript.done") {
                 if (typeof e.transcript !== "string" || e.transcript.length > 1200) return fail("protocol"); transcript = e.transcript; transcriptDone = true;
