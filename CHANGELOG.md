@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the regressed learned-evidence4,500stage:2,839exact/114wrongACT/one
+  withheld/46other nonexact,zero late/errors; preserve all161failures, feature/
+  original/prior/new/best-reference audits and every acceptance gate (#72,#93).
+
 - Retain the learned-evidence first stage:2,921exact/79wrongACT,zero withheld/
   late/errors, with every actual float32 feature input verified and original/prior/
   new/best-reference regressions retained; every acceptance gate unchanged (#72,#93).

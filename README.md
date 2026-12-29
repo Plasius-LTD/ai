@@ -481,6 +481,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Fixed cosine rate,original corpus,4,500updates |2,926|62|12|0|0/0|
 | Fixed cosine rate,original corpus,6,000updates |2,945|46|9|0|0/0|
 | Learned literal evidence,original corpus,3,000updates |2,921|79|0|0|0/0|
+| Learned literal evidence,original corpus,4,500updates |2,839|114|1|46|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -546,6 +547,13 @@ prior regressions remain. All actual float32 feature fingerprints match the
 independent CPU reference. Against the37-error reference it fixes29,shares8errors
 and regresses71previously correct cases. Fixed4,500/6,000continuations still require
 every original request; no model passes acceptance.
+
+The full4,500learned-evidence continuation regresses to2,839exact/114wrongACT/
+one withheld/46other nonexact,zero late/errors,p95 164.521458ms,max178.511417ms.
+It fixes121original failures,leaves23,+138new regressions;eight prior regressions
+remain. Against the37-error reference it fixes32,shares5errors and regresses156
+previously correct cases. Every actual token/float input and audit still matches;
+all161incorrect results remain failures. The declared6,000continuation is running.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
