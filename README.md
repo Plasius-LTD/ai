@@ -598,6 +598,13 @@ are pinned unchanged. A scoped fixture cleanup fixes leaked guard doubles withou
 changing guard assertions. Exact source CI, real-tokenizer CPU audits and its own
 real proof remain required before any later training; the active study is unchanged.
 
+The [exact-value CPU preparation](docs/design/semantic-exact-values-preparation-20261229.md)
+passes all3,000real-tokenizer audits, adding exactly33tokens (maximum1427), with
+every original context/query/candidate retained and all eight older declarations
+unchanged. All nine fresh admissions import no model. Exact source32fb58c and
+designb05c125 CI/all six checks are green; predecessor cleanup and its own real
+proof still govern any later model admission.
+
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;

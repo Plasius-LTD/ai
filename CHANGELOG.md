@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare the exact-value profile against every original3,000input:33extra tokens,
+  maximum1427, no truncation or changed queries/candidates; all nine fresh CPU
+  admissions and exact source/design CI pass, with separate real proof required (#72,#93).
+
 - Add the isolated exact-identity/value input profile with fixed source-bound
   ontology text, unchanged query/candidate/scalar math and pinned legacy profiles;
   repair test fixture guard cleanup and pass433local CPU tests (#72,#93).
