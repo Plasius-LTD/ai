@@ -524,6 +524,13 @@ Relative to the best additive6,000model, it fixes32of37errors,leaves5 but regres
 102previously correct cases. This CPU-only comparison is diagnosis, never output
 selection, fusion, confidence fitting or a training label source.
 
+[TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
+separate retained-data/cosine combination after unchanged predecessor campaigns.
+Its [CPU preparation](docs/design/semantic-additive-cosine-preparation-20261229.md)
+verifies that only data configuration changes, all original3,000tokens and6000rates
+remain, and all seven fresh admissions load no model. It has no model result;
+design/source CI, predecessor cleanup and its own real proof remain mandatory.
+
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;

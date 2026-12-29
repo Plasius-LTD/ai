@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Specify TDR0036's existing-source retained-data/cosine combination and CPU-only
+  preparation, preserving runtime settings, original tokens, fixed rates, all
+  predecessor schedules and separate proof/CI/accuracy gates; no model use (#72,#93).
+
 - Retain the cosine control's full first stage:2,893exact/87wrongACT/20withheld,
   zero late/errors, with independently verified every-step rates, all original
   failures and new regressions; fixed continuations preserve every gate (#72,#93).
