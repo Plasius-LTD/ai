@@ -78,6 +78,12 @@ overlap. It must reject overlap rather than fit the generator to individual erro
 
 ## Two exact data variants
 
+Both manifests use the exact shared version `public-ontology-contrast.v1`.
+The exact control variant ID is `ontology-contrast-control`; the exact treatment
+variant ID is `ontology-contrast-grid`. These strings identify authoring, CLI
+selection, inventory, manifests, sealed admissions and the selection tie-break.
+No aliases or inferred variant IDs are admitted.
+
 Append exactly1,472 rows to each retained prefix:920 ACT,368 WAIT and184 CLARIFY.
 Each complete corpus has16,472 rows:10,295 ACT/4,118 WAIT/2,059 CLARIFY, preserving
 the5:2:1 ratio. Both arms have the same prefix, identical368 WAIT/184 CLARIFY
@@ -132,7 +138,11 @@ validate_declared_rate admits only public-additive-binding.v1/additive-binding/
 15,000 rows at that rate, so add explicit alternatives, never a generic bypass.
 Pin legacy behavior and semantic declarations. Regenerate new immutable corpora,
 source closures and manifests; never loosen or rehash old frozen evidence to make
-it admit changed source. Existing generators retain their semantic outputs.
+it admit changed source. Rebuild the prefix through existing additive authorship
+under the new source; do not attempt to admit or rewrite the old15,000-row frozen
+manifest under changed source. Actual preparation and admission must bind the
+original12,000-row source, its deterministic15,000-row reconstruction and the
+exact retained prefix hash. Existing generators retain their semantic outputs.
 
 This extends the established data-only research boundary under ADR0014/0015; no
 new package/system boundary, actor capability or production control is introduced.
@@ -145,8 +155,12 @@ After tracked scope is confirmed, write tests which fail before implementation:
 
 1. Deterministic reconstruction of the exact15,000-row byte prefix from original
    12,000; original IDs/order/packets/golds/IR retained; development bytes unchanged.
-2. Exact variant IDs/versions,16,472 counts and mode distribution; unique namespaced
-   addition IDs, identical non-ACT additions, grammar and ontology across arms.
+   Small unit fixtures may derive their own expected hashes; real preparation and
+   admission must enforce the full original12,000=>15,000 byte/hash retention.
+2. Exact version `public-ontology-contrast.v1` and variant IDs
+   `ontology-contrast-control`/`ontology-contrast-grid`,16,472 counts and mode
+   distribution; unique namespaced addition IDs, identical non-ACT additions,
+   grammar and ontology across arms.
 3. All46 anchors times10 strengths times2 roles present; pair-local role swaps
    preserve other parameters/knowledge/menus; strength-block changes preserve all
    other meaning; labels belong to complete supplied menus and assemble exact IR.
@@ -194,8 +208,8 @@ After all prerequisites, use the TDR0032 sequence:
 4. Compare completed first stages using the unchanged predeclared eligibility
    screen: at least2,692/3,000 exact and zero late/errors. Choose the eligible arm
    with higher exact, then lower p95, then lexicographically smaller variant ID.
-   Predeclare variant IDs before any model use. Continue only that arm to fixed
-   4,500/6,000 horizons with its verified full parameters/moments/PRNG. Other
+   The fixed IDs above make control the final tie-break winner. Continue only that
+   arm to fixed4,500/6,000 horizons with its verified full parameters/moments/PRNG. Other
    extensions are deferred, never described as executed/passed. If neither is
    eligible, defer both. A perfect/on-time stage stops additional training.
 
