@@ -508,7 +508,10 @@ but its [complete3,000-request result](docs/design/semantic-hybrid-query-results
 is2,526exact/474wrongACT,zero withheld/other/late/errors,p95 151.454041ms,
 max162.367583ms. It fixes118original failures,leaves26 and adds448new regressions;
 10prior regressions remain. TDR0024defers its unexecuted4,500/6,000horizons without
-relaxing acceptance. The fixed cosine control now requires its own real proof.
+relaxing acceptance. The [hybrid closure and separate cosine proof](docs/design/semantic-hybrid-closure-cosine-proof-20261229.md)
+retain immutable rehashed failed evidence and the next control's independently
+verified full-state/every-effective-rate continuation. Its fresh candidate is
+training; no semantic quality result is inferred from that proof.
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 active corpus/profile combination stays on separately sealed/admitted source283017d. All

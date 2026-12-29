@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Close rejected hybrid evidence read-only and retain the separate real cosine
+  continuation proof, including every effective rate and all181state tensors;
+  fresh candidate quality remains unmeasured and all gates unchanged (#72,#93).
+
 - Retain the rejected hybrid-query full first stage:2,526exact/474wrongACT,zero
   withheld/late/errors, including all448new regressions. Defer its unexecuted
   extensions under the predeclared rule and preserve every acceptance gate (#72,#93).
