@@ -641,7 +641,8 @@ the existing literal-mentions scalar model remain. The comparison reports actual
 marginals and does not assume pairing alone is causally isolated. Requirements-first
 tests, exact manifests/source CI, each arm's own real continuation proof, completed
 predecessor horizons and unchanged2,692/zero-late/errors budget eligibility govern
-any model use. This is design only pending tracked-scope confirmation; all actor
+any model use. The isolated CPU implementation is documented in the
+[contrast-grid source validation](docs/design/semantic-ontology-contrast-source-validation-20261229.md); all actor
 flags remain off and90%/250ms/accuracy gates remain unchanged.
 
 [ADR0019](docs/adrs/adr-0019-fresh-data-profile-provenance.md) separates an admitted
@@ -650,7 +651,8 @@ fresh-data-role-training.v1 constructor binds the verified exact corpus and
 original base/control provenance without claiming a completed new-data checkpoint.
 The existing matched-role-training.v1 completed-parent guard remains unchanged;
 the separate constructor still requires its own real proof before model use.
-This extension awaits tracked-scope confirmation.
+Its separately confirmed implementation prepares fresh-data studies for the
+existing guarded workers; CPU tests confer no completed training or model acceptance.
 
 ### Retained experiment history
 

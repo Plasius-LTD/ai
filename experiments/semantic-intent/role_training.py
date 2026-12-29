@@ -1,6 +1,7 @@
 """Source-bound training/inference with the same existing field-role declaration."""
 import argparse
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -18,6 +19,22 @@ VERSION='matched-role-training.v1'
 REFERENCE_POLICY='profiled-loop-uninterrupted'
 HERE=Path(__file__).resolve().parent
 LOCAL=['role_training.py','role_profile.py','literal_index.py','field_heads.py','optimizer_schedule.py','literal_features.py','durable_trial.py','durable_training.py','training_state.py','context_probe.py','context_profiles.py','shared_resource_guard.py','bucket_probe.py','domain.py','dataset.py','protocol.py','training.py']
+
+
+def check_fresh_origins():
+    for name in ['role_training','fresh_role_training','language_trial','ontology_contrast','language_coverage','retained_coverage','binding_curriculum','additive_binding','context_profiles']:
+        cached=sys.modules.get(name)
+        if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=HERE/(name+'.py'):
+            raise RuntimeError('Conflicting cached fresh-plan module; fresh process required')
+
+
+def verify_fresh_sources(study):
+    sealed=study.get('sources')
+    required=[str(HERE/name) for name in LOCAL+['fresh_role_training.py','language_trial.py','language_coverage.py','ontology_contrast.py']]
+    if (not isinstance(sealed,dict) or not sealed or any(path not in sealed for path in required)
+            or any(state.sha(path)!=seal for path,seal in sealed.items())):
+        raise RuntimeError('Complete fresh-plan constructor and current verifier source hashes required')
+    check_fresh_origins()
 
 
 def construct(parent_path,parent_sha,input_profile=profile.PROFILE):
@@ -47,6 +64,11 @@ def prepare(parent_path,parent_sha,destination,*,input_profile=profile.PROFILE):
 
 
 def verify(study):
+    if isinstance(study,dict) and study.get('version')=='fresh-data-role-training.v1':
+        verify_fresh_sources(study)
+        spec=importlib.util.spec_from_file_location('source_bound_fresh_role_training',HERE/'fresh_role_training.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        return module.verify(study)
     if (not isinstance(study,dict) or study.get('version')!=VERSION or study.get('qualified') is not False or study.get('resourceMode')!='shared'
             or study.get('horizons')!=[3000,4500,6000] or study.get('referencePolicy')!=REFERENCE_POLICY):raise ValueError('Exact profiled training plan required')
     sealed=study.get('sources')

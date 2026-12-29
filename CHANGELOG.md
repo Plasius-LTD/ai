@@ -8,6 +8,12 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add the retained-prefix ontology contrast/control authorship and explicit
+  fresh-data profile plan with exact corpus/retention/source admission, preserving
+  legacy completed-parent guards and all experiment/rollout/accuracy gates; pass453
+  CPU tests and actual changed-source LCOV95.89%lines/83.16%branches/95.35%functions.
+  Exact source CI, real token audits and independent proofs remain pending (#72,#93).
+
 - Specify ADR0019/TDR0038's separate fresh-data profile provenance plan, preserving
   completed-parent checkpoint guards and requiring verified exact corpus/base
   admission and an independent real proof; extension implementation awaits tracked

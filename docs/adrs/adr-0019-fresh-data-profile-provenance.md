@@ -1,6 +1,7 @@
 # ADR0019: Distinguish fresh-data plans from completed training evidence
 
-Status: prospective design; implementation awaits tracked-scope confirmation.
+Status: accepted for repository-only CPU research implementation; tracked scope
+confirmed before source changes. Real model admission remains separately gated.
 Task ai#72 / ai#93 / ai-game#154; Feature site#2606 / Story site#2614.
 Inherited harmony.actor.services.enabled and all actor flags remain off.
 

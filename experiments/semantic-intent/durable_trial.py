@@ -21,6 +21,15 @@ def validate_declared_rate(cfg,manifest):
     if not isinstance(cfg,dict) or type(cfg.get('updates')) is not int or cfg['updates']!=3000:raise ValueError('Declared3000 parent horizon required')
     optimizer=cfg.get('optimizer');rate=optimizer.get('learningRate') if isinstance(optimizer,dict) else None
     if type(rate) is not float or rate not in [.0001,.0002]:raise ValueError('Declared finite control rate required')
+    if isinstance(manifest,dict) and (manifest.get('version')=='public-ontology-contrast.v1'
+            or manifest.get('variant') in ['ontology-contrast-control','ontology-contrast-grid']):
+        cached=sys.modules.get('ontology_contrast')
+        if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=HERE/'ontology_contrast.py':
+            raise RuntimeError('Conflicting cached ontology validator; fresh process required')
+        import ontology_contrast
+        ontology_contrast.validate_manifest(manifest)
+        if rate!=.0001:raise ValueError('Ontology data requires declared rate0.0001')
+        return
     if rate==.0002:return
     if not isinstance(manifest,dict):raise ValueError('Exact additive retained-rate declaration required')
     partitions=manifest.get('partitions');training=partitions.get('training') if isinstance(partitions,dict) else None

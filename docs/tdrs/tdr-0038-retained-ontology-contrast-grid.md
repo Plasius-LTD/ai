@@ -1,6 +1,7 @@
 # TDR0038: Append ontology-authored role and strength contrasts
 
-- Status: Prospective design; implementation awaits tracked-scope confirmation.
+- Status: Accepted for repository-only CPU research implementation; tracked scope
+  and ADR0019 extension confirmed before their respective source changes.
 - Date: 29 December 2026; recorded before implementation or new model execution.
 - Work: ai#72 / ai-game#154, support ai#93; Feature site#2606 / Story site#2614.
 - Related: ADR0014/0015/0019, TDR0019/0024/0032/0037.
@@ -157,7 +158,7 @@ completed unprofiled6,000 parent and matching sibling checkpoint. Newly authored
 data cannot honestly satisfy that contract. Keep all existing completed-parent
 requirements; never forge completion or relabel old checkpoint/config metadata.
 
-Prospective additional scope, requiring its own tracked confirmation, is
+The separately tracked and confirmed additional scope is
 fresh_role_training.py plus requirements-first tests and a minimal explicit
 new-version dispatch/closure in role_training.py. The exact version is
 fresh-data-role-training.v1. Expose construct(data_plan_path,data_plan_sha256),

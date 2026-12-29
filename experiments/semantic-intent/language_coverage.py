@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import random
 import shutil
+import sys
 import context_profiles
 import dataset
 import domain
@@ -76,11 +77,14 @@ def transformed(originals):
     return result
 
 
-def sources():
-    return {**context_profiles._sources(), "language_coverage.py": training.sha(__file__),
+def sources(variant='coverage'):
+    result={**context_profiles._sources(), "language_coverage.py": training.sha(__file__),
             "additive_binding.py":training.sha(Path(__file__).with_name('additive_binding.py')),
             "retained_coverage.py":training.sha(Path(__file__).with_name('retained_coverage.py')),
             "binding_curriculum.py":training.sha(Path(__file__).with_name('binding_curriculum.py'))}
+    if variant in ['ontology-contrast-control','ontology-contrast-grid']:
+        result['ontology_contrast.py']=training.sha(Path(__file__).with_name('ontology_contrast.py'))
+    return result
 
 
 def stats(rows):
@@ -88,6 +92,12 @@ def stats(rows):
 
 
 def variant_parts(variant):
+    if variant in ['ontology-contrast-control','ontology-contrast-grid']:
+        cached=sys.modules.get('ontology_contrast')
+        if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=Path(__file__).resolve().with_name('ontology_contrast.py'):
+            raise RuntimeError('Conflicting cached ontology author; fresh process required')
+        import ontology_contrast
+        return ontology_contrast.VERSION,lambda rows:ontology_contrast.transformed(rows,variant),ontology_contrast.inventory(variant)
     if variant=='coverage':return VERSION,transformed,None
     if variant=='additive-binding':
         import additive_binding
@@ -110,7 +120,7 @@ def inventory(source_seal,variant='coverage'):
         base['templates']['training']={**dataset.TRAIN_FAMILIES,**base['templates']['training'],**{k:composed['grammar'] for k in composed['families']}}
         base['nonActFamilyModes']={**dataset.NONACT,**base['nonActFamilyModes'],**{k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in composed['families'].items() if mode!='act'}}
         base['compositionalAuthorship']=composed
-    if variant in ['retained-binding','additive-binding']:
+    if variant in ['retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid']:
         import retained_coverage
         base['templates']['training'].update({k:retained_coverage.GRAMMAR for k in retained_coverage.FAMILIES})
         base['nonActFamilyModes'].update({k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in retained_coverage.FAMILIES.items() if mode!='act'})
@@ -125,6 +135,10 @@ def write_dataset(source, destination, source_seal,variant='coverage'):
     if dest.exists() or dest.is_symlink():raise FileExistsError("New immutable corpus required")
     if Path(source).resolve() in dest.resolve().parents:raise ValueError("Output cannot alter the source inventory")
     records, source_files = context_profiles._public(source, source_seal)
+    retention=None
+    if variant in ['ontology-contrast-control','ontology-contrast-grid']:
+        import ontology_contrast
+        retention=ontology_contrast.retention(records['training'],source_files)
     train = render(records["training"]); dev = records["development"]
     training.verify_split(train, dev)
     if {body(r["packet"]["context"])["originalRequest"] for r in train} & {body(r["packet"]["context"])["originalRequest"] for r in dev}:
@@ -133,11 +147,12 @@ def write_dataset(source, destination, source_seal,variant='coverage'):
     (dest / "training.jsonl").write_text("".join(protocol.canonical(r) + "\n" for r in train))
     shutil.copyfile(Path(source) / "development.jsonl", dest / "development.jsonl")
     (dest / "training-inventory.json").write_text(json.dumps(inventory(source_seal,variant), indent=2) + "\n")
-    manifest = {"version":version, "variant":variant,"sourceFiles":source_files, "generatorSources":sources(),
+    manifest = {"version":version, "variant":variant,"sourceFiles":source_files, "generatorSources":sources(variant),
                 "files":{name:training.sha(dest/name) for name in ["training.jsonl","development.jsonl","training-inventory.json"]},
                 "partitions":{"training":stats(train),"development":stats(dev)},
                 "modeCounts":dict(Counter(r["goldFields"]["mode"] for r in train)),
                 "resourceMode":"shared", "modelCalls":0, "qualified":False}
+    if retention is not None:manifest['retention']=retention
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     for p in dest.iterdir():p.chmod(0o600)
     return verify_prepared(dest, source, source_seal)
@@ -147,7 +162,7 @@ def verify_prepared(destination, source, source_seal):
     original, source_files = context_profiles._public(source, source_seal)
     root = context_profiles._root(destination); manifest = json.loads((root / "manifest.json").read_text())
     variant=manifest.get('variant');version,render,_=variant_parts(variant)
-    if (manifest.get("version") != version or manifest.get("sourceFiles") != source_files or manifest.get("generatorSources") != sources()
+    if (manifest.get("version") != version or manifest.get("sourceFiles") != source_files or manifest.get("generatorSources") != sources(variant)
             or manifest.get("qualified") is not False or manifest.get("modelCalls") != 0 or manifest.get("resourceMode") != "shared"
             or set(manifest.get("files",{})) != {"training.jsonl","development.jsonl","training-inventory.json"}):
         raise ValueError("Corpus/source declaration drift")
@@ -157,9 +172,27 @@ def verify_prepared(destination, source, source_seal):
         raise ValueError("Source semantic labels/menus/knowledge or development bytes changed")
     expected_counts = dict(Counter(r["goldFields"]["mode"] for r in original["training"]))
     if variant=='additive-binding':expected_counts={k:v+v//4 for k,v in expected_counts.items()}
+    if variant in ['ontology-contrast-control','ontology-contrast-grid']:
+        import ontology_contrast
+        ontology_contrast.validate_manifest(manifest)
+        ontology_contrast.validate_retention(manifest.get('retention'),ontology_contrast.retention(original['training'],source_files))
+        expected_counts=ontology_contrast.MODE_COUNTS
     if manifest.get("modeCounts") != expected_counts or manifest.get("partitions") != {"training":stats(train),"development":stats(dev)}:
         raise ValueError("Class distribution or partition drift")
     if protocol.canonical(json.loads((root / "training-inventory.json").read_text())) != protocol.canonical(inventory(source_seal,variant)):
         raise ValueError("Coverage inventory drift")
     training.verify_split(train, dev)
     return manifest
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',required=True);parser.add_argument('--source-sha',required=True)
+    parser.add_argument('--destination',required=True)
+    parser.add_argument('--variant',choices=['coverage','retained-compositional','retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid'],default='coverage')
+    args=parser.parse_args()
+    print(json.dumps(write_dataset(args.source,args.destination,args.source_sha,args.variant)))
+
+
+if __name__=='__main__':main()
