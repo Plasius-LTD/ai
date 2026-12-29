@@ -667,8 +667,9 @@ CI/all six checks. Both16,472-row corpora retain the full15,000-row byte/token
 prefix. All38,944CPU token packs pass actual padding/collation, source and original
 development comparisons; maximum training1417tokens, original development1394.
 All nine legacy profiles pass fresh process admission with no model imports.
-No new model has run: each arm still requires its own real continuation proof,
-then the predeclared complete evaluations and every qualification gate.
+The CPU preparation makes no model calls. Each arm requires its own real
+continuation proof before fresh training, then complete evaluations and every
+qualification gate.
 
 The control arm's [own real continuation proof](docs/design/semantic-ontology-control-parity-20261229.md)
 now passes every loss/batch/clipping and all60parameter/120moment/PRNG byte
