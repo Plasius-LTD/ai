@@ -37,8 +37,8 @@ original worker behavior remain. An IR-perfect budget stop cannot imply that
 field or independent qualification passed. Earlier preparation-only helper code
 and its manifest remain preserved, explicitly without model proof or results.
 
-Fresh control3,000-update candidate training now starts again from the original
-pretrained base, not proof or failed weights. Every original3,000 request must
+The control3,000-update candidate began afresh from the original pretrained base,
+not proof or failed weights. Every original3,000 request must
 complete before comparison with the37-error reference or the separate contrast
 grid arm. The grid requires its own real proof. Unchanged2,692/zero-late/errors
 eligibility and TDR0032 selection allocate one fixed4,500/6,000 continuation;
@@ -49,3 +49,36 @@ promotion, merge, publication or rollout. Public development is not fresh held-o
 full30,000 catalogue, native-host or calibrated complete-binding qualification.
 Confidence/binding remain null,independentSamples0,qualified:false; PR92draft/
 tasksopen. There is no candidate quality result yet.
+
+## App-update pause and same-study continuation
+
+The operator pause committed exactly1,000 of the planned3,000 updates. All owned
+workers stopped before the app update. The original stopped receipt remains
+unchanged: operator-interrupted, cleanup succeeded, sourceIntegrityAfter:false
+because the interrupted guard did not reach its final source check. Independent
+verification after the pause and again before resumption passes all32source hashes.
+No in-flight update beyond the saved journal is claimed complete.
+
+On29December10:56UTC the same study resumed in a new immutable execution directory,
+candidate-3000-2. It restores all60parameters,120optimizer moments and PRNG state
+from step001000. The original1,000 journal rows are historical; exactly2,000 new
+physical updates complete target3,000. Data, profile, base, sampler, optimizer,
+runtime and source contracts match the admitted own proof. All181state tensors
+have verified headers and finite payloads. Actual new updates are journalled.
+
+- Saved snapshot manifest SHA256: `97353fdc0d7222c908c3a0fab9b91a23368411828bae9c0af69d30c186745e8b`.
+- Saved state SHA256: `34929c7cccd32915d7a4b451d7e6149786c9cac482b0171f2dccdeeba9b50ffe`.
+- Saved journal SHA256: `8ffbf9634ee81f6688ff3eeec2df93c8839667eb9276fb3c1c4d2e6b8fb190ae`.
+- Resume controller SHA256: `9d86d4cb4ab527b65f6566ccaf2228658418209e271351a9a760d8ba7c25bb83`.
+- Resume helper manifest SHA256: `59ddc2f64c4a71df014e41a2f2c976d81760c32265525381dbb12d98b88d5058`.
+
+The read-only resume-v1 helpers adapt execution paths and historical/new accounting;
+all completed-worker assertions remain. Their separate stopped-checkpoint audit
+requires the original receipt, exact journal prefix, full state and source/proof
+identity. Preparation-only validation passes before model restart. Original
+controller/auditors and stopped evidence remain untouched. No source change or
+new GPU proof is needed for this same-study continuation; the grid still requires
+its own real proof. Both exact source/design CI runs and all six checks were
+reverified before launch. Latest documentation37bf4e9/CI52501163979 also passes
+all six checks. All four actor flags were freshly read disabled/0% at10:57UTC.
+Full original3,000-request evaluation and every acceptance gate remain pending.

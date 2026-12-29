@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the app-update pause and verified same-study continuation from update
+  1,000, preserving full optimizer/random state, stopped evidence and explicit
+  historical/new accounting; all model and rollout gates remain unchanged (#72,#93).
+
 - Record the paired ontology control's own real full-state continuation proof,
   with every loss/batch/clipping and60parameter/120moment/PRNG bytes matching
   before fresh candidate training; model quality remains unmeasured (#72,#93).

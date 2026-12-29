@@ -675,8 +675,10 @@ The control arm's [own real continuation proof](docs/design/semantic-ontology-co
 now passes every loss/batch/clipping and all60parameter/120moment/PRNG byte
 comparisons after perturbation, including actual181-tensor headers and finite
 payloads. It executed100new physical training forwards and retained25historical
-resumed records. Fresh3,000candidate training starts from the original base;
-no candidate quality result exists. The grid arm requires its own separate proof.
+resumed records. The fresh-base3,000candidate paused at update1,000 for an app
+update and now resumes from its verified complete state, preserving the original
+journal and stopped receipt:1,000historical plus2,000new updates. No candidate
+quality result exists. The grid arm requires its own separate proof.
 
 ### Retained experiment history
 
