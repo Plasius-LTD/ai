@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the completed learned-evidence sequence ending2,904exact/42wrongACT/
+  54other nonexact,zero withheld/late/errors; reject all96failures and preserve
+  read-only219-file evidence, full audits and every acceptance gate (#72,#93).
+
 - Retain the regressed learned-evidence4,500stage:2,839exact/114wrongACT/one
   withheld/46other nonexact,zero late/errors; preserve all161failures, feature/
   original/prior/new/best-reference audits and every acceptance gate (#72,#93).

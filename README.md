@@ -482,6 +482,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Fixed cosine rate,original corpus,6,000updates |2,945|46|9|0|0/0|
 | Learned literal evidence,original corpus,3,000updates |2,921|79|0|0|0/0|
 | Learned literal evidence,original corpus,4,500updates |2,839|114|1|46|0/0|
+| Learned literal evidence,original corpus,6,000updates |2,904|42|0|54|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -553,7 +554,14 @@ one withheld/46other nonexact,zero late/errors,p95 164.521458ms,max178.511417ms.
 It fixes121original failures,leaves23,+138new regressions;eight prior regressions
 remain. Against the37-error reference it fixes32,shares5errors and regresses156
 previously correct cases. Every actual token/float input and audit still matches;
-all161incorrect results remain failures. The declared6,000continuation is running.
+all161incorrect results remain failures. The declared6,000continuation completes
+at2,904exact/42wrongACT/54other nonexact,zero withheld/late/errors,p95 164.198042ms,
+max175.398542ms. It fixes132original failures,leaves12,+84new regressions;three
+prior regressions remain. Against the37-error reference it fixes33,shares4errors
+and regresses92previously correct cases. The study is complete and rejected;
+all96incorrect rows remain failures. Its219-file evidence is rehashed/read-only.
+The retained-data/cosine combination is now executing its own real proof after
+predecessor cleanup; source/design CI and all prior acceptance gates remain.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
@@ -565,8 +573,9 @@ design/source CI, predecessor cleanup and its own real proof remain mandatory.
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;
-the completed cosine study uses checked source108c6a3; the active learned-evidence
-control uses its own exact six-check-qualified source3a84cf0. All
+the completed cosine and active retained-data/cosine studies use checked
+source108c6a3; the completed learned-evidence control uses its own exact
+six-check-qualified source3a84cf0. All
 experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
 qualification. PR92draft/tasksopen; no model promotion or rollout.
