@@ -13,3 +13,11 @@
 - [ADR 0011: Bounded OpenAI text and account model discovery](./adr-0011-bounded-openai-text-and-model-discovery.md)
 - [ADR 0012: Focused server text entry](./adr-0012-focused-server-text-entry.md)
 - [ADR0013: Pure adaptive intent entry](./adr-0013-pure-adaptive-intent-entry.md)
+
+- [ADR0008: Superseded semantic research proposal](adr-0008-semantic-intent-catalogue-and-verified-learning.md)
+- [ADR0014: Semantic research outside the published foundation](adr-0014-semantic-research-outside-published-foundation.md)
+
+- [ADR0015: Exact experiment state checkpoints](adr-0015-exact-experiment-state-checkpoints.md)
+
+- [ADR0016: Explicit field routing for experimental scorer heads](adr-0016-field-typed-experimental-scorer-heads.md)
+- [ADR0019: Fresh-data profile provenance](adr-0019-fresh-data-profile-provenance.md)

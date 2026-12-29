@@ -19,9 +19,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --coverage.thresholds.branches=80",
     "test:coverage:watch": "vitest --coverage",
-    "clean": "rimraf dist-cjs dist tsconfig.tsbuildinfo",
+    "clean": "node -e \"const fs=require('node:fs');for(const item of ['dist-cjs','dist','tsconfig.tsbuildinfo'])fs.rmSync(item,{recursive:true,force:true});\"",
     "reset:clean": "rm -rf node_modules package-lock.json && npm run clean",
     "audit:ts": "tsc --noEmit --pretty",
     "audit:eslint": "eslint . --max-warnings=0",
@@ -34,7 +34,8 @@
     "prepare": "npm run build",
     "demo:run": "npm run build && node demo/example.mjs",
     "pack:check": "node scripts/verify-public-package.cjs",
-    "prepublishOnly": "npm run build && npm run pack:check"
+    "prepublishOnly": "npm run build && npm run pack:check",
+    "typecheck:semantic-research": "tsc --noEmit --project tsconfig.semantic-research.json"
   },
   "author": "Plasius LTD <development@plasius.co.uk>",
   "license": "MIT",
