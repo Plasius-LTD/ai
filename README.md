@@ -459,24 +459,25 @@ replace the length checks.
 ## Semantic research (repository only)
 
 Model qualification remains blocked. Best completed public-development result:
-2,903/3,000 exact,97wrongACT,zero withheld/late/errors. It fixes119original
-failures, leaves25 and introduces72new regressions;10of the prior60regressions remain.
+2,963/3,000 exact,37wrongACT,zero withheld/late/errors. It fixes139original
+failures, leaves5 and introduces32new regressions;all60prior regressions are fixed.
 All actor flags remain off; independently calibrated90%complete-binding confidence,
 the full250ms deadline and all accuracy checks are unchanged.
 
 | Completed control | Exact /3,000 | Wrong ACT | Withheld clear | Other nonexact | Late/errors |
 |---|---:|---:|---:|---:|---:|
 | Original reference |2,856|144|0|0|0/0|
-| Literal mentions,6,000updates (best) |2,903|97|0|0|0/0|
+| Literal mentions,6,000updates |2,903|97|0|0|0/0|
 | Field heads,original corpus,3,000updates |2,673|298|29|0|0/0|
 | Field heads,retained additive corpus,3,000updates |2,747|224|29|0|0/0|
 | Field heads,retained additive corpus,4,500updates |2,294|683|23|0|0/0|
 | Field heads,retained additive corpus,6,000updates |2,770|195|35|0|0/0|
 | Retained additive + literal mentions,3,000updates |2,821|154|0|25|0/0|
 | Retained additive + literal mentions,4,500updates |2,902|96|2|0|0/0|
+| Retained additive + literal mentions,6,000updates (best) |2,963|37|0|0|0/0|
 | Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
 
-[Best result](docs/design/semantic-literal-mentions-results-20261228.md) and
+[Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
 retain every failure and independent artifact audit. The prospective TDR0031rule
 selected additive data for completed fixed4,500/6,000continuations, each with all
@@ -492,8 +493,12 @@ control still requires its own real proof and complete evaluations.
 The selected [4,500-update continuation](docs/design/semantic-additive-mentions-results-20261228.md)
 fixes125original failures and52prior regressions, leaving19and8respectively, but
 adds79new regressions. Its96wrong proposals and2withheld clear requests remain
-failures; p95 161.903208ms,max173.258625ms. Its predeclared6,000continuation is
-running. The previous2,903exact candidate remains the best complete result.
+failures; p95 161.903208ms,max173.258625ms. Its predeclared6,000continuation completed
+all3,000requests at2,963exact,37wrongACT and zero withheld/other/late/errors;
+p95 162.210709ms,max177.392833ms. It fixes139original failures and all60prior
+regressions, leaving5original failures and adding32new regressions. The paired
+study is complete; this improved model still fails acceptance. The next fixed
+hybrid profile is executing its separate real continuation proof before training.
 
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).

@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the completed additive/literal sequence and improved6,000stage:2,963exact,
+  37wrongACT,zero withheld/late/errors; all60prior regressions fixed, five original
+  failures and32new regressions remain. Preserve full audits, reject promotion and
+  retain every rollout/confidence/deadline/accuracy gate (#72,#93).
+
 - Retain the complete additive/literal-mentions4,500stage:2,902exact,96wrongACT,
   two withheld and zero late/errors. Record125original failures fixed,19remaining,
   79new regressions and eight prior regressions remaining; all gates unchanged (#72,#93).
