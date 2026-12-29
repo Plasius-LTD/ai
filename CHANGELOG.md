@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Record the grid arm's separate real continuation proof: every loss, batch,
+  clipping value, parameter/moment/PRNG byte and source/state check passes before
+  fresh training; model quality and acceptance remain unproven (#72,#93).
+
 - Retain the resumed ontology control's full3,000-request result:2,843exact,
   157wrong proposals, zero withheld/other/late/errors; verify all historical/new
   updates, full state and regression cohorts without accepting the model (#72,#93).

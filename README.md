@@ -679,8 +679,9 @@ resumed records. The fresh-base3,000candidate paused at update1,000 for an app
 update and now resumes from its verified complete state, preserving the original
 journal and stopped receipt:1,000historical plus2,000new updates. Its complete
 [first-stage evaluation](docs/design/semantic-ontology-contrast-results-20261229.md)
-has2,843/3,000exact,157wrong proposals and zero withheld/other/late/errors. It fails
-acceptance. The grid arm requires its own separate proof before fresh training.
+has 2,843/3,000 exact, 157 wrong proposals and zero withheld/other/late/errors. It
+fails acceptance. The grid arm's separate full-state proof also passes; its fresh
+3,000-update training is active, with no completed grid quality result yet.
 
 ### Retained experiment history
 
