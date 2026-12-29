@@ -43,6 +43,32 @@ function fixture(fetchFn = vi.fn<typeof fetch>(async () => json(completed()))) {
 }
 
 describe("bounded OpenAI Responses client", () => {
+  it("cancels an unread response delivered after a noncooperative fetch deadline", async () => {
+    let release!: (response: Response) => void;
+    const cancelled = vi.fn();
+    const f = fixture(vi.fn<typeof fetch>(() => new Promise(resolve => { release = resolve; })));
+    expect(await f.client.completeText({ ...request(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline" });
+    release(new Response(new ReadableStream({ cancel: cancelled })));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
+  it("supports explicit no-reasoning policy and rejects unsupported overrides before I/O", async () => {
+    const f = fixture();
+    expect(await f.client.completeText({ ...request(), reasoningEffort: "none" })).toMatchObject({ status: "completed" });
+    expect(JSON.parse(String(f.fetchFn.mock.calls[0]?.[1]?.body))).toMatchObject({ reasoning: { effort: "none" }, service_tier: "default", tools: [] });
+    expect(await f.client.completeText({ ...request(), reasoningEffort: "max" } as never)).toMatchObject({ dispatch: "not-started", reason: "invalid-input" });
+    expect(f.fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports provider billing limits as fixed safe reasons without retry", async () => {
+    for (const code of ["project_spend_limit_exceeded", "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded", "insufficient_quota"]) {
+      const f = fixture(vi.fn<typeof fetch>(async () => json({ error: { code, message: "private-detail" } }, 429)));
+      expect(await f.client.completeText(request())).toEqual({ status: "unavailable", dispatch: "attempted", reason: "budget" });
+      expect(f.fetchFn).toHaveBeenCalledTimes(1);
+    }
+    const rate = fixture(vi.fn<typeof fetch>(async () => json({ error: { code: "rate_limit_exceeded" } }, 429)));
+    expect(await rate.client.completeText(request())).toMatchObject({ reason: "rate-limit" });
+  });
   it("preserves project, selected model and message roles without tools or API storage", async () => {
     const s = fixture(),
       input = request();

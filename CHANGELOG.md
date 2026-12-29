@@ -9,7 +9,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Focused bounded `openai-audio` file-transcription and exact-text Realtime
+    speech clients, with explicit admission, modality usage and safe budget
+    failures. Current models replace deprecated speech models for new consumers.
+  - Explicit no-reasoning Responses policy and safe provider spend/rate failures,
+    preserving omitted defaults and all legacy root adapter behaviour.
 
 - **Changed**
   - (placeholder)

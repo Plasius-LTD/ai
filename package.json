@@ -50,6 +50,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@plasius/api": "1.9.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^25.9.5",
     "@types/react": "^19.3.0",
@@ -76,6 +77,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist-cjs/index.js"
+    },
+    "./openai-audio": {
+      "types": "./dist/platform/openai-audio.d.ts",
+      "import": "./dist/platform/openai-audio.js",
+      "require": "./dist-cjs/platform/openai-audio.js"
     },
     "./openai-text": {
       "types": "./dist/platform/openai-responses-client.d.ts",
