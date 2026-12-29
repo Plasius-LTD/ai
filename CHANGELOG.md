@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain all 3,000 exact-value first-stage requests: 2,693 exact, 276 wrong
+  proposals, one withheld clear request and 30 wait-to-clarify errors, with no
+  late requests or execution errors. Preserve every regression and the unchanged
+  predeclared continuation screen; no model passes acceptance (#72,#93).
+
 - Retain the completed retained-data/cosine sequence: 2,957 exact, 40 wrong
   proposals and three withheld clear requests, with no late requests or errors;
   close its 214-file evidence and record the next profile's independent real

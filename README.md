@@ -612,6 +612,16 @@ designb05c125 CI/all six checks are green. After predecessor cleanup, its own
 passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons.
 Fresh3,000training has begun; this proves reproducibility, not accuracy.
 
+The [first complete exact-value result](docs/design/semantic-exact-values-results-20261229.md)
+scores2,693exact/276wrongACT/one withheld/30wait-to-clarify errors,zero late/errors,
+p95 165.703167ms,max178.194833ms. It fixes92original failures,leaves52 and
+introduces255new regressions;19prior regressions remain. Against the37-error
+reference it fixes23,shares14errors and regresses293previously correct cases.
+All original cases and declared token/batch/state/source/clock/time/cleanup
+audits pass. This stage fails acceptance. Its2,693exact cases narrowly exceed
+the predeclared2,692training-budget screen; fixed4,500/6,000continuations remain
+eligible with all original cases required. Budget eligibility never accepts a model.
+
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;
