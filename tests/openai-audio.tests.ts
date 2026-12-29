@@ -205,6 +205,16 @@ describe("exact-text current Realtime speech", () => {
     expect(await p).toMatchObject({ reason: "cancelled" }); expect(f.socket.terminated).toBe(true);
   });
 
+  it("classifies failed response.done billing and rate errors before checking playback completion", async () => {
+    for (const [code, reason] of [["insufficient_quota", "budget"], ["project_spend_limit_exceeded", "budget"], ["rate_limit_exceeded", "rate-limit"], ["server_error", "http"]]) {
+      const f = realtime(), pending = f.start();
+      f.socket.event({ type: "response.done", response: { id: "response-a", status: "failed", status_details: { error: { code, message: "private-provider-detail" } } } });
+      const result = await pending;
+      expect(result).toEqual({ status: "unavailable", dispatch: "attempted", reason });
+      expect(JSON.stringify(result)).not.toContain("private-provider-detail");
+    }
+  });
+
   it("rejects malformed audio frames, format changes and oversized output", async () => {
     const format = realtime(), p = format.client.synthesize(format.input); format.socket.emit("open");
     format.socket.event({ type: "session.updated", session: { audio: { output: { format: { type: "audio/pcm", rate: 16000 }, voice: "marin" } } } });

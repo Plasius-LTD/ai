@@ -214,6 +214,11 @@ export function createOpenAIAudioClient(options: OpenAIAudioOptions) {
               else if (e.type === "response.output_audio_transcript.done") {
                 if (typeof e.transcript !== "string" || e.transcript.length > 1200) return fail("protocol"); transcript = e.transcript; transcriptDone = true;
               } else if (e.type === "response.done") {
+                if (response?.status === "failed") {
+                  const details = response.status_details === undefined ? undefined : object(response.status_details);
+                  const error = details?.error === undefined ? undefined : object(details.error);
+                  return finish(new Failed(providerReason(error?.code)));
+                }
                 if (response?.status !== "completed" || !audioDone || !transcriptDone || total < 960 || total % 2) return fail("response");
                 if (normalized(transcript) !== normalized(text)) return fail("transcript-mismatch");
                 const u = object(response.usage), i = object(u.input_token_details), o = object(u.output_token_details);
