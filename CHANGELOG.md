@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Close both completed additive/literal studies with independently rehashed,
+  read-only evidence; record the next hybrid control's own real full-state proof
+  before fresh training, preserving all failures and acceptance gates (#72,#93).
+
 - Retain the completed additive/literal sequence and improved6,000stage:2,963exact,
   37wrongACT,zero withheld/late/errors; all60prior regressions fixed, five original
   failures and32new regressions remain. Preserve full audits, reject promotion and

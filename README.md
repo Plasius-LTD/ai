@@ -502,7 +502,10 @@ hybrid profile is executing its separate real continuation proof before training
 
 Current hybrid source5531fb1 passes all408local code tests, actual combinedLCOV
 including every changed executable, and [CI52386306168](https://github.com/Plasius-LTD/ai/actions/runs/52386306168).
-Its CPU audits pass without model use; semantic quality remains unmeasured. The
+Its CPU audits passed without model use. Its separate real continuation proof
+now passes and fresh candidate training is running; semantic quality remains
+unmeasured. The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
+retains fully rehashed read-only evidence and the next control's own proof. The
 active corpus/profile combination stays on separately sealed/admitted source283017d. All
 experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
