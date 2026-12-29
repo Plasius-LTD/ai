@@ -644,6 +644,14 @@ predecessor horizons and unchanged2,692/zero-late/errors budget eligibility gove
 any model use. This is design only pending tracked-scope confirmation; all actor
 flags remain off and90%/250ms/accuracy gates remain unchanged.
 
+[ADR0019](docs/adrs/adr-0019-fresh-data-profile-provenance.md) separates an admitted
+fresh-data plan from completed training evidence. The prospective
+fresh-data-role-training.v1 constructor binds the verified exact corpus and
+original base/control provenance without claiming a completed new-data checkpoint.
+The existing matched-role-training.v1 completed-parent guard remains unchanged;
+the separate constructor still requires its own real proof before model use.
+This extension awaits tracked-scope confirmation.
+
 ### Retained experiment history
 
 The following phase notes preserve their as-recorded status. Current measured

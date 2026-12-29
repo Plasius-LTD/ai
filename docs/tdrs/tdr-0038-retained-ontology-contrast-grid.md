@@ -3,7 +3,7 @@
 - Status: Prospective design; implementation awaits tracked-scope confirmation.
 - Date: 29 December 2026; recorded before implementation or new model execution.
 - Work: ai#72 / ai-game#154, support ai#93; Feature site#2606 / Story site#2614.
-- Related: ADR0014/0015, TDR0019/0024/0032/0037.
+- Related: ADR0014/0015/0019, TDR0019/0024/0032/0037.
 - Inherited remote flag: harmony.actor.services.enabled. All four actor flags off.
 - Independently calibrated 90% complete-binding confidence, full 250 ms deadline,
   100%-exact-clear/zero-wrong proposal and dispatch checks remain unchanged.
@@ -148,6 +148,31 @@ This extends the established data-only research boundary under ADR0014/0015; no
 new package/system boundary, actor capability or production control is introduced.
 Rollback is to leave all actor flags off and retain prior admitted code/evidence;
 these research corpora never become a runtime default.
+
+### Explicit fresh-data provenance plan
+
+[ADR0019](../adrs/adr-0019-fresh-data-profile-provenance.md) records a separate
+research provenance boundary: existing matched-role-training.v1 requires a real
+completed unprofiled6,000 parent and matching sibling checkpoint. Newly authored
+data cannot honestly satisfy that contract. Keep all existing completed-parent
+requirements; never forge completion or relabel old checkpoint/config metadata.
+
+Prospective additional scope, requiring its own tracked confirmation, is
+fresh_role_training.py plus requirements-first tests and a minimal explicit
+new-version dispatch/closure in role_training.py. The exact version is
+fresh-data-role-training.v1. Expose construct(data_plan_path,data_plan_sha256),
+prepare(data_plan_path,data_plan_sha256,destination), and CLI prepare with
+--data-plan/--data-plan-sha/--destination. Admit only verified language_trial data
+plans at3,000/rate0.0001 with the exact new16,472-row version/variants/mode counts
+and original12,000=>15,000 retention. Bind original legacy-control/base provenance
+through language_trial.verify without requiring or claiming a new-data checkpoint.
+
+The new study uses dataPlan/dataPlanSha256 rather than a completed-parent label,
+fixed literal-mentions.v1, exact horizons/reference policy, full source closure and
+qualified:false. Full source hash admission precedes dynamic imports; reject cached
+foreign modules. Existing role_training workers/evaluator/state/guards and old
+matched-role-training.v1 behavior remain. Each arm still needs its own real proof;
+the constructor grants no proof/completion/model acceptance. No extra training.
 
 ## Requirements-first tests and CPU admission
 

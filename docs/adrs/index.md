@@ -20,3 +20,4 @@
 - [ADR0015: Exact experiment state checkpoints](adr-0015-exact-experiment-state-checkpoints.md)
 
 - [ADR0016: Explicit field routing for experimental scorer heads](adr-0016-field-typed-experimental-scorer-heads.md)
+- [ADR0019: Fresh-data profile provenance](adr-0019-fresh-data-profile-provenance.md)

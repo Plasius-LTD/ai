@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Specify ADR0019/TDR0038's separate fresh-data profile provenance plan, preserving
+  completed-parent checkpoint guards and requiring verified exact corpus/base
+  admission and an independent real proof; extension implementation awaits tracked
+  confirmation (#72,#93).
+
 - Specify TDR0038's retained-prefix ontology contrast-grid/control design with
   stable resource meanings, independently authored additions and unchanged
   source/continuation/budget/confidence/deadline/accuracy gates; implementation
