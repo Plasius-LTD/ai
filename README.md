@@ -478,6 +478,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Retained additive + static roles/literal index,3,000updates |2,749|235|16|0|0/0|
 | Hybrid literal/value queries,original corpus,3,000updates |2,526|474|0|0|0/0|
 | Fixed cosine rate,original corpus,3,000updates |2,893|87|20|0|0/0|
+| Fixed cosine rate,original corpus,4,500updates |2,926|62|12|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -523,6 +524,12 @@ acceptance; the predeclared4,500/6,000continuations remain full-case evaluations
 Relative to the best additive6,000model, it fixes32of37errors,leaves5 but regresses
 102previously correct cases. This CPU-only comparison is diagnosis, never output
 selection, fusion, confidence fitting or a training label source.
+
+The full4,500cosine continuation improves to2,926exact/62wrongACT/12withheld,
+zero other/late/errors,p95 162.520667ms,max176.548667ms. It fixes122original
+failures,leaves22,+52new regressions;10prior regressions remain. Relative to the
+37-error reference it fixes30,shares7errors and regresses67previously correct
+cases. The fixed6,000continuation is running; no model passes acceptance.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.

@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the complete4,500cosine continuation:2,926exact/62wrongACT/12withheld,
+  zero late/errors, with original/prior/new and best-reference regression audits,
+  every effective rate verified and all acceptance gates unchanged (#72,#93).
+
 - Specify TDR0036's existing-source retained-data/cosine combination and CPU-only
   preparation, preserving runtime settings, original tokens, fixed rates, all
   predecessor schedules and separate proof/CI/accuracy gates; no model use (#72,#93).
