@@ -101,6 +101,25 @@ describe("current bounded file STT", () => {
     }
   });
 
+  it("distinguishes temporary rate errors and rejects malformed context, clock and credentials", async () => {
+    for (const [status, body, reason] of [[429, { error: { code: "rate_limit_exceeded" } }, "rate-limit"], [500, { error: { code: "server_error" } }, "http"], [401, {}, "http"]] as const) {
+      const client = audioClient({ credentials, admit: () => true, fetchFn: async () => json(body, status) });
+      expect(await client.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason });
+    }
+    for (const auth of [() => { throw Error("private"); }, () => ({ apiKey: "bad\nkey", projectId: "proj_fixture" }), () => ({ apiKey: "key", projectId: "bad project" })]) {
+      const f = audioClient({ credentials: auth, admit: () => true });
+      expect(await f.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "credentials", dispatch: "not-started" });
+    }
+    for (const change of [{ deadlineAtMs: NaN }, { deadlineAtMs: performance.now() + 60000 }, { signal: {} as AbortSignal }]) {
+      const f = audioClient({ credentials, admit: () => true });
+      expect(await f.transcribe({ audio: wave(), ...context(), ...change })).toMatchObject({ reason: "invalid-input" });
+    }
+    const broken = audioClient({ credentials, admit: () => { throw Error("private"); } });
+    expect(await broken.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "admission" });
+    const badClock = audioClient({ credentials, admit: () => true, now: () => NaN });
+    expect(await badClock.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "invalid-input" });
+  });
+
   it("snapshots audio and withholds revoked or late transcripts", async () => {
     let allowed = true, release!: (value: Response) => void;
     const bytes = wave(), original = Uint8Array.from(bytes);
@@ -137,6 +156,17 @@ describe("current bounded file STT", () => {
     expect(await client.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "capacity", dispatch: "not-started" });
     resolveCancel(); await new Promise<void>(resolve => setTimeout(resolve, 0));
     expect(await client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline", dispatch: "attempted" });
+  });
+
+  it("does not release a physical slot when late-body cancellation itself fails", async () => {
+    let release!: (response: Response) => void;
+    const fetchFn = vi.fn<typeof fetch>().mockImplementationOnce(() => new Promise(resolve => { release = resolve; })).mockImplementation(async () => new Promise<Response>(() => {}));
+    const client = audioClient({ credentials, fetchFn, admit: () => true });
+    expect(await client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })).toMatchObject({ reason: "deadline" });
+    release(new Response(new ReadableStream({ cancel() { throw Error("private-cleanup-detail"); } })));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await Promise.all(Array.from({ length: 3 }, () => client.transcribe({ audio: wave(), ...context(), deadlineAtMs: performance.now() + 5 })));
+    expect(await client.transcribe({ audio: wave(), ...context() })).toMatchObject({ reason: "capacity", dispatch: "not-started" });
   });
 });
 
@@ -202,5 +232,59 @@ describe("exact-text current Realtime speech", () => {
     expect(await broken.client.synthesize(broken.input)).toEqual({ status: "unavailable", dispatch: "attempted", reason: "transport" });
     let allowed = true; const revoked = realtime({ admit: () => allowed }), pending = revoked.start(); allowed = false; revoked.finish();
     expect(await pending).toMatchObject({ reason: "admission" });
+  });
+
+  it("handles native byte frames, padding and harmless protocol events without changing audio", async () => {
+    for (const length of [961, 962]) {
+      const f = realtime(), pending = f.start();
+      f.socket.event({ type: "session.created" });
+      f.socket.emit("message", new TextEncoder().encode(JSON.stringify({ type: "response.output_audio.delta", response_id: "response-a", delta: Buffer.alloc(length).toString("base64") })));
+      if (length % 2) f.socket.event({ type: "response.output_audio.delta", response_id: "response-a", delta: "AA==" });
+      f.socket.event({ type: "response.output_audio.done", response_id: "response-a" });
+      f.socket.event({ type: "response.output_audio_transcript.done", response_id: "response-a", transcript: f.input.text });
+      f.socket.event({ type: "response.done", response: { id: "response-a", status: "completed", usage: { input_tokens: 10, output_tokens: 21, total_tokens: 31, input_token_details: { text_tokens: 10, audio_tokens: 0 }, output_token_details: { text_tokens: 1, audio_tokens: 20 } } } });
+      expect(await pending).toMatchObject({ status: "completed" });
+      f.socket.emit("open"); f.finish(); // Late callbacks cannot produce a second result.
+    }
+  });
+
+  it("withholds every unaccountable modality, output overrun and incomplete playback result", async () => {
+    const base = { input_tokens: 10, output_tokens: 21, total_tokens: 31, input_token_details: { text_tokens: 10, audio_tokens: 0 }, output_token_details: { text_tokens: 1, audio_tokens: 20 } };
+    for (const usage of [
+      { ...base, input_tokens: -1 },
+      { ...base, input_tokens: 11, total_tokens: 32 },
+      { ...base, output_token_details: { text_tokens: 2, audio_tokens: 20 } },
+      { ...base, input_tokens: 125953, total_tokens: 125974, input_token_details: { text_tokens: 125953, audio_tokens: 0 } },
+      { ...base, output_tokens: 257, total_tokens: 267, output_token_details: { text_tokens: 1, audio_tokens: 256 } },
+      { ...base, input_token_details: { text_tokens: 9, audio_tokens: 1 } },
+      { ...base, input_token_details: { text_tokens: 9, audio_tokens: 0, image_tokens: 1 } },
+    ]) {
+      const f = realtime(), pending = f.start(); f.finish(f.input.text, usage);
+      expect(await pending).toMatchObject({ status: "unavailable", reason: "response" });
+    }
+    for (const event of [
+      { type: "response.created", response: { id: "again" } },
+      { type: "response.output_audio_transcript.done", response_id: "response-a", transcript: 42 },
+      { type: "response.output_audio_transcript.done", response_id: "response-a", transcript: "x".repeat(1201) },
+      { type: "response.done", response: { id: "response-a", status: "completed", usage: base } },
+    ]) {
+      const f = realtime(), pending = f.start(); f.socket.event(event);
+      expect(await pending).toMatchObject({ status: "unavailable" });
+    }
+  });
+
+  it("closes malformed, oversized and failed sockets without exposing their payloads", async () => {
+    for (const raw of [42, "x".repeat(1048577), new Uint8Array(1048577), "not-json"]) {
+      const f = realtime(), pending = f.start(); f.socket.emit("message", raw);
+      expect(await pending).toMatchObject({ status: "unavailable" });
+    }
+    for (const event of ["close", "error"]) {
+      const f = realtime(), pending = f.start(); f.socket.emit(event, Error("private-detail"));
+      expect(await pending).toEqual({ status: "unavailable", dispatch: "attempted", reason: "transport" });
+    }
+    const send = realtime(); send.socket.send = () => { throw Error("private"); };
+    const pending = send.client.synthesize(send.input); send.socket.emit("open"); expect(await pending).toMatchObject({ reason: "transport" });
+    const terminate = realtime(); terminate.socket.terminate = () => { throw Error("private"); };
+    const completed = terminate.start(); terminate.finish(); expect(await completed).toMatchObject({ status: "completed" });
   });
 });
