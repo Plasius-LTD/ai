@@ -684,7 +684,9 @@ fails acceptance. The grid arm's separate full-state proof passes, followed by
 2,816/3,000 exact, 156 wrong proposals and 28 withheld clear requests, with no
 late requests or execution errors. The fixed score-based rule selects the control
 for the 4,500/6,000 continuation; grid extensions remain deferred. Neither model
-passes acceptance.
+passes acceptance. The control's full 4,500 stage has 2,881 exact, 116 wrong
+proposals and 3 withheld clear requests, with zero late/errors. Its fixed 6,000
+continuation is active; no model qualifies.
 
 ### Retained experiment history
 

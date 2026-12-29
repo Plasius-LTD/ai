@@ -5,17 +5,19 @@ Story site#2614. [TDR0038](../tdrs/tdr-0038-retained-ontology-contrast-grid.md),
 [ADR0019](../adrs/adr-0019-fresh-data-profile-provenance.md).
 
 No model qualifies. Both first stages completed all 3,000 requests and fail
-acceptance. The fixed selection rule chose the independent ontology control for
-the declared 4,500/6,000-update continuation, now active. The grid's longer horizons
+acceptance. Its selected 4,500 continuation also fails acceptance. The fixed rule
+chose the independent ontology control for the declared sequence; 6,000-update
+training is now active. The grid's longer horizons
 are deferred. The best complete public development result remains the retained-data/
 literal-mentions 6,000 stage: 2,963 exact and 37 wrong proposals.
 
-## Complete first-stage results
+## Completed evaluations
 
 | Arm / updates | Exact semantic IR /3,000 | All fields exact /3,000 | Wrong ACT | Withheld clear | Other | Late/errors |
 |---|---:|---:|---:|---:|---:|---:|
 | Independent ontology control /3,000 |2,843|2,824|157|0|0|0/0|
 | Ontology contrast grid /3,000 |2,816|2,816|156|28|0|0/0|
+| Independent ontology control /4,500 |2,881|2,881|116|3|0|0/0|
 
 ## Control audit
 
@@ -89,10 +91,33 @@ At 12:40 UTC the control began its fixed 4,500 continuation, restoring its verif
 step-003000 state from candidate-3000-2 and adding exactly 1,500 new updates. It
 must complete all 3,000 requests and independent audits before the declared 6,000
 continuation. Grid 4,500/6,000 horizons remain deferred, never marked run or passed.
-Budget selection never accepts a model. No continuation quality result exists yet.
+Budget selection never accepts a model.
 
 Training-allocation receipt SHA256:
 `43e0ecd7c860ce6df63c0bd4b1e96576f42dedaac964028a30cfa05f73a77716`.
+
+## Complete control 4,500 continuation
+
+All 1,500 new physical updates and the exact 3,000-row historical journal prefix
+pass audit. Every declared batch, full parameter/moment/PRNG state, tensor schema,
+weight, source/config/runtime contract and train/evaluation guard passes, with
+successful owned cleanup. All original 3,000 requests and input/gold/token records
+are evaluated once: 2,881 exact, 116 wrong proposals, 3 withheld clear, no other
+nonexact/late/error rows and 3,000 actual single inference forwards. Shared p50
+142.926709 ms, p95 162.509250 ms, max 175.407542 ms. Neither semantic nor all-field
+accuracy passes.
+
+Against the original 144 failures: 111 fixed, 33 remain, 86 new regressions.
+Prior 60 regressions: 47 fixed, 13 remain. Against the best 37-error reference:
+32 fixed, 5 remain, 114 previously correct cases regress. Every failure remains.
+
+- Raw SHA256: `c555cb9a626f43e80512f2a6df346a4f090b8847353bf1d3544ea38620da53a0`.
+- Weights SHA256: `7dbd72c6b97be010306e474f4662c9437fd1aa6995c04ff5ee9099ecac620db8`.
+- Full state SHA256: `33d7fed9dea818203c2095c57916035dcba63a0952d4c33d0761314a1090e322`.
+
+At 13:11 UTC the fixed 6,000 continuation restored this own complete 4,500 state,
+adding 1,500 new updates. Its evaluation remains pending. No schedule, corpus,
+optimizer, raw output, source guard or accuracy check changes.
 
 The original pretrained base, scalar model, literal-mentions.v1, seed 17, batch 4,
 AdamW 0.0001 and fixed horizons remain. Both corpora retain the original 15,000-row
@@ -103,9 +128,10 @@ b66ecf7/CI52487940747 pass all six required checks before model work. Resume
 documentation873ab8f/CI52506264131 and control-result documentationcb5f6c4/
 CI52513126373 also pass all six checks. Grid-proof documentationd771abe/
 CI52516840169 passes all six required checks.
+Paired-first-stage documentation0033f65/CI52523163469 passes all six checks.
 
 All four stored actor flags were rechecked disabled/default-disabled/target-disabled
-at 0% rollout on 29 December 12:41 UTC. Independently calibrated 90% complete-binding
+at 0% rollout on 29 December 13:12 UTC. Independently calibrated 90% complete-binding
 confidence, full 250 ms deadline and all accuracy checks remain unchanged. No warmup,
 hidden retry, score fusion, default mapping, output repair, private-bank use,
 confidence fitting, provider/voice/world action, promotion, merge, publication or

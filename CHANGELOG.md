@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the control's full 4,500 continuation: 2,881 exact, 116 wrong proposals,
+  3 withheld clear requests, zero late/errors, with every state/batch/regression
+  audit preserved; start only the declared 6,000 continuation (#72,#93).
+
 - Retain both full ontology first stages: control 2,843 exact/157 wrong; grid
   2,816 exact/156 wrong/28 withheld clear requests, all zero late/errors. Apply
   the unchanged budget rule to continue only the control, without accepting it (#72,#93).
