@@ -1,6 +1,6 @@
 # literal-cosine-training.v1 results (study prepared 28 December 2026)
 
-Reported UTC: 2026-12-29T03:39:44.502453+00:00.
+Reported UTC: 2026-12-29T04:08:22.799596+00:00.
 
 Tasks ai#72 / ai-game#154 and ai#93; Feature site#2606 / Story site#2614. ADR0017/TDR0034. All actor flags off; independently calibrated 90% confidence, full 250 ms deadline and accuracy gates unchanged.
 
@@ -14,11 +14,13 @@ Candidate training starts fresh from the original base, using the original 12,00
 |---|---:|---:|---:|---:|---:|
 | 3,000 | 2,893 | 87 | 20 | 0 | 0 / 0 |
 | 4,500 | 2,926 | 62 | 12 | 0 | 0 / 0 |
+| 6,000 | 2,945 | 46 | 9 | 0 | 0 / 0 |
 
 | Updates | Original144 fixed | Original errors remaining | New regressions | Prior60 fixed | Prior regressions remaining |
 |---|---:|---:|---:|---:|---:|
 | 3,000 | 115 | 29 | 78 | 48 | 12 |
 | 4,500 | 122 | 22 | 52 | 50 | 10 |
+| 6,000 | 125 | 19 | 36 | 50 | 10 |
 
 At 3,000 updates: p95 163.018084 ms; maximum 176.009458 ms. New physical training updates 3,000; historical committed prefix 0. Overlapping field errors: condition=11, duration=14, flow=11, forbidden=37, mode=20, reach=10, resource=48, shape=14, strength=24, target=20.
 
@@ -32,7 +34,13 @@ Weights SHA256: `a81b9085af46cd0cb4fd7c82f0d9cdc964ab42f76729ea3bf35a09f8a8e5854
 Raw SHA256: `7fb70863a3e8427b83f6070225f4bb7ff2d1ef5265742595dade811d4b705735`.
 Stage evidence SHA256: `2f477407b485c853725baa303b55887aa32e90e2a50a120c81020d3c5683489a` (32 files).
 
-Completed stages account for 4,500 new physical training updates and 6,000 actual inference forwards. Historical prefixes are not counted as new computation. Every stage listed completed all original 3,000 requests with source/time/clock/owned-cleanup guards passing. Every batch ID matches the original G/J control prefix.
+At 6,000 updates: p95 163.267916 ms; maximum 179.768542 ms. New physical training updates 1,500; historical committed prefix 4,500. Overlapping field errors: condition=3, duration=3, flow=8, forbidden=16, mode=9, reach=3, resource=24, shape=4, strength=12, target=13.
+
+Weights SHA256: `b2659cc522e81987014793fc98b97d39c5599a7b6a72864428cc43a4fddb61f8`.
+Raw SHA256: `8e7b16c3443a25f4bfb85e6c161893d39e786fcde3364f6f4ed5d3623fd7b55a`.
+Stage evidence SHA256: `b57b9ed41a06fc5cd93e61e2ca36bb9eb9eb5e20b8687c33a4881fa91dbd517b` (32 files).
+
+Completed stages account for 6,000 new physical training updates and 9,000 actual inference forwards. Historical prefixes are not counted as new computation. Every stage listed completed all original 3,000 requests with source/time/clock/owned-cleanup guards passing. Every batch ID matches the original G/J control prefix.
 
 The independent audit checks unique IDs, unchanged original packets/golds, raw IR comparisons, the original144 failures/prior60 regressions/new regressions, field errors and actual forwards/latency. All 3,000 actual profiled token counts and SHA256 digests match their CPU-only predeclared audit. No truncation, warmup, hidden retry, score cache, phrase parser, gold-driven mask, default remapping or answer repair. All tokenisation/profile construction/padding/scoring/selection/IR work stays inside the request timer. Timings cover interpretation, not the full catalogue/target/native-host SLA.
 

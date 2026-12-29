@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the complete cosine sequence ending2,945exact/46wrongACT/9withheld,
+  zero late/errors, with every actual rate and all regression cohorts audited;
+  no model accepted and every rollout/confidence/deadline/accuracy gate unchanged (#72,#93).
+
 - Retain the complete4,500cosine continuation:2,926exact/62wrongACT/12withheld,
   zero late/errors, with original/prior/new and best-reference regression audits,
   every effective rate verified and all acceptance gates unchanged (#72,#93).

@@ -479,6 +479,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Hybrid literal/value queries,original corpus,3,000updates |2,526|474|0|0|0/0|
 | Fixed cosine rate,original corpus,3,000updates |2,893|87|20|0|0/0|
 | Fixed cosine rate,original corpus,4,500updates |2,926|62|12|0|0/0|
+| Fixed cosine rate,original corpus,6,000updates |2,945|46|9|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -529,7 +530,12 @@ The full4,500cosine continuation improves to2,926exact/62wrongACT/12withheld,
 zero other/late/errors,p95 162.520667ms,max176.548667ms. It fixes122original
 failures,leaves22,+52new regressions;10prior regressions remain. Relative to the
 37-error reference it fixes30,shares7errors and regresses67previously correct
-cases. The fixed6,000continuation is running; no model passes acceptance.
+cases. The fixed6,000continuation completes at2,945exact/46wrongACT/9withheld,
+zero other/late/errors,p95 163.267916ms,max179.768542ms. It fixes125original
+failures,leaves19,+36new regressions;10prior regressions remain. Against the37-error
+reference it fixes32,shares5errors and regresses50previously correct cases. The
+cosine study is complete and rejected. The learned-evidence control is executing
+its own real continuation proof before fresh training; no model passes acceptance.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
@@ -541,7 +547,8 @@ design/source CI, predecessor cleanup and its own real proof remain mandatory.
 The [paired evidence closure](docs/design/semantic-additive-literal-closure-20261229.md)
 retains fully rehashed read-only evidence and the next control's own proof. The
 completed corpus/profile combination stays on sealed/admitted source283017d;
-the active cosine study uses its separately checked source108c6a3. All
+the completed cosine study uses checked source108c6a3; the active learned-evidence
+control uses its own exact six-check-qualified source3a84cf0. All
 experimental code remains outside published package exports/artifacts. Public
 development is not freshheldout/full30,000catalogue/nativehost or confidence
 qualification. PR92draft/tasksopen; no model promotion or rollout.
