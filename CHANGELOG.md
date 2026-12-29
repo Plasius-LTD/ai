@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Close cosine evidence read-only and retain the learned-feature control's own
+  real continuation proof,181state tensors and verified nonzero learned feature
+  block; fresh training is unqualified and all acceptance gates remain (#72,#93).
+
 - Retain the complete cosine sequence ending2,945exact/46wrongACT/9withheld,
   zero late/errors, with every actual rate and all regression cohorts audited;
   no model accepted and every rollout/confidence/deadline/accuracy gate unchanged (#72,#93).

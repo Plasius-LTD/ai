@@ -534,8 +534,12 @@ cases. The fixed6,000continuation completes at2,945exact/46wrongACT/9withheld,
 zero other/late/errors,p95 163.267916ms,max179.768542ms. It fixes125original
 failures,leaves19,+36new regressions;10prior regressions remain. Against the37-error
 reference it fixes32,shares5errors and regresses50previously correct cases. The
-cosine study is complete and rejected. The learned-evidence control is executing
-its own real continuation proof before fresh training; no model passes acceptance.
+cosine study is complete and rejected. The [cosine closure and learned-feature proof](docs/design/semantic-cosine-closure-feature-proof-20261229.md)
+retain217read-only rehashed artifacts and the next control's separate real
+continuation proof. All60parameters/120moments/PRNG bytes match; the903-wide head
+and its moments pass inspection, with nonzero learned weights in its initially
+zero feature block. Fresh3,000training is running; semantic quality remains
+unmeasured and no model passes acceptance.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
