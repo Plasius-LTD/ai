@@ -4,12 +4,12 @@
 Story site#2614. [TDR0038](../tdrs/tdr-0038-retained-ontology-contrast-grid.md),
 [ADR0019](../adrs/adr-0019-fresh-data-profile-provenance.md).
 
-No model qualifies. Both first stages completed all 3,000 requests and fail
-acceptance. Its selected 4,500 continuation also fails acceptance. The fixed rule
-chose the independent ontology control for the declared sequence; 6,000-update
-training is now active. The grid's longer horizons
-are deferred. The best complete public development result remains the retained-data/
-literal-mentions 6,000 stage: 2,963 exact and 37 wrong proposals.
+No model qualifies. The paired first stages and selected control's complete
+4,500/6,000 continuation all fail acceptance. Every scheduled evaluation completed
+all 3,000 requests: 12,000 actual single inference forwards, zero late requests
+and zero execution errors. The grid's longer horizons remain deferred. The best
+complete public development result remains the retained-data/literal-mentions
+6,000 stage: 2,963 exact and 37 wrong proposals. No model is promoted.
 
 ## Completed evaluations
 
@@ -18,6 +18,7 @@ literal-mentions 6,000 stage: 2,963 exact and 37 wrong proposals.
 | Independent ontology control /3,000 |2,843|2,824|157|0|0|0/0|
 | Ontology contrast grid /3,000 |2,816|2,816|156|28|0|0/0|
 | Independent ontology control /4,500 |2,881|2,881|116|3|0|0/0|
+| Independent ontology control /6,000 |2,885|2,884|115|0|0|0/0|
 
 ## Control audit
 
@@ -89,7 +90,7 @@ requests. This is not a pairing-only causal claim.
 
 At 12:40 UTC the control began its fixed 4,500 continuation, restoring its verified
 step-003000 state from candidate-3000-2 and adding exactly 1,500 new updates. It
-must complete all 3,000 requests and independent audits before the declared 6,000
+completed all 3,000 requests and independent audits before the declared 6,000
 continuation. Grid 4,500/6,000 horizons remain deferred, never marked run or passed.
 Budget selection never accepts a model.
 
@@ -116,8 +117,63 @@ Prior 60 regressions: 47 fixed, 13 remain. Against the best 37-error reference:
 - Full state SHA256: `33d7fed9dea818203c2095c57916035dcba63a0952d4c33d0761314a1090e322`.
 
 At 13:11 UTC the fixed 6,000 continuation restored this own complete 4,500 state,
-adding 1,500 new updates. Its evaluation remains pending. No schedule, corpus,
+adding 1,500 new updates. Its completed evaluation follows below. No schedule, corpus,
 optimizer, raw output, source guard or accuracy check changes.
+
+## Complete control 6,000 continuation
+
+The final stage completed its 1,500 new physical updates, retaining the exact
+4,500-row historical journal prefix. All declared batches, full state/weights,
+source/runtime/config contracts, finite tensor schemas and train/evaluation
+guards pass, with successful owned cleanup. All original 3,000 requests have
+one actual inference forward each: 2,885 semantic IR exact, 2,884 all-fields
+exact, 115 wrong proposals and zero withheld/other/late/errors. Shared p50
+143.910375 ms, p95 162.440667 ms, max 187.138375 ms. Both accuracy gates fail.
+
+Against the original 144 failures: 121 fixed, 23 remain, 92 new regressions.
+Prior 60 regressions: 55 fixed, 5 remain. Against the best 37-error reference:
+30 fixed, 7 remain, 108 previously correct cases regress. The final stage improves
+the 4,500 stage by four exact rows but remains 78 exact rows below the existing
+best. The new data/continuation sequence is rejected; the best reference remains
+unchanged. No predictions are combined or repaired.
+
+All-field mismatch counts are resource 42, strength 28, target 16, condition 15,
+forbidden 14 and flow 3. Counts overlap across rows; all-field accuracy also captures
+one additional row beyond the semantic IR failures. These diagnostics do not
+alter the authoritative golds or acceptance criteria.
+
+- Raw SHA256: `bcbbd1ddba87ec1bfba0e8a680d937ebf13425f15d443c6dbd18e3abaa8e4707`.
+- Weights SHA256: `7b684e45af4a6d7fdae73eb4da3c3ed0a8c9fe7d4067ea45f316c2fd61dc1312`.
+- Full state SHA256: `c60bc99033066455bfcaafa225b973f9dc14f4f93676848fcccd9fb8098042e6`.
+
+## Evidence closure
+
+The controller finished with exit code 0 and all owned workers exited. The closing
+CPU audit compiles the hash-verified frozen auditor source directly, verifies both
+real proofs and independently re-audits all four completed stages against their
+recorded analyses. It imports no MLX/numpy/transformers and makes zero model calls.
+Its premature-completion guard was also tested: unfinished execution is rejected
+without creating closure files. No guard or raw result is rewritten.
+
+All 399 evidence files below are rehashed and read-only, with separate manifests:
+
+| Root | Files | Closed manifest SHA256 |
+|---|---:|---|
+| Preparation |50|`3eec385b96c429cbc485349bfe17295efad327c00c1a9aee3a8a63a476d01885`|
+| Control |220|`c3e91f3fb4bdf1ec6c98496dad26cc04675b15dbc397db704d34dfaeed76b5ec`|
+| Grid |129|`e49fbe2848730fa30f81461bfc98c44172677646e15c81318f1dfbed5305b6d3`|
+
+The read-only local semantic-ontology-contrast-closure-v1/closure-index.json binds
+these manifests, every completed stage and the closing script. Index SHA256:
+`99b1f7cfcef51c4cd78901ec043440e764d12c27942238fa1841710d5ebad590`.
+Completed controller log SHA256:
+`5ab340f62a72cf72013863fb9f5560b3b2c3f9435846ec18dff94138dd06346b`.
+
+The resumed campaign executed 8,000 new candidate updates; the original paused
+1,000 updates remain historical. The grid proof adds 100 new physical updates;
+the prior control proof is reused, not counted again. Historical copied journal
+rows are not new computation. The original interrupted receipt, including its
+sourceIntegrityAfter:false, remains preserved and separately verified.
 
 The original pretrained base, scalar model, literal-mentions.v1, seed 17, batch 4,
 AdamW 0.0001 and fixed horizons remain. Both corpora retain the original 15,000-row
@@ -129,9 +185,10 @@ documentation873ab8f/CI52506264131 and control-result documentationcb5f6c4/
 CI52513126373 also pass all six checks. Grid-proof documentationd771abe/
 CI52516840169 passes all six required checks.
 Paired-first-stage documentation0033f65/CI52523163469 passes all six checks.
+Continuation documentationcb79a69/CI52528460942 passes all six checks.
 
 All four stored actor flags were rechecked disabled/default-disabled/target-disabled
-at 0% rollout on 29 December 13:12 UTC. Independently calibrated 90% complete-binding
+at 0% rollout on 29 December 13:43 UTC. Independently calibrated 90% complete-binding
 confidence, full 250 ms deadline and all accuracy checks remain unchanged. No warmup,
 hidden retry, score fusion, default mapping, output repair, private-bank use,
 confidence fitting, provider/voice/world action, promotion, merge, publication or

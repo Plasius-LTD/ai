@@ -686,7 +686,10 @@ late requests or execution errors. The fixed score-based rule selects the contro
 for the 4,500/6,000 continuation; grid extensions remain deferred. Neither model
 passes acceptance. The control's full 4,500 stage has 2,881 exact, 116 wrong
 proposals and 3 withheld clear requests, with zero late/errors. Its fixed 6,000
-continuation is active; no model qualifies.
+continuation completed at 2,885 exact, 115 wrong proposals, zero withheld/late/errors.
+All four full evaluations completed 12,000 actual single forwards; the 399-file
+evidence is rehashed/read-only. Neither arm improves the existing 37-error
+reference, and no model qualifies or is promoted.
 
 ### Retained experiment history
 
