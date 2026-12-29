@@ -8,6 +8,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Retain the combined retained-data/cosine first stage:2,924exact/47wrongACT/
+  29withheld,zero late/errors, with every declared batch/rate and original/prior/
+  new/best-reference cohort audited; all acceptance gates unchanged (#72,#93).
+
 - Retain the219-file learned-evidence closure and the retained-data/cosine study's
   separate real full-state/every-rate proof before fresh training, preserving
   original cases, failed evidence and every rollout/confidence/timing/accuracy gate (#72,#93).

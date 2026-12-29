@@ -483,6 +483,7 @@ the full250ms deadline and all accuracy checks are unchanged.
 | Learned literal evidence,original corpus,3,000updates |2,921|79|0|0|0/0|
 | Learned literal evidence,original corpus,4,500updates |2,839|114|1|46|0/0|
 | Learned literal evidence,original corpus,6,000updates |2,904|42|0|54|0/0|
+| Retained data + fixed cosine,3,000updates |2,924|47|29|0|0/0|
 
 [Best result](docs/design/semantic-additive-mentions-results-20261228.md) and
 [paired additive result](docs/design/semantic-field-heads-additive-results-20261228.md)
@@ -564,8 +565,13 @@ The [feature closure and retained-data/cosine proof](docs/design/semantic-featur
 retain all219rehashed read-only artifacts and the next configuration's separate
 real continuation proof after predecessor cleanup and exact source/design CI.
 Every loss/batch/clipping/effective rate and all60parameter/120moment/PRNG bytes
-match after perturbation. Fresh3,000training is running; no accuracy result yet
-and every prior acceptance gate remains.
+match after perturbation. Its [full first-stage result](docs/design/semantic-additive-cosine-results-20261229.md)
+is2,924exact/47wrongACT/29withheld,zero other/late/errors,p95 162.173875ms,
+max203.020625ms. It fixes122original failures,leaves22,+54new regressions;nine
+prior regressions remain. Every declared15,000-row batch and effective rate
+matches. Against the37-error reference it fixes31,shares6errors and regresses70
+previously correct cases. It remains rejected; fixed4,500/6,000continuations require
+every original request and all prior acceptance gates.
 
 [TDR0036](docs/tdrs/tdr-0036-combine-retained-data-with-fixed-cosine.md) specifies a
 separate retained-data/cosine combination after unchanged predecessor campaigns.
