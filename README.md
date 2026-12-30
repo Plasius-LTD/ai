@@ -1094,3 +1094,7 @@ not reuse the other profile or relax full evaluation/acceptance requirements.
 The forward-free grouped-rotary layout candidate under TDR0042 retains the
 INT4 model maths while grouping repeated head rotations. Synthetic ONNX
 equivalence is not GPU parity, semantic accuracy or latency qualification.
+
+TDR0043 defines offline retained-MLX reference diagnostics. Trusted operator
+source/data/CI admission precedes all model imports; late outcomes remain
+failures and these exposed probes do not qualify confidence or gameplay.

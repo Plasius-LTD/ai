@@ -8,6 +8,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare separately admitted retained-MLX diagnostics for paired device/language investigation, with no promotion, training or gameplay fallback (#100).
+
 - Prepare a grouped-rotary INT4 layout candidate with synthetic ONNX equivalence checks, without promoting a model or activating actors (#100).
 
 - Add an affine INT4 device export candidate retaining packed base weights and
