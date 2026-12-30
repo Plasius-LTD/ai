@@ -10,6 +10,7 @@
     "src/**/*.tsx",
     "src/**/*.d.ts",
     "experiments/semantic-intent/runtime/**/*.ts",
+    "experiments/semantic-intent/device/**/*.ts",
     "tests/semantic-*.tests.ts"
   ]
 }

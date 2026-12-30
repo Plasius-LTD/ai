@@ -27,6 +27,15 @@ declarations do not load them.
 
 AI capability contracts, completion schemas, and agentic foundation contracts for Plasius applications.
 
+## Local on-device Analyst diagnostics
+
+The unpublished [device diagnostic tooling](experiments/semantic-intent/device/README.md)
+provides pinned runtime model downloads, a WebGPU worker and opt-in encrypted
+request/outcome history. It keeps execution, semantic accuracy, user feedback,
+deadline and model qualification separate. It does not activate any actor flag or
+change published APIs. The initial F32 browser export was about1.98GB; the INT4 candidate is about321MB and
+requires separate numerical, performance and physical-device qualification.
+
 ## Scope
 
 This package currently provides:
@@ -1081,3 +1090,7 @@ The [retained-data/static-role/literal real proof](docs/design/semantic-additive
 passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons before
 its fresh3,000training stage. Its model quality remains unmeasured; this proof does
 not reuse the other profile or relax full evaluation/acceptance requirements.
+
+The forward-free grouped-rotary layout candidate under TDR0042 retains the
+INT4 model maths while grouping repeated head rotations. Synthetic ONNX
+equivalence is not GPU parity, semantic accuracy or latency qualification.

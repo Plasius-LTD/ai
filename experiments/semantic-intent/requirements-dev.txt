@@ -1,3 +1,7 @@
 # CPU contract tests only. Actual MLX model execution uses a separately admitted
 # local macOS environment and is never part of ordinary package CI.
 coverage==7.18.0
+
+# Forward-free device graph construction/checking only; no inference runtime.
+numpy==2.6.0
+onnx==1.20.0
