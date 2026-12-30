@@ -282,6 +282,11 @@ class FactorStudyTests(unittest.TestCase):
             with patch.object(study.training,"BackboneCounter",side_effect=RuntimeError("CPU profiler unavailable")),self.assertRaises(evaluation.ForwardFailure) as failed:runtime.score({"tokens":[1,2]},[0,1])
             self.assertIsNone(failed.exception.actualBackbonePythonForwards)
             runtime.close();self.assertEqual(clear,[True])
+            model.fail=False
+            with patch.object(study.importlib.util,"spec_from_file_location",return_value=spec)as explicit:
+                again=study.load_runtime(cfg,admission,Path("cpu-checkpoint"),{"initialTrainableKeys":["w"]},factory=Path("explicit-factory.py"))
+                self.assertEqual(explicit.call_args.args[1],Path("explicit-factory.py"));again.close()
+            self.assertEqual(clear,[True,True])
         self.assertNotIn("mlx.core",sys.modules)
 
     def test_importing_and_cpu_helpers_never_import_a_model(self):

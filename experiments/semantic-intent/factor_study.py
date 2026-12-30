@@ -160,8 +160,8 @@ def development_admission(config,base_files,checkpoint,window):
     return {"purpose":"public-semantic-factor-development","resourceAdmissionId":window["id"],"sourceFiles":evaluation.sources(),"sourceDigest":protocol.digest(evaluation.sources()),"configDigest":protocol.digest(config),"dataDigest":protocol.digest(config["dataFiles"]),"baseFiles":base_files,"checkpointMetadataSha256":training.sha(Path(checkpoint)/"checkpoint-metadata.json"),"checkpointWeightsSha256":training.sha(Path(checkpoint)/"model.safetensors")}
 
 
-def load_runtime(config,admission,root,meta):
-    spec=importlib.util.spec_from_file_location("audited_padding_control",training.FACTORY);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+def load_runtime(config,admission,root,meta,*,factory=None):
+    spec=importlib.util.spec_from_file_location("audited_padding_control",training.FACTORY if factory is None else factory);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     model,tokenizer=module.build_scorer(config["variant"],{k:admission[k] for k in ["sourceDigest","dataDigest","resourceAdmissionId"]},config["base"],config["seed"])
     import mlx.core as mx
     from mlx.utils import tree_flatten

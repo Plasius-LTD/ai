@@ -24,3 +24,8 @@ or reference scores enter model inputs. Close owned MLX resources and recheck
 identities afterwards. First compare small frozen controls to identify backend
 changes; keep precision, padding and language claims distinct. Full accuracy and
 native host/device/independent calibration acceptance remains unchanged.
+
+Declare none and original bucket32 future-padding as separate diagnostic arms
+with unchanged original tokens/query positions, cap4096 and raw input. Reuse
+factor_study.pad_future; count padded processed tokens and all elapsed time.
+Neither arm substitutes for device profile or production latency qualification.

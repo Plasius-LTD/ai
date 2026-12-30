@@ -188,3 +188,14 @@ An independent grouped-rotary candidate can be exported with
 retains profile-v3 I/O and math and has a distinct graph/manifest identity. Do not
 replace the original v3 release. Source CI and measured v3/MLX score, field and
 full deadline comparisons must precede any qualification claim (TDR0042).
+
+`reference_mlx.py` is an operator-only offline library for paired retained MLX
+diagnostics (TDR0043). It requires independently checked exact-source CI receipts,
+pinned original factory/base/checkpoint/tokenizer identities, runtime versions
+and data digest before model import. Receipt booleans are trusted local operator
+evidence, not client authentication or production qualification. No module import
+executes MLX, acquires a device or evaluates a model. It reuses the original
+validated runtime, literal-mentions encoder, observed forward counter and250ms
+research protocol. Every failed/late case remains a failure, with private raw
+outputs, resource cleanup and post-run identity checks. No new training or
+shared phrase promotion may use these frozen tests.
