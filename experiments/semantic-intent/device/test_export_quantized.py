@@ -33,6 +33,11 @@ class QuantizedTests(unittest.TestCase):
    m=onnx.load(str(Path(t)/'scorer.onnx'),load_external_data=False);ops=[n.op_type for n in m.graph.node]
    self.assertEqual(ops.count('GatherBlockQuantized'),1);self.assertEqual(ops.count('MatMulNBits'),7);self.assertFalse(set(ops)&q.FORBIDDEN_OPS)
    self.assertTrue(any(x.data_type==onnx.TensorProto.UINT4 for x in m.graph.initializer));self.assertEqual([v.name for v in m.graph.input],q.INPUTS)
+  from export_grouped_rotary import GroupedRotaryGraph
+  with tempfile.TemporaryDirectory() as t:
+   q.portable.build_portable_graph(Base(),Adapter(),Path(t),dict(q.CONFIG,hidden_size=128,num_attention_heads=2,num_key_value_heads=1,num_hidden_layers=1),graph_type=GroupedRotaryGraph,matrix_adapter=q.PackedMatrix)
+   m=onnx.load(str(Path(t)/'scorer.onnx'),load_external_data=False)
+   self.assertFalse(any(n.op_type=='Neg' for n in m.graph.node));self.assertFalse({n.op_type for n in m.graph.node}&q.FORBIDDEN_OPS)
  def test_matrix_guards_and_unconsumed_embedding(self):
   p=np.zeros((8,16),np.uint32);s=np.ones((8,2),np.float32);b=np.zeros_like(s)
   for args in [(p,s[:1],b,None,None),(p,s,b[:1],None,None),(p,s*np.nan,b,None,None),(p,s,b+np.inf,None,None),(p,s,b,np.ones((128,2)),None),(p,s,b,np.ones((127,2)),np.ones((2,8))),(p,s,b,np.ones((128,2)),np.ones((3,8))),(p,s,b,np.ones((128,2))*np.nan,np.ones((2,8)))]:
@@ -55,6 +60,8 @@ class QuantizedTests(unittest.TestCase):
    with patch.object(q,'digest',side_effect=pin),patch.object(q,'build_quantized_graph',side_effect=build):
     q.export(base,c,root/'new');profile=json.loads((root/'new/profile.json').read_text());self.assertEqual(profile['version'],3);self.assertEqual(profile['precision'],'affine-int4-unmerged');self.assertIsNone(profile['confidence']);self.assertEqual(json.loads((root/'new/export-receipt.json').read_text())['actualForwards'],0)
     with self.assertRaises(FileExistsError):q.export(base,c,root/'new')
+    with patch.object(q.portable,'build_portable_graph',side_effect=lambda bb,cc,out,cfg,**kw:build(bb,cc,out,cfg))as custom:
+     q.export(base,c,root/'custom',graph_type=q.QuantizedGraph);self.assertIs(custom.call_args.kwargs['graph_type'],q.QuantizedGraph)
  def test_cli_has_no_implicit_model_execution(self):
   import sys
   from unittest.mock import patch

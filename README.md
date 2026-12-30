@@ -1090,3 +1090,7 @@ The [retained-data/static-role/literal real proof](docs/design/semantic-additive
 passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons before
 its fresh3,000training stage. Its model quality remains unmeasured; this proof does
 not reuse the other profile or relax full evaluation/acceptance requirements.
+
+The forward-free grouped-rotary layout candidate under TDR0042 retains the
+INT4 model maths while grouping repeated head rotations. Synthetic ONNX
+equivalence is not GPU parity, semantic accuracy or latency qualification.

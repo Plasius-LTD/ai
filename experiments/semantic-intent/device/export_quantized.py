@@ -58,10 +58,12 @@ class QuantizedGraph(portable.PortableGraph):
   portable.validate_graph(model);o.save(model,str(self.output/'scorer.onnx'));o.checker.check_model(str(self.output/'scorer.onnx'))
 def build_quantized_graph(base,checkpoint,output,config):
  portable.build_portable_graph(base,checkpoint,output,config,graph_type=QuantizedGraph,matrix_adapter=PackedMatrix)
-def export(base,checkpoint,output):
+def export(base,checkpoint,output,*,graph_type=None):
  base,checkpoint,output=Path(base),Path(checkpoint),Path(output);config=json.loads((base/'config.json').read_text());validate_config(config)
  if digest(base/'model.safetensors')!=BASE_SHA or digest(checkpoint)!=CHECKPOINT_SHA:raise ValueError('Frozen model identity mismatch')
- output.mkdir(parents=True,exist_ok=False);build_quantized_graph(SafeFile(base/'model.safetensors'),SafeFile(checkpoint),output,config)
+ output.mkdir(parents=True,exist_ok=False)
+ if graph_type is None:build_quantized_graph(SafeFile(base/'model.safetensors'),SafeFile(checkpoint),output,config)
+ else:portable.build_portable_graph(SafeFile(base/'model.safetensors'),SafeFile(checkpoint),output,config,graph_type=graph_type,matrix_adapter=PackedMatrix)
  for f in ['tokenizer.json','tokenizer_config.json']:shutil.copyfile(base/f,output/f)
  profile=dict(version=3,runtime=RUNTIME,checkpointSha256=CHECKPOINT_SHA,baseSha256=BASE_SHA,graph='scorer.onnx',weights='weights.bin',tokenizer='tokenizer.json',tokenizerConfig='tokenizer_config.json',maxTokens=4096,maxQueries=256,vocabSize=151936,profile='literal-mentions',headDimension=64,ropeTheta=1000000.,ropeInverseFrequencies=portable.inverse_frequencies(),scoreLayout='queries-column',precision='affine-int4-unmerged',parity='unverified',confidence=None,inputs=INPUTS,outputs=['scores'],qualifications=dict(exportOnly=True,inference=False,physicalDevice=False,calibrated=False))
  (output/'profile.json').write_text(json.dumps(profile,indent=2)+'\n');files=[dict(name=p.name,bytes=p.stat().st_size,sha256=digest(p)) for p in sorted(output.iterdir())]

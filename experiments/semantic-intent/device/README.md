@@ -181,3 +181,10 @@ accuracy or250ms qualification. Earlier F32/profile-v2 artifacts stay preserved.
 See TDR0041. Offline parity diagnostics may retain late completed scores, as in
 the existing research protocol, while recording deadline failure; the actor
 request path still cancels at250ms and never dispatches diagnostic results.
+
+An independent grouped-rotary candidate can be exported with
+`export_grouped_rotary.py --base PRIVATE_BASE --checkpoint PRIVATE_CHECKPOINT
+--output NEW_PRIVATE_DIRECTORY`. It delegates original checkpoint/tensor guards,
+retains profile-v3 I/O and math and has a distinct graph/manifest identity. Do not
+replace the original v3 release. Source CI and measured v3/MLX score, field and
+full deadline comparisons must precede any qualification claim (TDR0042).

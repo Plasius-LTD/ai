@@ -95,7 +95,10 @@ def build_portable_graph(base, checkpoint, output, config, graph_type=PortableGr
             for kind, count in [('q', heads), ('k', kv), ('v', kv)]:
                 key = prefix + f'.self_attn.{kind}_proj'
                 full = g.linear(normalized, matrix(key), array(key + '.bias'))
-                projected.append([rope(sliced(full, head * 64, (head + 1) * 64)) if kind != 'v' else sliced(full, head * 64, (head + 1) * 64) for head in range(count)])
+                projection_rope = getattr(g, 'project_rope', None)
+                if kind != 'v' and projection_rope is not None:
+                    full = projection_rope(full, count, cosine, sine)
+                projected.append([rope(sliced(full, head * 64, (head + 1) * 64)) if kind != 'v' and projection_rope is None else sliced(full, head * 64, (head + 1) * 64) for head in range(count)])
             q, k, v = projected
             attention_heads = []
             for head in range(heads):
