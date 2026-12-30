@@ -9,7 +9,7 @@ export interface Outcome {
 }
 export interface JournalRecord { id: string; createdAt: number; modelRevision: string; outcome: Outcome; epoch?:string; revision?:string; pendingUntil?:number; iv: Uint8Array; ciphertext: Uint8Array; }
 export interface JournalStorage { list(): Promise<JournalRecord[]>; put(record: JournalRecord, condition:{kind:'create';maximum:number}|{kind:'replace';revision?:string}): Promise<void>; delete(id: string, revision?:string, epoch?:string): Promise<void>; clear(): Promise<unknown>; }
-export interface JournalRequest { text: string; modelRevision: string; context?: unknown; }
+export interface JournalRequest { text: string; modelRevision: string; context?: unknown; resolver?:{modelId:string;manifestSha256:string;protocol:string}; }
 export interface JournalFeedback {assessment:'correct'|'incorrect'|'unverified';createdAt:number;source:'user'}
 interface PrivatePayload { request: JournalRequest; result?: unknown; feedback?:JournalFeedback[]; }
 const encoder = new TextEncoder();
@@ -81,6 +81,7 @@ export function createDeviceJournal(options: { storage: JournalStorage; key(): P
   return {
     begin(request: JournalRequest, suppliedId?:string): Promise<string> { return serial(async()=>{
       if (!request || typeof request.text!=='string' || !request.text.trim() || request.text.length>8192 || typeof request.modelRevision!=='string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(request.modelRevision)) error('INVALID_REQUEST');
+      if(request.resolver!==undefined){const r=request.resolver;if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).length!==3||!Object.keys(r).every(k=>['modelId','manifestSha256','protocol'].includes(k))||typeof r.modelId!=='string'||!/^[a-zA-Z0-9._-]{1,128}$/.test(r.modelId)||typeof r.manifestSha256!=='string'||!/^[a-f0-9]{64}$/.test(r.manifestSha256)||typeof r.protocol!=='string'||!/^[a-zA-Z0-9._-]{1,128}$/.test(r.protocol))error('INVALID_REQUEST');}
       // Validate before evicting any existing record.
       try { if (encoder.encode(JSON.stringify(request)).byteLength>131072) error('INVALID_REQUEST'); } catch { error('INVALID_REQUEST'); }
       if(suppliedId!==undefined&&!/^[a-f0-9-]{36}$/.test(suppliedId))error('INVALID_REQUEST');

@@ -5,13 +5,14 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import {PORTABLE_RUNTIME,PORTABLE_INPUTS,PORTABLE_ROPE_FREQUENCIES} from '../experiments/semantic-intent/device/portable-profile.mjs';
 import { validateDeviceAssetManifest } from '../experiments/semantic-intent/device/assets.js';
 const modulePath=process.cwd()+'/experiments/semantic-intent/device/stage-release.mjs';
 const CHECKPOINT='c5e732ccb7171fb597dc7db1a1e89039af4407d1d0270ebb7e3b1dde69821950';
-const runtime={id:'onnxruntime-web',version:'1.31.1',protocol:'semantic-query-scorer.v1'};
+const runtime=PORTABLE_RUNTIME;
 const hash=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 const temporary:string[]=[];afterEach(async()=>{for(const name of temporary.splice(0))await fs.rm(name,{recursive:true,force:true});});
-async function fixture(large=false){const root=await fs.mkdtemp(path.join(os.tmpdir(),'device-release-'));temporary.push(root);const input=path.join(root,'export');await fs.mkdir(input);const profile={version:1,checkpointSha256:CHECKPOINT,baseSha256:'ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153',runtime:{...runtime},graph:'scorer.onnx',weights:'weights.bin',tokenizer:'tokenizer.json',tokenizerConfig:'tokenizer_config.json',maxTokens:4096,maxQueries:256,vocabSize:151936,profile:'literal-mentions',precision:'float32-dequantized-merged',parity:'unverified',confidence:null,inputs:['tokens','query_positions'],outputs:['scores'],qualifications:{exportOnly:true,inference:false,physicalDevice:false,calibrated:false}};
+async function fixture(large=false){const root=await fs.mkdtemp(path.join(os.tmpdir(),'device-release-'));temporary.push(root);const input=path.join(root,'export');await fs.mkdir(input);const profile={version:2,checkpointSha256:CHECKPOINT,baseSha256:'ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153',runtime:{id:String(runtime.id),version:String(runtime.version),protocol:String(runtime.protocol)},graph:'scorer.onnx',weights:'weights.bin',tokenizer:'tokenizer.json',tokenizerConfig:'tokenizer_config.json',maxTokens:4096,maxQueries:256,vocabSize:151936,profile:'literal-mentions',precision:'float32-dequantized-merged',parity:'unverified',confidence:null,inputs:[...PORTABLE_INPUTS] as string[],outputs:['scores'],headDimension:64,ropeTheta:1000000,ropeInverseFrequencies:[...PORTABLE_ROPE_FREQUENCIES],scoreLayout:'queries-column',qualifications:{exportOnly:true,inference:false,physicalDevice:false,calibrated:false}};
  const files:Record<string,Buffer>={'scorer.onnx':Buffer.from('synthetic graph, not an executable model'),'weights.bin':Buffer.alloc(large?16*1024**2+19:23,7),'tokenizer.json':Buffer.from('{"synthetic":true}'),'tokenizer_config.json':Buffer.from('{}'),'profile.json':Buffer.from(JSON.stringify(profile))};
  for(const[name,data]of Object.entries(files))await fs.writeFile(path.join(input,name),data);
  const receipt={version:1,checkpointSha256:CHECKPOINT,actualForwards:0,files:Object.entries(files).map(([name,data])=>({name,bytes:data.length,sha256:hash(data)}))};const receiptBytes=JSON.stringify(receipt);await fs.writeFile(path.join(input,'export-receipt.json'),receiptBytes);return{root,input,output:path.join(root,'release'),files,profile,receipt,receiptSha256:hash(receiptBytes)};}
@@ -61,4 +62,22 @@ describe('concurrent source mutation is never a completed release',()=>{
   for(const shrink of [false,true]){const f=await fixture();let opens=0;const spy=vi.spyOn(mutable,'open').mockImplementation(async(...args:unknown[])=>{const handle=await original(...args);if(String(args[0])===path.join(f.input,'weights.bin')&&++opens===2){if(!shrink)await fs.appendFile(String(args[0]),'mutation');else{const stat=handle.stat.bind(handle);let reads=0;vi.spyOn(handle,'stat').mockImplementation(async()=>{const result=await stat();if(++reads===1)await fs.truncate(String(args[0]),0);return result;});}}return handle;});syncBuiltinESMExports();try{await expect(stageDeviceRelease({exportDirectory:f.input,receiptSha256:f.receiptSha256,outputDirectory:f.output})).rejects.toThrow();await expect(fs.stat(path.join(f.output,'manifest.json'))).rejects.toThrow();}finally{spy.mockRestore();syncBuiltinESMExports();}}
  });
  it('rejects changed receipt bytes at the final identity fence, even when all logical files match',async()=>{const{stageDeviceRelease}=await import(/* @vite-ignore */modulePath);const f=await fixture();const{createRequire,syncBuiltinESMExports}=await import('node:module');const mutable=createRequire(import.meta.url)('node:fs/promises');const write=mutable.writeFile.bind(mutable);let changed=false;const spy=vi.spyOn(mutable,'writeFile').mockImplementation(async(...args:unknown[])=>{await write(...args);if(!changed&&String(args[0]).startsWith(f.output)&&String(args[0]).endsWith('.bin')){changed=true;await fs.appendFile(path.join(f.input,'export-receipt.json'),' ');}});syncBuiltinESMExports();try{await expect(stageDeviceRelease({exportDirectory:f.input,receiptSha256:f.receiptSha256,outputDirectory:f.output})).rejects.toThrow();expect(changed).toBe(true);await expect(fs.stat(path.join(f.output,'manifest.json'))).rejects.toThrow();}finally{spy.mockRestore();syncBuiltinESMExports();}});
+});
+
+describe('portable v2 graph staging contract',()=>{
+ it('rejects legacy profile/protocol and invalid geometry or output layout before creating release files',async()=>{
+  const{stageDeviceRelease}=await import(/* @vite-ignore */modulePath);
+  const mutations:Array<(f:Awaited<ReturnType<typeof fixture>>)=>void>=[
+   f=>{f.profile.version=1;f.profile.runtime.protocol='semantic-query-scorer.v1';f.profile.inputs=['tokens','query_positions'];},
+   f=>{f.profile.runtime.protocol='semantic-query-scorer.v1';},
+   f=>{f.profile.inputs=['tokens','query_positions'];},
+   f=>{f.profile.inputs=['tokens','query_positions','rope_cos','token_positions','rope_sin'];},
+   f=>{f.profile.headDimension=32;},f=>{f.profile.ropeTheta=10000;},
+   f=>{f.profile.ropeInverseFrequencies.pop();},f=>{f.profile.ropeInverseFrequencies[0]=0.5;},
+   f=>{f.profile.ropeInverseFrequencies[1]=1;},f=>{f.profile.ropeInverseFrequencies[1]=2;},
+   f=>{f.profile.ropeInverseFrequencies[1]=0;},f=>{f.profile.ropeInverseFrequencies[1]=Number.NaN;},
+   f=>{f.profile.ropeInverseFrequencies[1]=0.123456789;},f=>{f.profile.scoreLayout='queries-flat';},
+  ];
+  for(const mutate of mutations){const f=await fixture();mutate(f);await rewriteProfile(f);await expect(stageDeviceRelease({exportDirectory:f.input,receiptSha256:f.receiptSha256,outputDirectory:f.output})).rejects.toThrow();await expect(fs.stat(f.output)).rejects.toThrow();}
+ });
 });

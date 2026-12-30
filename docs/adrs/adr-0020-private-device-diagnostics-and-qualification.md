@@ -43,3 +43,9 @@ their own evidence. Synthetic CPU/DOM tests qualify tooling contracts only.
 Production adoption requires reusable owner-package extraction and release, the
 existing remote feature/capability evaluation and server-authoritative validation.
 No production model rollout or flag change is part of this tooling task.
+
+Portable graph profiles use explicit runtime identities (TDR0040). Private request
+records retain the pinned manifest digest and runtime protocol alongside the
+unchanged original packet, so identical weights exported into different graphs
+remain distinguishable. Legacy and unavailable records may lack that provenance;
+do not infer it. These identities stay out of anonymous aggregates.

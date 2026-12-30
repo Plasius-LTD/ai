@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a separately versioned portable scorer graph candidate using deterministic
+  host position inputs and rank2 attention after the original GPU-only load failed
+  on CPU-assigned graph nodes (#99). Preserve learned weights, scope, the original
+  exporter/evidence, all accuracy/deadline gates and disabled rollout flags.
+
 - Add isolated on-device Analyst download/inference diagnostics with pinned resumable
   assets, explicit offline caching, encrypted opt-in request history and separate
   execution, semantic, user feedback and deadline outcomes (#97). Preserve all actor

@@ -15,6 +15,14 @@ predictions for diagnosis, but cannot authorize them for gameplay.
 
 ## Prepare a private model release
 
+The default candidate is portable profile v2. The earlier `export_best.py` and
+its v1 artifacts remain preserved: its graph was rejected by the strict GPU-only
+session because some nodes were assigned to CPU EP. V2 uses rank2 per-head
+attention and bounded deterministic host position geometry, retains every learned
+weight, and keeps CPU fallback disabled. Its scores, timing and phone behavior
+remain unqualified until independently measured. V1 profiles fail closed in the
+v2 host; generate a new release and keep the old evidence.
+
 Use Node 24 and `npm ci`. The browser runtime and tokenizer are exact development
 dependencies, loaded locally and lazily; no CDN or provider key is required.
 Install the CPU exporter dependencies from `../requirements-dev.txt` into a
@@ -22,7 +30,7 @@ separate Python environment. No model hub download is performed by these tools.
 Use the already-authorized local base and checkpoint, not a public model URL.
 
 ```sh
-python experiments/semantic-intent/device/export_best.py \
+python experiments/semantic-intent/device/export_portable.py \
   --base /private/path/to/original-base \
   --checkpoint /private/path/to/best/model.safetensors \
   --output /private/path/to/new-export
@@ -124,7 +132,8 @@ not merge or double-count stored history. Exported aggregates contain counts,
 not requests, IDs, context, target coordinates, URLs or model outputs.
 
 Exact-text history is **unchecked by default**. Opt in to store the original
-request, character-known packet, prediction, outcome and sourced user feedback
+request, unchanged character-known packet, pinned resolver manifest/runtime,
+prediction, outcome and sourced user feedback
 locally using standard WebCrypto AES-GCM and a nonextractable origin key.
 Defaults are seven-day retention and at most 500 records. Live work in another
 tab has a 60-second lease; expired pending work is recovered as interrupted with
@@ -161,5 +170,6 @@ The known model errors remain open independently of tooling checks. Production
 adoption requires owner-package extraction/release, existing remote capability
 and flag evaluation, and authoritative action validation.
 
-See [TDR0039](../../../docs/tdrs/tdr-0039-device-analyst-download-and-outcome-tooling.md)
+See [TDR0040](../../../docs/tdrs/tdr-0040-portable-scorer-structural-inputs.md),
+[TDR0039](../../../docs/tdrs/tdr-0039-device-analyst-download-and-outcome-tooling.md)
 and [ADR0020](../../../docs/adrs/adr-0020-private-device-diagnostics-and-qualification.md).

@@ -1,5 +1,6 @@
 /** Diagnostic-only lifecycle. It never dispatches gameplay commands or uploads traces. */
 import { summariseDeviceOutcomes, type Outcome } from './journal.js';
+import {PORTABLE_RUNTIME} from './portable-profile.mjs';
 import { createBrowserJournal } from './persistence.js';
 export interface DeviceResult { requestId:string; execution:Exclude<Outcome['execution'],'pending'>; semantic:Outcome['semantic']; deadline:'on-time'|'late'; elapsedMs:number; confidence:null; qualified:false; selected?:Record<string,string>; failureCode?:Outcome['failureCode']; }
 export interface DeviceRequest {text:string;packet:unknown;expectedGoldFields?:Record<string,string>;recordHistory:boolean}
@@ -9,7 +10,7 @@ interface Options {invoke?:(method:string,input:unknown)=>Promise<unknown>;termi
 export type DeviceController=ReturnType<typeof createController>;
 export type Controller=DeviceController;
 export function createController(options:Options={}) {
-  let worker:Worker|undefined;let loaded=false;let prepared:Prepared|undefined;let busy=false;
+  let worker:Worker|undefined;let loaded=false;let prepared:Prepared|undefined;let preparedManifestSha256:string|undefined;let busy=false;
   let journalPromise:ReturnType<typeof createBrowserJournal>|undefined;
   let active=false;const cancellations=new Set<()=>void>();
   const outcomes:Outcome[]=[];const requestIds:string[]=[];const savedRequests=new Map<string,Promise<void>>();const feedback=new Map<string,'correct'|'incorrect'|'unverified'>();const setup={inspectSucceeded:0,inspectFailed:0,downloadSucceeded:0,downloadFailed:0,loadSucceeded:0,loadFailed:0};
@@ -28,13 +29,13 @@ export function createController(options:Options={}) {
   }
   async function bounded<T>(promise:Promise<T>,ms:number):Promise<T>{let timer:ReturnType<typeof setTimeout>|undefined;let cancel:(()=>void)|undefined;try{return await Promise.race([promise,new Promise<never>((_,reject)=>{cancel=()=>reject(Error('CANCELLED'));cancellations.add(cancel);timer=setTimeout(()=>{reject(Error('DEADLINE'));terminate();},ms);})]);}finally{clearTimeout(timer);if(cancel)cancellations.delete(cancel);}}
   return {
-    async inspect(input:Preparation):Promise<Prepared>{if(busy)throw Error('REQUEST_BUSY');busy=true;status('inspecting');try{const url=new URL(input.artifactBaseUrl);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('/')||!/^[a-f0-9]{64}$/.test(input.manifestSha256))throw Error('INVALID_RELEASE');const result=await bounded(invoke('inspect',input),30000) as Prepared;if(!result||!Number.isSafeInteger(result.totalBytes)||result.totalBytes<1||result.totalBytes>4*1024**3)throw Error('INVALID_RELEASE');setup.inspectSucceeded++;status('inspected');return result;}catch{setup.inspectFailed++;terminate();status('failed');throw Error('INSPECT_FAILED');}finally{busy=false;}},
+    async inspect(input:Preparation):Promise<Prepared>{if(busy)throw Error('REQUEST_BUSY');busy=true;status('inspecting');try{input=structuredClone(input);const url=new URL(input.artifactBaseUrl);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('/')||!/^[a-f0-9]{64}$/.test(input.manifestSha256))throw Error('INVALID_RELEASE');const result=await bounded(invoke('inspect',input),30000) as Prepared;if(!result||!Number.isSafeInteger(result.totalBytes)||result.totalBytes<1||result.totalBytes>4*1024**3)throw Error('INVALID_RELEASE');setup.inspectSucceeded++;status('inspected');return result;}catch{setup.inspectFailed++;terminate();status('failed');throw Error('INSPECT_FAILED');}finally{busy=false;}},
     async prepare(input:Preparation):Promise<Prepared>{
-      if(busy)throw Error('REQUEST_BUSY');busy=true;terminate();prepared=undefined;status('downloading');
-      try{const url=new URL(input.artifactBaseUrl);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('/')||!/^[a-f0-9]{64}$/.test(input.manifestSha256))throw Error('INVALID_RELEASE');
+      if(busy)throw Error('REQUEST_BUSY');busy=true;terminate();prepared=undefined;preparedManifestSha256=undefined;status('downloading');
+      try{input=structuredClone(input);const url=new URL(input.artifactBaseUrl);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('/')||!/^[a-f0-9]{64}$/.test(input.manifestSha256))throw Error('INVALID_RELEASE');
         const result=await bounded(invoke('prepare',input),31*60*1000) as Prepared;
         if(!result||!Number.isSafeInteger(result.totalBytes)||result.totalBytes<=0||result.totalBytes>4*1024**3||typeof result.modelId!=='string'||!/^[-a-zA-Z0-9._]{1,128}$/.test(result.revision))throw Error('INVALID_RELEASE');
-        prepared=result;setup.downloadSucceeded++;status('verified');return {...result};
+        prepared=result;preparedManifestSha256=input.manifestSha256;setup.downloadSucceeded++;status('verified');return {...result};
       }catch{setup.downloadFailed++;terminate();status('failed');throw Error('PREPARE_FAILED');}finally{busy=false;}
     },
     async load(){if(busy)throw Error('REQUEST_BUSY');if(!prepared)throw Error('ASSETS_NOT_VERIFIED');busy=true;status('loading');try{await bounded(invoke('load',{}),65000);loaded=true;setup.loadSucceeded++;status('ready');}catch{setup.loadFailed++;terminate();status('unavailable');throw Error('LOAD_FAILED');}finally{busy=false;}},
@@ -45,7 +46,7 @@ export function createController(options:Options={}) {
       try{
         input=structuredClone(input);
         if(typeof input.text!=='string'||!input.text.trim()||input.text.length>8192||JSON.stringify(input.packet).length>131072)throw Error('INVALID_REQUEST');
-        if(input.recordHistory){pendingSave=journal().then(j=>j.begin({text:input.text,modelRevision:prepared?.revision??'unavailable',context:input.packet},id));await bounded(pendingSave,Math.max(1,250-(now()-start)));}
+        if(input.recordHistory){pendingSave=journal().then(j=>j.begin({text:input.text,modelRevision:prepared?.revision??'unavailable',context:input.packet,...(prepared&&preparedManifestSha256?{resolver:{modelId:prepared.modelId,manifestSha256:preparedManifestSha256,protocol:PORTABLE_RUNTIME.protocol}}:{})},id));await bounded(pendingSave,Math.max(1,250-(now()-start)));}
         if(!loaded)throw Error('MODEL_NOT_READY');
         const left=250-(now()-start);if(left<=0){late=true;throw Error('DEADLINE');}
         const raw=await bounded(invoke('score',{packet:input.packet,text:input.text,budgetMs:left}),left) as {selected:Record<string,string>;backend:string;actualForwards:number};

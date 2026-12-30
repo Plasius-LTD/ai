@@ -1,6 +1,6 @@
 # TDR0040: Portable scorer structural inputs
 
-30 December2026. Planned isolated candidate under task ai#99, blocking ai#97;
+30 December2026. Isolated candidate implemented; numerical/device qualification pending. Task ai#99, blocking ai#97;
 Feature site#2606 / Story site#2614 / Epic site#2602. Inherit
 `harmony.actor.services.enabled`; all actor flags remain off. ADR0014/ADR0020
 research and independent-qualification boundaries remain in force.

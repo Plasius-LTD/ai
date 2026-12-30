@@ -4,9 +4,10 @@ import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import {PORTABLE_RUNTIME,PORTABLE_INPUTS,isPortableGeometry} from './portable-profile.mjs';
 export const DEVICE_RELEASE_CHECKPOINT='c5e732ccb7171fb597dc7db1a1e89039af4407d1d0270ebb7e3b1dde69821950';
 const BASE='ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153';
-const RUNTIME=Object.freeze({id:'onnxruntime-web',version:'1.31.1',protocol:'semantic-query-scorer.v1'});
+const RUNTIME=PORTABLE_RUNTIME;
 const CHUNK_BYTES=16*1024**2;const TOTAL_BYTES=4*1024**3;
 const FILES=Object.freeze({'scorer.onnx':'graph','weights.bin':'weights','tokenizer.json':'tokenizer','tokenizer_config.json':'profile','profile.json':'profile'});
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -18,7 +19,7 @@ async function regular(file,maxBytes){
 }
 async function smallFile(file,maxBytes){const{handle}=await regular(file,maxBytes);try{const bytes=await handle.readFile();if(bytes.length>maxBytes)invalid();return bytes;}finally{await handle.close();}}
 function profileValid(p){
- if(!p||p.version!==1||p.checkpointSha256!==DEVICE_RELEASE_CHECKPOINT||p.baseSha256!==BASE||!closed(p.runtime,['id','version','protocol'])||Object.entries(RUNTIME).some(([k,v])=>p.runtime[k]!==v)||p.graph!=='scorer.onnx'||p.weights!=='weights.bin'||p.tokenizer!=='tokenizer.json'||p.tokenizerConfig!=='tokenizer_config.json'||p.maxTokens!==4096||p.maxQueries!==256||p.vocabSize!==151936||p.profile!=='literal-mentions'||p.precision!=='float32-dequantized-merged'||p.parity!=='unverified'||p.confidence!==null||JSON.stringify(p.inputs)!=='["tokens","query_positions"]'||JSON.stringify(p.outputs)!=='["scores"]'||!closed(p.qualifications,['exportOnly','inference','physicalDevice','calibrated'])||p.qualifications.exportOnly!==true||p.qualifications.inference!==false||p.qualifications.physicalDevice!==false||p.qualifications.calibrated!==false)invalid();
+ if(!p||p.version!==2||p.checkpointSha256!==DEVICE_RELEASE_CHECKPOINT||p.baseSha256!==BASE||!closed(p.runtime,['id','version','protocol'])||Object.entries(RUNTIME).some(([k,v])=>p.runtime[k]!==v)||p.graph!=='scorer.onnx'||p.weights!=='weights.bin'||p.tokenizer!=='tokenizer.json'||p.tokenizerConfig!=='tokenizer_config.json'||p.maxTokens!==4096||p.maxQueries!==256||p.vocabSize!==151936||p.profile!=='literal-mentions'||p.precision!=='float32-dequantized-merged'||p.parity!=='unverified'||p.confidence!==null||JSON.stringify(p.inputs)!==JSON.stringify(PORTABLE_INPUTS)||JSON.stringify(p.outputs)!=='["scores"]'||!isPortableGeometry(p)||!closed(p.qualifications,['exportOnly','inference','physicalDevice','calibrated'])||p.qualifications.exportOnly!==true||p.qualifications.inference!==false||p.qualifications.physicalDevice!==false||p.qualifications.calibrated!==false)invalid();
 }
 export async function stageDeviceRelease(options){
  if(!options||typeof options.exportDirectory!=='string'||!options.exportDirectory||typeof options.outputDirectory!=='string'||!options.outputDirectory||!/^[a-f0-9]{64}$/.test(options.receiptSha256??''))invalid();
