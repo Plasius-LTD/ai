@@ -8,6 +8,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add an affine INT4 device export candidate retaining packed base weights and
+  separate adapters, reducing the first distribution to321.4MB (#100). Preserve
+  all confidence, accuracy, deadline and disabled rollout gates; qualification
+  remains separate from export size.
+
 - Add a separately versioned portable scorer graph candidate using deterministic
   host position inputs and rank2 attention after the original GPU-only load failed
   on CPU-assigned graph nodes (#99). Preserve learned weights, scope, the original

@@ -53,24 +53,27 @@ class PortableGraph(Graph):
         self.onnx.checker.check_model(str(self.output / 'scorer.onnx'))
 
 
-def build_portable_graph(base, checkpoint, output, config):
+def build_portable_graph(base, checkpoint, output, config, graph_type=PortableGraph, matrix_adapter=None):
     import numpy as np
     import onnx
     h, heads, kv = (config[k] for k in ['hidden_size', 'num_attention_heads', 'num_key_value_heads'])
     if any(type(n) is not int or n <= 0 for n in [h, heads, kv]) or h != heads * 64 or heads % kv:
         raise ValueError('Portable head geometry must retain64 dimensions and complete GQA groups')
-    g = PortableGraph(output)
+    g = graph_type(output)
     base_used, checkpoint_used = set(), set()
     def array(key):
         base_used.add(key)
         return base.array(key)
     def matrix(key):
-        value = dequantize(array(key + '.weight'), array(key + '.scales'), array(key + '.biases'))
+        packed, scales, biases = array(key + '.weight'), array(key + '.scales'), array(key + '.biases')
+        value = None if matrix_adapter else dequantize(packed, scales, biases)
+        a = b = None
         prefix = 'backbone.' + key
         if prefix + '.lora_a' in checkpoint.header:
             checkpoint_used.update([prefix + '.lora_a', prefix + '.lora_b'])
-            value = merge_lora(value, checkpoint.array(prefix + '.lora_a'), checkpoint.array(prefix + '.lora_b'))
-        return value
+            a, b = checkpoint.array(prefix + '.lora_a'), checkpoint.array(prefix + '.lora_b')
+            if not matrix_adapter: value = merge_lora(value, a, b)
+        return matrix_adapter(packed, scales, biases, a, b) if matrix_adapter else value
     try:
         tokens = g.input('tokens', onnx.TensorProto.INT32, ['sequence'])
         queries = g.input('query_positions', onnx.TensorProto.INT32, ['queries'])

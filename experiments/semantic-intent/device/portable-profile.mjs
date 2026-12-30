@@ -1,5 +1,5 @@
 /** Frozen portable graph contract; no model, network or geometry generation at import. */
-export const PORTABLE_RUNTIME=Object.freeze({id:'onnxruntime-web',version:'1.31.1',protocol:'semantic-query-scorer.v2'});
+export const PORTABLE_RUNTIME=Object.freeze({id:'onnxruntime-web',version:'1.31.1',protocol:'semantic-query-scorer.v3'});
 export const PORTABLE_INPUTS=Object.freeze(['tokens','query_positions','token_positions','rope_cos','rope_sin']);
 // Exact Python float representations of the ORIGINAL NumPy F32 table:
 // np.asarray(1e6**(-np.arange(0,64,2,dtype=np.float32)/64),dtype='<f4').

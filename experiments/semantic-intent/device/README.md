@@ -15,13 +15,12 @@ predictions for diagnosis, but cannot authorize them for gameplay.
 
 ## Prepare a private model release
 
-The default candidate is portable profile v2. The earlier `export_best.py` and
-its v1 artifacts remain preserved: its graph was rejected by the strict GPU-only
-session because some nodes were assigned to CPU EP. V2 uses rank2 per-head
-attention and bounded deterministic host position geometry, retains every learned
-weight, and keeps CPU fallback disabled. Its scores, timing and phone behavior
-remain unqualified until independently measured. V1 profiles fail closed in the
-v2 host; generate a new release and keep the old evidence.
+The default candidate is affine INT4 profile v3. Original packed base weights
+and separate adapters are retained with explicit affine corrections. Earlier
+`export_best.py` (v1) and `export_portable.py` (F32/v2) artifacts stay preserved.
+V1 failed strict GPU-only loading; v2 loaded offline but its first request timed
+out. Old profiles fail closed in the current v3 host. Export size, numerical
+parity, accuracy, confidence and physical-device latency remain separate gates.
 
 Use Node 24 and `npm ci`. The browser runtime and tokenizer are exact development
 dependencies, loaded locally and lazily; no CDN or provider key is required.
@@ -30,18 +29,19 @@ separate Python environment. No model hub download is performed by these tools.
 Use the already-authorized local base and checkpoint, not a public model URL.
 
 ```sh
-python experiments/semantic-intent/device/export_portable.py \
+python experiments/semantic-intent/device/export_quantized.py \
   --base /private/path/to/original-base \
   --checkpoint /private/path/to/best/model.safetensors \
   --output /private/path/to/new-export
 ```
 
-The exporter checks the known base/checkpoint hashes, merges every adapter and
-scoring-head tensor, builds an external-data ONNX graph, and writes an export
-receipt. Conversion and graph checking run no inference. The initial faithful
-float32 export is approximately **1.98 GB**, versus approximately 293 MB for the
-original compressed MLX distribution. It is not a compact mobile release. Keep
-all weights, receipts, private requests and generated output outside git.
+The exporter checks the known base/checkpoint hashes, accounts for every base
+and adapter/head tensor, and builds a packed4bit ONNX graph with separate learned
+adapters. Explicit affine corrections preserve the original MLX scale+bias
+values without rounding fractional zero points. Conversion runs no inference.
+The first distribution is **321.4 MB**, compared with the earlier **1.98 GB**
+F32 export and approximately293MB MLX checkpoint. Keep all model files, receipts,
+private requests and generated output outside git.
 
 Inspect the receipt and compute its SHA-256 independently using the operating
 system's checksum tool. Then stage a new immutable release (parent must exist):
@@ -173,3 +173,11 @@ and flag evaluation, and authoritative action validation.
 See [TDR0040](../../../docs/tdrs/tdr-0040-portable-scorer-structural-inputs.md),
 [TDR0039](../../../docs/tdrs/tdr-0039-device-analyst-download-and-outcome-tooling.md)
 and [ADR0020](../../../docs/adrs/adr-0020-private-device-diagnostics-and-qualification.md).
+
+The v3 candidate retains packed4bit base tensors and separate full-precision
+adapters. Explicit affine corrections preserve MLX scale+bias semantics. Its
+first export is321,378,771bytes (321.4MB decimal); compactness is independent of
+accuracy or250ms qualification. Earlier F32/profile-v2 artifacts stay preserved.
+See TDR0041. Offline parity diagnostics may retain late completed scores, as in
+the existing research protocol, while recording deadline failure; the actor
+request path still cancels at250ms and never dispatches diagnostic results.

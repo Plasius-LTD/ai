@@ -49,7 +49,7 @@ export function createDeviceWorkerHandler(deps:DeviceWorkerDependencies){
     }
     if(m.method==='load'){
      if(!assets||invalidated)throw Error('unavailable');if(scorer)await scorer.dispose();scorer=undefined;
-     scorer=await limited(signal=>(deps.loadScorer??realScorer)(assets!,signal,invalidate),60000).catch(error=>{invalidate();throw error;});return{id,ok:true,value:{backend:'webgpu',loaded:true,confidence:null}};
+     scorer=await limited(signal=>(deps.loadScorer??loadBrowserDeviceScorer)(assets!,signal,invalidate),60000).catch(error=>{invalidate();throw error;});return{id,ok:true,value:{backend:'webgpu',loaded:true,confidence:null}};
     }
     if(m.method==='score'){
      const started=now(),input=record(m.input);if(!scorer||invalidated)throw Error('unavailable');if(Object.keys(input).some(k=>!['packet','text','budgetMs'].includes(k))||typeof input.text!=='string'||typeof input.budgetMs!=='number'||!Number.isFinite(input.budgetMs)||input.budgetMs<=0||input.budgetMs>250)throw Error('invalid-input');
@@ -67,7 +67,7 @@ export function configureDeviceWorkerRuntime(ort:unknown,workerUrl:string):void{
  const wasm=record(record(record(ort).env).wasm);
  wasm.wasmPaths={wasm:new URL('./ort-wasm-simd-threaded.asyncify.wasm',url).href,mjs:new URL('./ort-wasm-simd-threaded.asyncify.mjs',url).href};
 }
-async function realScorer(assets:DeviceAssetsReady,signal:AbortSignal,onInvalidate:()=>void):Promise<Scorer>{
+export async function loadBrowserDeviceScorer(assets:DeviceAssetsReady,signal:AbortSignal,onInvalidate:()=>void):Promise<Awaited<ReturnType<typeof loadDeviceScorer>>>{
  const[{Tokenizer},ort]=await Promise.all([import('@huggingface/tokenizers'),import('onnxruntime-web/webgpu')]);
  configureDeviceWorkerRuntime(ort,globalThis.location.href);
  return loadDeviceScorer(assets,{signal,onInvalidate,loadOrt:async()=>ort as unknown as DeviceOrt,loadTokenizer:async(json,config)=>new Tokenizer(json as ConstructorParameters<typeof Tokenizer>[0],config as ConstructorParameters<typeof Tokenizer>[1])});

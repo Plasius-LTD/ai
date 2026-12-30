@@ -33,7 +33,7 @@ The unpublished [device diagnostic tooling](experiments/semantic-intent/device/R
 provides pinned runtime model downloads, a WebGPU worker and opt-in encrypted
 request/outcome history. It keeps execution, semantic accuracy, user feedback,
 deadline and model qualification separate. It does not activate any actor flag or
-change published APIs. The initial faithful browser export is about 1.98 GB and
+change published APIs. The initial F32 browser export was about1.98GB; the INT4 candidate is about321MB and
 requires separate numerical, performance and physical-device qualification.
 
 ## Scope

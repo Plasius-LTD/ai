@@ -30,3 +30,9 @@ use, memory, thermal/battery and rendering contention need distinct evidence.
 2GB transfers are technically possible but transfer success alone establishes
 neither mobile practicality nor a successful inference. A compact file similarly
 does not establish a250ms or accuracy pass.
+
+For numerical diagnostics, existing protocol.score may observe late completion
+and return scores with timedOut=true. Preserve that distinction: such results
+are deadline failures, never dispatchable or counted as full-path latency passes.
+The ordinary device controller retains hard250ms cancellation. Record cold and
+subsequent samples explicitly; no hidden warmup or post-test tuning.
