@@ -12,3 +12,27 @@ describe('real WebGPU scorer boundary (synthetic session only)',()=>{
  it('bounds startup separately and permanently invalidates timed-out execution',async()=>{const f=fixture(),onInvalidate=vi.fn();f.create.mockImplementationOnce(()=>new Promise(()=>{}));await expect(loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort,loadTimeoutMs:1,onInvalidate})).rejects.toThrow('unavailable');expect(onInvalidate).toHaveBeenCalledOnce();const g=fixture(),invalid=vi.fn(),s=await loadDeviceScorer(g.assets,{loadOrt:async()=>g.ort,timeoutMs:1,onInvalidate:invalid});g.run.mockImplementationOnce(()=>new Promise(()=>{}));await expect(s.score(packed)).rejects.toThrow('execution');expect(invalid).toHaveBeenCalledOnce();expect(g.release).toHaveBeenCalledOnce();await expect(s.score(packed)).rejects.toThrow('disposed');expect(g.run).toHaveBeenCalledOnce();});
  it('loads local tokenizer bytes and never adds special tokens',async()=>{const f=fixture(),encode=vi.fn(()=>({ids:[2,3]}));const s=await loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort,loadTokenizer:async()=>({encode})});expect(await s.encode('synthetic')).toEqual([2,3]);expect(encode).toHaveBeenCalledWith('synthetic',{add_special_tokens:false});});
 });
+
+describe('backend admission and interrupted execution guards (no model)',()=>{
+ it('rejects unsupported profiles, missing files, invalid startup and request limits before ORT creation',async()=>{
+  for(const mutation of[(p:typeof profile)=>{p.version=2;},(p:typeof profile)=>{p.checkpointSha256='bad';},(p:typeof profile)=>{p.profile='chat';},(p:typeof profile)=>{p.maxTokens=1024;},(p:typeof profile)=>{p.outputs=['hidden'];}]){const f=fixture(),p=structuredClone(profile);mutation(p);f.assets.readFile.mockResolvedValueOnce(new TextEncoder().encode(JSON.stringify(p)));await expect(loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort})).rejects.toThrow('unavailable');expect(f.create).not.toHaveBeenCalled();}
+  const missing=fixture();missing.assets.manifest.files=missing.assets.manifest.files.filter(f=>f.kind!=='weights');await expect(loadDeviceScorer(missing.assets,{loadOrt:async()=>missing.ort})).rejects.toThrow('unavailable');
+  const noProfile=fixture();noProfile.assets.manifest.files=[];await expect(loadDeviceScorer(noProfile.assets,{loadOrt:async()=>noProfile.ort})).rejects.toThrow('unavailable');
+  for(const limits of[{timeoutMs:0},{timeoutMs:251},{loadTimeoutMs:0},{loadTimeoutMs:60001}]){const f=fixture();await expect(loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort,...limits})).rejects.toThrow('unavailable');expect(f.create).not.toHaveBeenCalled();}
+ });
+ it('checks installed runtime version and rejects absent or invalid tokenizer output',async()=>{
+  const wrong=fixture();wrong.ort.version='other';await expect(loadDeviceScorer(wrong.assets,{loadOrt:async()=>wrong.ort})).rejects.toThrow('unavailable');
+  const f=fixture(),s=await loadDeviceScorer(f.assets,{loadOrt:async()=>({...f.ort,version:undefined,env:{versions:{web:'1.31.1'}}})});await expect(s.encode('text')).rejects.toThrow('tokenizer unavailable');await s.dispose();await s.dispose();expect(f.release).toHaveBeenCalledOnce();
+  const g=fixture(),t=await loadDeviceScorer(g.assets,{loadOrt:async()=>g.ort,loadTokenizer:async()=>({encode:()=>({ids:[NaN]})})});await expect(t.encode('text')).rejects.toThrow('tokenizer output');await expect(t.encode('x'.repeat(1048577))).rejects.toThrow('tokenizer input');
+ });
+ it('fences concurrent executions and releases a session created after startup expiry',async()=>{
+  const f=fixture(),s=await loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort});let finish!:(v:Awaited<ReturnType<typeof f.run>>)=>void;f.run.mockImplementationOnce(()=>new Promise(r=>{finish=r;}));const first=s.score(packed);await expect(s.score(packed)).rejects.toThrow('busy');finish({scores:{type:'float32',dims:[2],data:new Float32Array([1,2])}});await first;
+  const g=fixture();let resolve!:(v:typeof g.session)=>void;g.create.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));await expect(loadDeviceScorer(g.assets,{loadOrt:async()=>g.ort,loadTimeoutMs:1})).rejects.toThrow('unavailable');resolve(g.session);await vi.waitFor(()=>expect(g.release).toHaveBeenCalledOnce());expect(g.run).not.toHaveBeenCalled();
+ });
+ it('cancels a live call without allowing notification or release errors to restore readiness',async()=>{
+  const f=fixture(),c=new AbortController();f.release.mockRejectedValueOnce(Error('release failure'));const s=await loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort,onInvalidate:()=>{throw Error('notification failure');}});f.run.mockImplementationOnce(()=>new Promise(()=>{}));const work=s.score(packed,c.signal);c.abort();await expect(work).rejects.toThrow('execution');await expect(s.score(packed)).rejects.toThrow('disposed');
+ });
+ it('checks full deadline before running, after completion, and after output validation',async()=>{
+  for(const timeline of[[0,250],[0,0,0,250],[0,0,0,0,250]]){const f=fixture(),s=await loadDeviceScorer(f.assets,{loadOrt:async()=>f.ort});const points=[...timeline];const clock=vi.spyOn(performance,'now').mockImplementation(()=>points.shift()??250);try{await expect(s.score(packed)).rejects.toThrow('deadline');expect(f.run).toHaveBeenCalledTimes(timeline.length===2?0:1);}finally{clock.mockRestore();}}
+ });
+});

@@ -105,4 +105,39 @@ class ExportTests(unittest.TestCase):
                 self.assertEqual(json.loads((root/'out/profile.json').read_text())['confidence'],None)
                 self.assertEqual(json.loads((root/'out/export-receipt.json').read_text())['actualForwards'],0)
 
+    def test_tensor_schema_and_numeric_orientation_guards(self):
+        import numpy as np
+        for item in ['not-an-object', {'dtype':'I64'}, {'dtype':'F32','shape':None,'data_offsets':[0,8]}, {'dtype':'F32','shape':[True],'data_offsets':[0,4]}, {'dtype':'F32','shape':[1],'data_offsets':None}, {'dtype':'F32','shape':[1],'data_offsets':[0]}, {'dtype':'F32','shape':[1],'data_offsets':[0,4.0]}, {'dtype':'F32','shape':[1],'data_offsets':[-4,0]}, {'dtype':'F32','shape':[2],'data_offsets':[16,24]}]:
+            with self.subTest(item=item),tempfile.TemporaryDirectory() as t:
+                p=Path(t)/'tensor';header=json.dumps({'x':item}).encode();p.write_bytes(struct.pack('<Q',len(header))+header+b'0'*8)
+                with self.assertRaises(ValueError):e.SafeFile(p).array('x')
+        for packed,scales,biases,group in [(np.zeros(8,np.uint32),np.ones((1,1)),np.zeros((1,1)),8),(np.zeros((1,1),np.int32),np.ones((1,1)),np.zeros((1,1)),8),(np.zeros((1,1),np.uint32),np.ones((1,1)),np.zeros((2,1)),8),(np.zeros((1,1),np.uint32),np.ones((1,1)),np.zeros((1,1)),64)]:
+            with self.subTest(group=group),self.assertRaises(ValueError):e.dequantize(packed,scales,biases,group)
+        for a,b in [(np.ones(2),np.ones((1,3))),(np.ones((2,1)),np.ones(3)),(np.ones((2,1)),np.ones((1,4))),(np.ones((2,2)),np.ones((1,3)))]:
+            with self.subTest(a=a.shape,b=b.shape),self.assertRaises(ValueError):e.merge_lora(np.zeros((3,2)),a,b)
+
+    def test_checkpoint_rejection_and_prior_epoch_preservation_before_graph_build(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);base=root/'base';base.mkdir();checkpoint=root/'checkpoint';checkpoint.write_bytes(b'bad')
+            (base/'config.json').write_text(json.dumps(dict(e.CONFIG,quantization={'group_size':64,'bits':4})))
+            (base/'model.safetensors').write_bytes(b'bad')
+            with patch.object(e,'digest',side_effect=lambda p:e.BASE_SHA if Path(p)==base/'model.safetensors' else '0'*64),self.assertRaises(ValueError):e.export(base,checkpoint,root/'rejected')
+            self.assertFalse((root/'rejected').exists())
+            output=root/'prior';output.mkdir();(output/'evidence').write_text('preserved')
+            with patch.object(e,'digest',side_effect=lambda p:e.BASE_SHA if Path(p)==base/'model.safetensors' else e.CHECKPOINT_SHA),patch.object(e,'build_graph') as build,self.assertRaises(FileExistsError):e.export(base,checkpoint,output)
+            build.assert_not_called();self.assertEqual((output/'evidence').read_text(),'preserved')
+
+    def test_operator_cli_help_and_invalid_paths_never_execute_or_create_output(self):
+        from unittest.mock import patch
+        import runpy
+        import contextlib
+        import io
+        with patch('sys.argv',[e.__file__,'--help']),contextlib.redirect_stdout(io.StringIO()) as out,self.assertRaises(SystemExit) as stopped:runpy.run_path(e.__file__,run_name='__main__')
+        self.assertEqual(stopped.exception.code,0);self.assertIn('--checkpoint',out.getvalue())
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);output=root/'unblessed'
+            with patch('sys.argv',[e.__file__,'--base',str(root/'missing'),'--checkpoint',str(root/'missing'),'--output',str(output)]),self.assertRaises(FileNotFoundError):runpy.run_path(e.__file__,run_name='__main__')
+            self.assertFalse(output.exists())
+
 if __name__=='__main__':unittest.main()

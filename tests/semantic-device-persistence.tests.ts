@@ -49,3 +49,9 @@ describe('clear during first key creation',()=>{
   const c=await createBrowserJournal(factory);expect(await c.exportPrivate()).toEqual([]);
  });
 });
+
+describe('same ID concurrent create fence',()=>{
+ it('does not replace a row when two independent tabs encrypt the same request ID',async()=>{const factory=new IDBFactory();const a=await createBrowserJournal(factory);const b=await createBrowserJournal(factory);const id=crypto.randomUUID();let captured=0;const releases:Array<()=>void>=[];const original=crypto.subtle.encrypt.bind(crypto.subtle);const spy=vi.spyOn(crypto.subtle,'encrypt').mockImplementation(async(...args)=>{const ciphertext=await original(...args);captured++;await new Promise<void>(resolve=>releases.push(resolve));return ciphertext;});
+ try{const outcomes=Promise.allSettled([a.begin({text:'first',modelRevision:'best'},id),b.begin({text:'second',modelRevision:'best'},id)]);await vi.waitFor(()=>expect(captured).toBe(2));releases.forEach(fn=>fn());const rows=await outcomes;expect(rows.filter(r=>r.status==='fulfilled')).toHaveLength(1);const failure=rows.find(r=>r.status==='rejected');expect(failure?.status==='rejected'?failure.reason.message:'').toBe('DUPLICATE_REQUEST');expect(await a.exportPrivate()).toHaveLength(1);}finally{spy.mockRestore();}
+ });
+});

@@ -108,3 +108,22 @@ describe('verified browser device assets', () => {
     await deleteDeviceAssets(f.json, f.trust, { storage }); expect(entries.size).toBe(0);
   });
 });
+
+describe('asset boundary guards',()=>{
+ it('rejects empty/oversized manifests and non-file kinds/duplicate files/incomplete coverage',async()=>{
+  const f=await fixture();for(const input of ['',new Uint8Array(1024*1024+1),'x'.repeat(1024*1024+1)])await expect(validateDeviceAssetManifest(input,f.trust)).rejects.toThrow(/manifest-size/);
+  for(const alter of [(m:typeof f.manifest)=>{m.files[0].kind='not-a-file';},m=>{m.files[1].name=m.files[0].name;},m=>{m.chunks[0].bytes--;}] as ((m:typeof f.manifest)=>void)[]){const m=structuredClone(f.manifest);alter(m);const json=JSON.stringify(m);await expect(validateDeviceAssetManifest(json,{...f.trust,sha256:await sha(new TextEncoder().encode(json))})).rejects.toThrow();}
+ });
+ it('invalidates existing ready handles after marker eviction, and propagates storage errors',async()=>{
+  const f=await fixture();const m=memory();const ready=await ensureDeviceAssets(f.json,f.trust,options(m.storage));m.markers.clear();await expect(ready.readFile('graph.onnx')).rejects.toThrow('cache-incomplete');
+  await ensureDeviceAssets(f.json,f.trust,options(m.storage));m.storage.get=async()=>{throw Error('storage-unavailable');};await expect(inspectDeviceAssets(f.json,f.trust,{storage:m.storage})).rejects.toThrow('storage-unavailable');
+ });
+ it('rejects a truncated response and dishonest redirects, not just HTTP status failures',async()=>{
+  const f=await fixture();const redirected=new Response(bytes);Object.defineProperty(redirected,'redirected',{value:true});
+  for(const response of [new Response(bytes.slice(0,-1)),redirected,new Response(null)]){const m=memory();await expect(ensureDeviceAssets(f.json,f.trust,options(m.storage,vi.fn(async()=>response)))).rejects.toThrow();expect(m.markers.size).toBe(0);}
+ });
+ it('refuses unsafe cache origins/keys before accessing the cache',async()=>{
+  const open=vi.fn();for(const origin of ['http://local.test','https://user:pw@local.test/','https://local.test/?x','https://local.test/#x'])expect(()=>createBrowserDeviceAssetStorage({open} as unknown as CacheStorage,origin)).toThrow('cache-origin');
+  const storage=createBrowserDeviceAssetStorage({open:async()=>({match:vi.fn(),put:vi.fn(),delete:vi.fn()})} as unknown as CacheStorage,'https://local.test');await expect(storage.get('../private',new AbortController().signal)).rejects.toThrow('cache-key');
+ });
+});

@@ -116,3 +116,28 @@ describe('offline static cache boundaries',()=>{
   expect(()=>installDeviceStaticWorker(scope as unknown as Parameters<typeof installDeviceStaticWorker>[0],{...config,cacheName:'unrelated'})).toThrow();expect(()=>installDeviceStaticWorker(scope as unknown as Parameters<typeof installDeviceStaticWorker>[0],{...config,assets:[{...config.assets[0],path:'../private'}]})).toThrow();
  });
 });
+describe('diagnostic UI admission and offline lifecycle guards',()=>{
+ it('preserves a typed request while filling only the missing synthetic packet',()=>{const{controller}=setup();cleanups.pop()!();value('packet','{}');value('request-text','my synthetic phrasing');cleanups.push(mountDevicePage(document,controller));expect((document.getElementById('request-text') as HTMLTextAreaElement).value).toBe('my synthetic phrasing');});
+ it('rejects invalid release, changed consent and overlong request payloads before execution',async()=>{
+  const{controller}=setup();await click('cache-app');expect(document.getElementById('status')?.textContent).toContain('failed');profile();await click('prepare');value('manifest-sha','b'.repeat(64));await click('load');expect(controller.prepare).not.toHaveBeenCalled();
+  for(const text of ['', 'x'.repeat(8193)]){value('request-text',text);await click('run');}value('request-text','synthetic');value('packet','x'.repeat(1024*1024+1));await click('run');value('packet','{}');value('gold','x'.repeat(131073));await click('run');expect(controller.request).not.toHaveBeenCalled();
+ });
+ it('labels reported semantics as self-assessed and absent terminal values as unavailable',async()=>{
+  const request=vi.fn().mockResolvedValueOnce({execution:'succeeded',semantic:'correct',elapsedMs:1,requestId:'one'}).mockResolvedValueOnce({});setup({request});await click('run');expect(document.getElementById('semantic')?.textContent).toContain('self-assessed correct');await click('run');expect(document.getElementById('execution')?.textContent).toBe('unavailable');expect(document.getElementById('semantic')?.textContent).toBe('unverified');expect(document.getElementById('deadline')?.textContent).toBe('not measured');
+ });
+ it('rejects programmatic load/review events without a current consent or request',async()=>{const feedback=vi.fn();const{controller}=setup({feedback});for(const id of ['load','review-correct']){document.getElementById(id)!.dispatchEvent(new dom.window.Event('click'));await vi.waitFor(()=>expect(document.getElementById('status')?.getAttribute('aria-busy')).toBe('false'));}expect(controller.load).not.toHaveBeenCalled();expect(feedback).not.toHaveBeenCalled();});
+ async function startup(registration:unknown){const{controller}=setup();cleanups.pop()!();vi.stubGlobal('document',document);vi.stubGlobal('navigator',{serviceWorker:{register:vi.fn(async()=>registration)}});cleanups.push(await startDevicePage(()=>controller));}
+ function fakeWorker(state:string){const listeners=new Set<()=>void>();return {state,listeners,addEventListener:(_type:string,fn:()=>void)=>listeners.add(fn),removeEventListener:(_type:string,fn:()=>void)=>listeners.delete(fn)};}
+ it('recognises an already active offline app and rejects a missing installation',async()=>{try{await startup({active:{},installing:null,waiting:null});await click('cache-app');expect(document.getElementById('status')?.textContent).toContain('App/runtime cached');cleanups.splice(0).forEach(fn=>fn());await startup({active:null,installing:null,waiting:null});await click('cache-app');expect(document.getElementById('status')?.textContent).toContain('failed');}finally{vi.unstubAllGlobals();}});
+ it('recognises installed/waiting workers and observes activation without an automatic registration',async()=>{
+  try{for(const registration of [{installing:fakeWorker('installed')},{waiting:fakeWorker('activated')}]){cleanups.splice(0).forEach(fn=>fn());await startup(registration);await click('cache-app');expect(document.getElementById('status')?.textContent).toContain('App/runtime cached');}
+  cleanups.splice(0).forEach(fn=>fn());const worker=fakeWorker('installing');await startup({installing:worker});(document.getElementById('cache-app') as HTMLButtonElement).click();await vi.waitFor(()=>expect(worker.listeners.size).toBe(1));worker.state='activated';worker.listeners.forEach(fn=>fn());await vi.waitFor(()=>expect(document.getElementById('status')?.getAttribute('aria-busy')).toBe('false'));expect(worker.listeners.size).toBe(0);
+  }finally{vi.unstubAllGlobals();}
+ });
+ it('bounds stalled offline installation and rejects browsers without service workers',async()=>{
+  try{const worker=fakeWorker('installing');await startup({installing:worker});vi.useFakeTimers();(document.getElementById('cache-app') as HTMLButtonElement).click();await vi.advanceTimersByTimeAsync(245001);expect(worker.listeners.size).toBe(0);expect(document.getElementById('status')?.textContent).toContain('failed');vi.useRealTimers();
+  cleanups.splice(0).forEach(fn=>fn());const{controller}=setup();cleanups.pop()!();vi.stubGlobal('navigator',{});cleanups.push(await startDevicePage(()=>controller));await click('cache-app');expect(document.getElementById('status')?.textContent).toContain('failed');
+  }finally{vi.useRealTimers();vi.unstubAllGlobals();}
+ });
+ it('does not throw secondary errors if startup cannot find a diagnostic status element',async()=>{vi.stubGlobal('document',new JSDOM().window.document);try{const cleanup=await startDevicePage(()=>{throw Error('startup');});cleanup();}finally{vi.unstubAllGlobals();}});
+});
