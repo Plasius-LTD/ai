@@ -27,8 +27,9 @@ Its 37 development errors and uncalibrated confidence remain failures.
 4. Private request text and reconstructable local traces stay separate from
    anonymous aggregates. Provide explicit retention, deletion and export controls;
    never publish raw user requests, credentials, hidden world knowledge or logs.
-   User preference on device-only versus private character-bound server history
-   is being obtained before implementing persistent exact-text recording.
+   Pending the user preference on device-only versus private character-bound server
+   history, use opt-in encrypted device-only diagnostics with no upload. This does
+   not replace System's character-owned memory. See ADR0020 and task ai#97.
 5. Prove cached offline execution on actual supported phones, first real request,
    reload, interrupted download, storage pressure, invalid bytes, model upgrades,
    cancellation, failed/late inference and sustained rendering contention. Do not

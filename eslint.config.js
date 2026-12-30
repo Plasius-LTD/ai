@@ -5,7 +5,8 @@ import tsParser from "@typescript-eslint/parser";
 
 export default [
   {
-    ignores: ["dist/**", "dist-cjs/**", "coverage/**", "node_modules/**"],
+    // Generated diagnostic bundles include upstream runtime code; lint their sources.
+    ignores: ["dist/**", "dist-cjs/**", "coverage/**", "node_modules/**", "output/**"],
   },
   js.configs.recommended,
   {

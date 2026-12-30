@@ -27,6 +27,15 @@ declarations do not load them.
 
 AI capability contracts, completion schemas, and agentic foundation contracts for Plasius applications.
 
+## Local on-device Analyst diagnostics
+
+The unpublished [device diagnostic tooling](experiments/semantic-intent/device/README.md)
+provides pinned runtime model downloads, a WebGPU worker and opt-in encrypted
+request/outcome history. It keeps execution, semantic accuracy, user feedback,
+deadline and model qualification separate. It does not activate any actor flag or
+change published APIs. The initial faithful browser export is about 1.98 GB and
+requires separate numerical, performance and physical-device qualification.
+
 ## Scope
 
 This package currently provides:

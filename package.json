@@ -35,7 +35,11 @@
     "demo:run": "npm run build && node demo/example.mjs",
     "pack:check": "node scripts/verify-public-package.cjs",
     "prepublishOnly": "npm run build && npm run pack:check",
-    "typecheck:semantic-research": "tsc --noEmit --project tsconfig.semantic-research.json"
+    "typecheck:semantic-research": "tsc --noEmit --project tsconfig.semantic-research.json",
+    "device:build": "node experiments/semantic-intent/device/build.mjs",
+    "device:serve": "node experiments/semantic-intent/device/serve.mjs",
+    "device:stage": "node experiments/semantic-intent/device/stage-release.mjs",
+    "test:device": "vitest run tests/semantic-device"
   },
   "author": "Plasius LTD <development@plasius.co.uk>",
   "license": "MIT",
@@ -51,6 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@huggingface/tokenizers": "0.3.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^25.9.5",
     "@types/react": "^19.3.0",
@@ -60,8 +65,11 @@
     "ajv": "^8.20.0",
     "esbuild": "0.28.2",
     "eslint": "^10.15.0",
+    "fake-indexeddb": "6.2.5",
     "globals": "^17.14.0",
+    "jsdom": "27.4.0",
     "npm-run-all": "^4.1.5",
+    "onnxruntime-web": "1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.15",

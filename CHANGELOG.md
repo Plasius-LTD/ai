@@ -8,6 +8,12 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add isolated on-device Analyst download/inference diagnostics with pinned resumable
+  assets, explicit offline caching, encrypted opt-in request history and separate
+  execution, semantic, user feedback and deadline outcomes (#97). Preserve all actor
+  flags off, the 90% confidence gate and 250 ms deadline; mobile/model qualification
+  remains independent of tooling readiness.
+
 - Reject the completed ontology sequence ending at 2,885 exact/115 wrong
   proposals, zero withheld/late/errors; retain all 12,000 development evaluations
   and close 399 evidence files without changing any accuracy or rollout gate (#72,#93).

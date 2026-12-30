@@ -108,3 +108,9 @@ Independent calibration/final banks, confidence fitting, actor/world dispatch,
 production publication and all rollout remain held. C/D/E and useful bundles
 follow the predeclared factor plan within15profiles per cycle; no failed case,
 field, original accuracy oracle or90%/250ms/zero-wrong gate may be weakened.
+
+## On-device diagnostic tooling
+
+See [device/README.md](device/README.md) for the isolated runtime download, WebGPU
+worker and private request/outcome tooling under ai#97. Model and physical-device
+qualification remain separate from the CPU contract tests.
