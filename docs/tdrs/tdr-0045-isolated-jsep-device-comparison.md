@@ -22,8 +22,10 @@ record implementation identity, and keep both candidates unqualified. Runtime
 configuration and profiler ownership are restored on failure/disposal; late loads
 remain subject to existing cancellation/invalidation behavior.
 
-Bundle both installed runtime asset pairs for the private diagnostic app; the
-new JSEP entry stays lazy and separate. Nothing is added to package exports or
+Bundle both installed runtime asset pairs only with the explicit private
+`--jsep-candidate` build option. Default builds retain the native-only asset set,
+so service-worker precaching does not download unused JSEP assets. The new JSEP
+entry stays lazy and separate. Nothing is added to package exports or
 production. Requirements-first tests and unchanged exact-source CI/external
 coverage precede a separately admitted bounded probe, with private raw outcomes,
 all late results failed, unknown timing completeness and explicit cleanup.

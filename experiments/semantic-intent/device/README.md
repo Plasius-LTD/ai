@@ -162,6 +162,10 @@ retain exact source, static manifest and runtime asset hashes with each result.
 No fallback, warmup, retry, activation or confidence/deadline change is provided.
 The native build may expose timestamp support without delivering these callback
 events; zero events mean unavailable evidence. See TDR0045.
+Create that private build explicitly with `npm run device:build -- --output-dir
+NEW_PRIVATE_DIRECTORY --jsep-candidate`. Normal builds retain the native-only
+runtime assets, including their service-worker precache; unused JSEP assets are
+not downloaded by default.
 Instrumentation is off by default (`snapshotKernelTimings()` returns null).
 Declare a separate `profileKernels:true` arm to collect timings. Instrumented
 wall times cannot qualify an uninstrumented performance comparison.
