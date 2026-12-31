@@ -228,3 +228,11 @@ validated runtime, literal-mentions encoder, observed forward counter and250ms
 research protocol. Every failed/late case remains a failure, with private raw
 outputs, resource cleanup and post-run identity checks. No new training or
 shared phrase promotion may use these frozen tests.
+
+`export_materialized.py` emits a separate packed affine graph using blocked
+DequantizeLinear and ordinary MatMul, retaining adapters and original tensor
+guards. Download size is independent of potentially large dense resident memory.
+Nothing switches the default exporter/loader or qualifies this candidate.
+`projection_probe.prepare` produces bounded synthetic original/candidate graphs
+and NumPy references with no model execution. Run operator comparisons before
+model evaluations; preserve cold costs and every existing gate (TDR0046).
