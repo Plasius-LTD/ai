@@ -6,6 +6,10 @@ import; normal actor inference is unchanged. See
 [TDR0044](docs/tdrs/tdr-0044-device-kernel-timing.md) and the
 [device guide](experiments/semantic-intent/device/README.md).
 
+An isolated JSEP diagnostic candidate compares the installed alternate WebGPU
+build without changing the default native worker. Its runtime assets and static
+manifest have separate identities and confer no model qualification (TDR0045).
+
 Portable intent consumers can import pure contracts and helpers from
 `@plasius/ai/adaptive-intent` in ESM, CommonJS and strict browser TypeScript. See
 [ADR0013](docs/adrs/adr-0013-pure-adaptive-intent-entry.md) and

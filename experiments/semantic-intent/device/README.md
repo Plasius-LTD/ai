@@ -151,6 +151,25 @@ model or promote phrases into the universal intent registry.
 
 ## Validation and remaining evidence
 
+The separate `jsep-candidate.js` entry exports `createJsepScorerLoader({url})`
+for the existing operator qualification handler in a **new isolated context**.
+It loads the installed `onnxruntime-web/all` JSEP build, explicit JSEP WASM/mjs
+paths and the existing validated scorer; default worker/page inference continues
+using the native build. It records `ort-jsep-webgpu` implementation identity and
+offers `snapshotKernelTimings()`. Dispose it to release the model and restore
+owned profiling/asset configuration. The two builds cannot share qualification:
+retain exact source, static manifest and runtime asset hashes with each result.
+No fallback, warmup, retry, activation or confidence/deadline change is provided.
+The native build may expose timestamp support without delivering these callback
+events; zero events mean unavailable evidence. See TDR0045.
+Create that private build explicitly with `npm run device:build -- --output-dir
+NEW_PRIVATE_DIRECTORY --jsep-candidate`. Normal builds retain the native-only
+runtime assets, including their service-worker precache; unused JSEP assets are
+not downloaded by default.
+Instrumentation is off by default (`snapshotKernelTimings()` returns null).
+Declare a separate `profileKernels:true` arm to collect timings. Instrumented
+wall times cannot qualify an uninstrumented performance comparison.
+
 For a separately admitted offline latency investigation, an operator may import
 `profiling.js` and call `collectDeviceKernelTimings(ort)` before loading an
 isolated installed ORT1.31.1 session. Snapshot bounded kernel-type timing
