@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare a separate installed JSEP WebGPU diagnostic loader and pinned runtime
+  assets for profiling/comparison, retaining the default native runtime (#100).
+
 - Add explicit offline WebGPU kernel timing aggregates, with bounded collection,
   configuration cleanup and no effect on normal actor inference or gates (#100).
 

@@ -27,3 +27,8 @@ new JSEP entry stays lazy and separate. Nothing is added to package exports or
 production. Requirements-first tests and unchanged exact-source CI/external
 coverage precede a separately admitted bounded probe, with private raw outcomes,
 all late results failed, unknown timing completeness and explicit cleanup.
+
+Kernel instrumentation is off by default. Use a separately declared
+`profileKernels:true` arm and isolated context to collect timings; do not use
+instrumented wall times as an uninstrumented latency comparison. Preserve first
+request/cold costs in each arm, with no hidden warmup or automatic retry.

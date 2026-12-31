@@ -17,12 +17,12 @@ export async function buildDevice(options={}) {
   await build({...settings,stdin:{contents:"import {startDevicePage} from './page.ts'; import {createController} from './controller.ts'; void startDevicePage(()=>createController());",resolveDir:source,sourcefile:'page-entry.ts'},outExtension:{'.js':'.js'}});
   // stdin outputs stdin.js; give the explicit HTML entry a stable filename.
   await fs.rename(path.join(staging,'stdin.js'),path.join(staging,'page.js'));
-  await build({...settings,entryPoints:{worker:path.join(source,'worker.ts'),...(options.sourceDirectory?{}:{qualification:path.join(source,'qualification.ts'),profiling:path.join(source,'profiling.ts')})}});
+  await build({...settings,entryPoints:{worker:path.join(source,'worker.ts'),...(options.sourceDirectory?{}:{qualification:path.join(source,'qualification.ts'),profiling:path.join(source,'profiling.ts'),'jsep-candidate':path.join(source,'jsep-candidate.ts')})}});
   await fs.copyFile(path.join(source,'index.html'),path.join(staging,'index.html'));
   const require=createRequire(import.meta.url);
   const ort=options.ortDirectory??path.dirname(require.resolve('onnxruntime-web'));
-  const runtimeFiles=(await fs.readdir(ort)).filter(name=>/^ort-wasm-simd-threaded\.asyncify\.(?:wasm|mjs)$/.test(name));
-  if(runtimeFiles.length!==2)throw Error('Local runtime assets unavailable');
+  const runtimeFiles=(await fs.readdir(ort)).filter(name=>/^ort-wasm-simd-threaded\.(?:asyncify|jsep)\.(?:wasm|mjs)$/.test(name)&&(!options.sourceDirectory||name.includes('.asyncify.')));
+  if(runtimeFiles.length!==(options.sourceDirectory?2:4))throw Error('Local runtime assets unavailable');
   for(const name of runtimeFiles)await fs.copyFile(path.join(ort,name),path.join(staging,name));
   const files={};let total=0;
   async function visit(directory,prefix='') {for(const entry of await fs.readdir(directory,{withFileTypes:true})){const name=prefix+entry.name;if(entry.isDirectory())await visit(path.join(directory,entry.name),name+'/');else{if(!entry.isFile()||!/^[-a-zA-Z0-9_./]+$/.test(name))throw Error('Invalid build output');const bytes=await fs.readFile(path.join(directory,entry.name));if(bytes.length>128*1024**2)throw Error('Static asset too large');total+=bytes.length;if(total>512*1024**2)throw Error('Static build too large');files[name]={bytes:bytes.length,sha256:digest(bytes)};}}}
