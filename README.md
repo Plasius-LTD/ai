@@ -1,5 +1,9 @@
 # @plasius/ai
 
+Packed affine projection materialization is a separate unqualified diagnostic
+candidate; see [TDR0046](docs/tdrs/tdr-0046-affine-projection-materialization.md).
+It retains packed downloads and does not alter the default runtime.
+
 Private device diagnostics include an opt-in, bounded kernel timing collector
 for latency investigation. It does not load a model or enable profiling on
 import; normal actor inference is unchanged. See
