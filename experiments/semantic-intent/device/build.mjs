@@ -17,7 +17,7 @@ export async function buildDevice(options={}) {
   await build({...settings,stdin:{contents:"import {startDevicePage} from './page.ts'; import {createController} from './controller.ts'; void startDevicePage(()=>createController());",resolveDir:source,sourcefile:'page-entry.ts'},outExtension:{'.js':'.js'}});
   // stdin outputs stdin.js; give the explicit HTML entry a stable filename.
   await fs.rename(path.join(staging,'stdin.js'),path.join(staging,'page.js'));
-  await build({...settings,entryPoints:{worker:path.join(source,'worker.ts'),...(options.sourceDirectory?{}:{qualification:path.join(source,'qualification.ts')})}});
+  await build({...settings,entryPoints:{worker:path.join(source,'worker.ts'),...(options.sourceDirectory?{}:{qualification:path.join(source,'qualification.ts'),profiling:path.join(source,'profiling.ts')})}});
   await fs.copyFile(path.join(source,'index.html'),path.join(staging,'index.html'));
   const require=createRequire(import.meta.url);
   const ort=options.ortDirectory??path.dirname(require.resolve('onnxruntime-web'));

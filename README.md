@@ -1,5 +1,11 @@
 # @plasius/ai
 
+Private device diagnostics include an opt-in, bounded kernel timing collector
+for latency investigation. It does not load a model or enable profiling on
+import; normal actor inference is unchanged. See
+[TDR0044](docs/tdrs/tdr-0044-device-kernel-timing.md) and the
+[device guide](experiments/semantic-intent/device/README.md).
+
 Portable intent consumers can import pure contracts and helpers from
 `@plasius/ai/adaptive-intent` in ESM, CommonJS and strict browser TypeScript. See
 [ADR0013](docs/adrs/adr-0013-pure-adaptive-intent-entry.md) and

@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add explicit offline WebGPU kernel timing aggregates, with bounded collection,
+  configuration cleanup and no effect on normal actor inference or gates (#100).
+
 - Prepare separately admitted retained-MLX diagnostics for paired device/language investigation, with no promotion, training or gameplay fallback (#100).
 
 - Prepare a grouped-rotary INT4 layout candidate with synthetic ONNX equivalence checks, without promoting a model or activating actors (#100).

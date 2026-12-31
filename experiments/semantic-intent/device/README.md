@@ -151,6 +151,16 @@ model or promote phrases into the universal intent registry.
 
 ## Validation and remaining evidence
 
+For a separately admitted offline latency investigation, an operator may import
+`profiling.js` and call `collectDeviceKernelTimings(ort)` before loading an
+isolated installed ORT1.31.1 session. Snapshot bounded kernel-type timing
+aggregates, dispose the session, then close the collector to restore the prior
+profiling configuration. It is not imported by normal worker/page inference.
+There are no raw tensor, node/program-name or request records. Callbacks can be
+asynchronous/unsupported: completeness is always unknown and zero events do not
+mean zero GPU cost. Summed durations are not end-to-end latency; instrumented
+runs cannot qualify the250ms SLA. See TDR0044; all existing gates remain unchanged.
+
 ```sh
 npm run test:device
 npm run typecheck:semantic-research
