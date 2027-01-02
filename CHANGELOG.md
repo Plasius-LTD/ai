@@ -15,7 +15,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Preserve conflicting independent same-transaction field values from different
+    source events or spans without widening exact positive evidence.
 
 - **Security**
   - (placeholder)

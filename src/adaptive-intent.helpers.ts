@@ -348,16 +348,19 @@ export function assessAdaptiveEvidence(
       const key = fieldIdentity(wanted);
       for (const e of group)
         for (const claim of e.claims) {
-          if (
-            fieldIdentity(claim) !== key ||
-            canonical(claim.source) !== canonical(wanted.source)
-          )
-            continue;
-          relevant = true;
-          if (canonical(claim.value) === canonical(wanted.value)) {
+          if (fieldIdentity(claim) !== key) continue;
+          const exactSource =
+            canonical(claim.source) === canonical(wanted.source);
+          // Only the exact requested source can establish relevance/support.
+          // Other independent effective sources within this group may still
+          // contradict its interpretation of the same occurrence/field.
+          if (exactSource) relevant = true;
+          if (canonical(claim.value) !== canonical(wanted.value))
+            conflicting.add(key);
+          else if (exactSource) {
             supported.add(key);
             used.add(e.eventId);
-          } else conflicting.add(key);
+          }
         }
     }
     if (relevant) evaluations.push({ supported, conflicting });

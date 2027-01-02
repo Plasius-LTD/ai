@@ -40,3 +40,16 @@ Boundary regressions additionally retain 1–256-character identifiers and 1–1
 unique correction-grant targets alongside custom predicates. Apply predicates
 before min/max constraints using the released schema builder, rather than
 duplicating schema logic or allowing a later setter to erase the bounds.
+
+### Cross-source contradictions in a coherent transaction (Task #107)
+
+The existing exact-source check correctly restricted positive evidence but also
+discarded independently verified, contradictory values from other source
+events/spans for the same scoped field. A coherent relevant transaction must
+retain conflicts across its independent effective source claims; exact source
+matching still determines positive support and group relevance. Regression
+fixtures distinguish separate transactions/occurrences, missing or invalid
+receipts, model provenance and authorized withdrawal. This changes only pure
+field-coverage assessment, not receipt authentication, confidence, the 250ms
+receipt limit or activation. Both separately installed ESM/CJS baseline and
+candidate fixtures repeat the comparison against the focused package entry.
