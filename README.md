@@ -1116,3 +1116,8 @@ failures and these exposed probes do not qualify confidence or gameplay.
 The separately scoped [native packed affine operator probe](docs/tdrs/tdr-0048-direct-packed-affine-operator-probe.md)
 tests original packed-word affine arithmetic without changing the installed
 ORT/JSEP scorer, model or qualification.
+
+A [bounded same-device GPU tensor carrier](docs/tdrs/tdr-0049-native-affine-gpu-buffer-carrier.md)
+is a distinct research prerequisite for future native packed operator integration.
+The [actual synthetic operator result](docs/design/semantic-native-affine-operators-20270102.md)
+records physical outcomes without claiming full model qualification.

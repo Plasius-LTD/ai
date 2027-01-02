@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a bounded research-only same-device GPU affine-output lease and ORT tensor
+  carrier; retain actual prior synthetic physical operator evidence.
+
 - Add a bounded research-only direct packed affine WebGPU operator probe, separate
   from native/JSEP scorers and unchanged model qualification.
 

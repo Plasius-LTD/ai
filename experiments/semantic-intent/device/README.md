@@ -246,3 +246,11 @@ buffer, never uses CPU fallback and records host setup and dispatch/readback
 times. Compare exact synthetic fixture identities with a separate byte-wise
 arithmetic oracle and the original 1e-4 diagnostic tolerance. This is not a
 full-model accuracy, drift, latency, memory or qualification claim (TDR0048).
+
+The separate `affine-operator-carrier.ts` probe leases the direct operator's
+bounded GPU storage output, wraps it using installed ORT's public same-device
+GPU tensor carrier, and validates only the continuation's final result.
+No intermediate CPU readback, hidden retry, default loader or portable
+profile changes; borrowed buffer is retained until the actual continuation and
+native queue settle. This operator-chain prerequisite is not a full retained
+scorer or model latency result (TDR0049).
