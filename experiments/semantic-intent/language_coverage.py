@@ -84,6 +84,8 @@ def sources(variant='coverage'):
             "binding_curriculum.py":training.sha(Path(__file__).with_name('binding_curriculum.py'))}
     if variant in ['ontology-contrast-control','ontology-contrast-grid']:
         result['ontology_contrast.py']=training.sha(Path(__file__).with_name('ontology_contrast.py'))
+    if variant=='flow-language-contrast':
+        result['flow_language.py']=training.sha(Path(__file__).with_name('flow_language.py'))
     return result
 
 
@@ -92,6 +94,12 @@ def stats(rows):
 
 
 def variant_parts(variant):
+    if variant=='flow-language-contrast':
+        cached=sys.modules.get('flow_language')
+        if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=Path(__file__).resolve().with_name('flow_language.py'):
+            raise RuntimeError('Conflicting cached flow author; fresh process required')
+        import flow_language
+        return flow_language.VERSION,flow_language.transformed,flow_language.inventory()
     if variant in ['ontology-contrast-control','ontology-contrast-grid']:
         cached=sys.modules.get('ontology_contrast')
         if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=Path(__file__).resolve().with_name('ontology_contrast.py'):
@@ -120,7 +128,7 @@ def inventory(source_seal,variant='coverage'):
         base['templates']['training']={**dataset.TRAIN_FAMILIES,**base['templates']['training'],**{k:composed['grammar'] for k in composed['families']}}
         base['nonActFamilyModes']={**dataset.NONACT,**base['nonActFamilyModes'],**{k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in composed['families'].items() if mode!='act'}}
         base['compositionalAuthorship']=composed
-    if variant in ['retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid']:
+    if variant in ['retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid','flow-language-contrast']:
         import retained_coverage
         base['templates']['training'].update({k:retained_coverage.GRAMMAR for k in retained_coverage.FAMILIES})
         base['nonActFamilyModes'].update({k:(mode,'unknown' if mode=='clarify' else 'none') for k,mode in retained_coverage.FAMILIES.items() if mode!='act'})
@@ -171,7 +179,7 @@ def verify_prepared(destination, source, source_seal):
     if train != render(original["training"]) or (root / "development.jsonl").read_bytes() != (Path(source) / "development.jsonl").read_bytes():
         raise ValueError("Source semantic labels/menus/knowledge or development bytes changed")
     expected_counts = dict(Counter(r["goldFields"]["mode"] for r in original["training"]))
-    if variant=='additive-binding':expected_counts={k:v+v//4 for k,v in expected_counts.items()}
+    if variant in ['additive-binding','flow-language-contrast']:expected_counts={k:v+v//4 for k,v in expected_counts.items()}
     if variant in ['ontology-contrast-control','ontology-contrast-grid']:
         import ontology_contrast
         ontology_contrast.validate_manifest(manifest)
@@ -190,7 +198,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',required=True);parser.add_argument('--source-sha',required=True)
     parser.add_argument('--destination',required=True)
-    parser.add_argument('--variant',choices=['coverage','retained-compositional','retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid'],default='coverage')
+    parser.add_argument('--variant',choices=['coverage','retained-compositional','retained-binding','additive-binding','ontology-contrast-control','ontology-contrast-grid','flow-language-contrast'],default='coverage')
     args=parser.parse_args()
     print(json.dumps(write_dataset(args.source,args.destination,args.source_sha,args.variant)))
 

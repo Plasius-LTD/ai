@@ -108,3 +108,18 @@ Independent calibration/final banks, confidence fitting, actor/world dispatch,
 production publication and all rollout remain held. C/D/E and useful bundles
 follow the predeclared factor plan within15profiles per cycle; no failed case,
 field, original accuracy oracle or90%/250ms/zero-wrong gate may be weakened.
+
+### Matched flow-language contrast (unqualified, TDR0047)
+
+The research-only `language_coverage.py --variant flow-language-contrast`
+prepares a paired alternative to the existing additive-binding corpus. It
+changes only alternating active request surfaces in each of the four flow
+directions, with three direction-preserving natural constructions per flow.
+It uses the same sealed public original training source and copies development
+bytes unchanged. All other labels, candidate ordering, character knowledge,
+inactive rows and the original control are retained. This is not runtime
+recognition, confidence calibration, or an approved new trained model.
+A prepared corpus/study is metadata only; no model calls occur on preparation.
+Any real training and independent held-out test require explicit separate
+admission and exact-source CI/coverage gates. The 48 exposed probes are not
+training material, and all release gates remain unchanged.

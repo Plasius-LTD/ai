@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Prepare an isolated, matched flow-language training authorship contrast with
+  unchanged labels, menus, development bytes and model/host gates (#100).
+
 - Reject the completed ontology sequence ending at 2,885 exact/115 wrong
   proposals, zero withheld/late/errors; retain all 12,000 development evaluations
   and close 399 evidence files without changing any accuracy or rollout gate (#72,#93).
