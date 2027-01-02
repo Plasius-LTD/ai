@@ -15,6 +15,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.8.0] - 2027-01-02
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
   - Preserve conflicting independent same-transaction field values from different
     source events or spans without widening exact positive evidence.
 
@@ -454,7 +468,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/ai/compare/v1.8.0...HEAD
 [1.0.4]: https://github.com/Plasius-LTD/ai/releases/tag/v1.0.4
 [1.1.14]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.14
 [1.1.15]: https://github.com/Plasius-LTD/ai/releases/tag/v1.1.15
@@ -494,3 +508,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.5.1]: https://github.com/Plasius-LTD/ai/releases/tag/v1.5.1
 [1.6.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.6.0
 [1.7.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.7.0
+[1.8.0]: https://github.com/Plasius-LTD/ai/releases/tag/v1.8.0
