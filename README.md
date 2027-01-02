@@ -1086,3 +1086,6 @@ The [matched flow-language contrast](docs/tdrs/tdr-0047-flow-language-contrast.m
 prepares research-only paired training surfaces while preserving control labels,
 menus, knowledge and the original development corpus. No candidate is trained
 or qualified by this preparation; the actor/runtime gates remain unchanged.
+The paired preflight also seals both arm schedules, identical development bytes,
+and scheduled row IDs; the research-only guarded flow-language execution
+requires its receipt.

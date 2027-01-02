@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Bind matched flow-language trial arms and scheduled row identities in a CPU-only
+  preflight receipt, verified by guarded execution before and after each phase.
+
 - Prepare an isolated, matched flow-language training authorship contrast with
   unchanged labels, menus, development bytes and model/host gates (#100).
 

@@ -123,3 +123,23 @@ A prepared corpus/study is metadata only; no model calls occur on preparation.
 Any real training and independent held-out test require explicit separate
 admission and exact-source CI/coverage gates. The 48 exposed probes are not
 training material, and all release gates remain unchanged.
+
+To bind both fresh arms before execution, prepare their study manifests at the
+same declared rate, seed, batch size and update horizon. Run
+`paired_flow_trial.py --control <study.json> --control-sha <sha256>
+--candidate <study.json> --candidate-sha <sha256>` and retain its JSON receipt
+and exact digest in a new private run directory. It verifies both existing
+sealed studies without model imports, then additionally checks unchanged
+non-data config, menus, classes, row identities, development bytes, and the
+actual trainer's scheduled batch row IDs. It rejects arms with pre-existing
+execution artifacts. Receipt is evidence of the declared pair, not resource
+permission, model readiness, independent accuracy, or trusted time-stamping.
+
+For either arm's guarded `language_trial.py` phase, pass `--paired-bindings`
+pointing to JSON with keys `receipt`, `receiptSha`, `control`, `controlSha`,
+`candidate`, and `candidateSha` (file paths and SHA256 strings). The new flow
+candidate requires this binding. The additive control remains backwards
+compatible for unrelated prior experiments; a matched experiment should use
+the same pair receipt for every arm. The guarded executor verifies the receipt
+before and after execution and records its hash with the existing immutable
+phase evidence. This does not grant resource authority or train a model.
