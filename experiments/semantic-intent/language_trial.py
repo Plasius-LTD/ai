@@ -19,7 +19,7 @@ write=probe.write
 
 def closure(legacy):
     paths=set(legacy['sources'])|{str(HERE/name) for name in [
-        'language_trial.py','language_coverage.py','retained_coverage.py','binding_curriculum.py','additive_binding.py','ontology_contrast.py','context_probe.py','context_profiles.py',
+        'language_trial.py','language_coverage.py','retained_coverage.py','binding_curriculum.py','additive_binding.py','ontology_contrast.py','flow_language.py','context_probe.py','context_profiles.py',
         'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py','bucket_probe.py']}
     return {p:sha(p) for p in sorted(paths)}
 
@@ -28,7 +28,7 @@ def construct(legacy_path, legacy_sha, control, corpus,updates=3000,learning_rat
     if type(updates) is not int or updates not in [3000,4500,6000]:raise ValueError('Declared fixed training schedule required')
     if learning_rate is not None and (type(learning_rate) is not float or learning_rate not in [.0001,.0002]):raise ValueError('Declared finite learning rate required')
     legacy=probe.legacy_study(legacy_path,legacy_sha)
-    for name in ['language_coverage','retained_coverage','binding_curriculum','additive_binding','ontology_contrast','context_profiles']:
+    for name in ['language_coverage','retained_coverage','binding_curriculum','additive_binding','ontology_contrast','flow_language','context_profiles']:
         cached=sys.modules.get(name)
         if cached is not None and Path(getattr(cached,'__file__','')).resolve()!=HERE/(name+'.py'):
             raise RuntimeError('Conflicting cached authorship module; fresh process required')

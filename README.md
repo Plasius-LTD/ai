@@ -1081,3 +1081,8 @@ The [retained-data/static-role/literal real proof](docs/design/semantic-additive
 passes every loss/batch/clipping and all60parameter/120moment/PRNG comparisons before
 its fresh3,000training stage. Its model quality remains unmeasured; this proof does
 not reuse the other profile or relax full evaluation/acceptance requirements.
+
+The [matched flow-language contrast](docs/tdrs/tdr-0047-flow-language-contrast.md)
+prepares research-only paired training surfaces while preserving control labels,
+menus, knowledge and the original development corpus. No candidate is trained
+or qualified by this preparation; the actor/runtime gates remain unchanged.
