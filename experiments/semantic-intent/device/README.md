@@ -264,3 +264,15 @@ read-only range access remain host obligations; no dense full source weight
 materialization, model inference, tokenizer/held-out input, profile/default
 switch or qualification. Compare independent archived and original-source
 byte-wise oracles before any larger pipeline work (TDR0050).
+
+The opt-in `gated-affine-carrier.ts` research continuation borrows two aligned
+projection tiles over the same captured original input on one physical GPU
+and passes the two base buffers and original input into an independently
+admitted native graph. The caller pins the graph, such as the retained
+`gate * Sigmoid(gate) * up` sequence after each original affine/LoRA branch,
+and an independent final-output oracle. Both paired matrix, sample-output and
+operation budgets remain bounded as an aggregate; no CPU intermediate
+readback, model fallback or default scorer path is added. All tensor storage
+is retained through native completion and released on success/abort/failure.
+The result is a row-tile operator diagnostic only, not a full gated MLP,
+model accuracy, or production latency qualification.
