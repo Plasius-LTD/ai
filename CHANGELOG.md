@@ -8,6 +8,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Add a bounded research-only direct packed affine WebGPU operator probe, separate
+  from native/JSEP scorers and unchanged model qualification.
+
 - Add a separate packed affine-materialization candidate and independent
   projection references to investigate quantized arithmetic and latency (#100).
 
