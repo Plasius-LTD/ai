@@ -236,3 +236,13 @@ Nothing switches the default exporter/loader or qualifies this candidate.
 `projection_probe.prepare` produces bounded synthetic original/candidate graphs
 and NumPy references with no model execution. Run operator comparisons before
 model evaluations; preserve cold costs and every existing gate (TDR0046).
+
+The independent `affine-operator-probe.ts` research-only native GPU operator
+consumes original unsigned packed u32 nibbles and per64 scale/bias to gather
+embeddings or project a bounded float32 matrix. It does not enter the scorer,
+default loader, build assets or production package. The caller supplies an
+attested physical native device and releases it; the operator owns every scratch
+buffer, never uses CPU fallback and records host setup and dispatch/readback
+times. Compare exact synthetic fixture identities with a separate byte-wise
+arithmetic oracle and the original 1e-4 diagnostic tolerance. This is not a
+full-model accuracy, drift, latency, memory or qualification claim (TDR0048).

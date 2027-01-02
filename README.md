@@ -1112,3 +1112,7 @@ equivalence is not GPU parity, semantic accuracy or latency qualification.
 TDR0043 defines offline retained-MLX reference diagnostics. Trusted operator
 source/data/CI admission precedes all model imports; late outcomes remain
 failures and these exposed probes do not qualify confidence or gameplay.
+
+The separately scoped [native packed affine operator probe](docs/tdrs/tdr-0048-direct-packed-affine-operator-probe.md)
+tests original packed-word affine arithmetic without changing the installed
+ORT/JSEP scorer, model or qualification.
