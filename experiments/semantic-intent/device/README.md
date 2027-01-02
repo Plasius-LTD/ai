@@ -254,3 +254,13 @@ No intermediate CPU readback, hidden retry, default loader or portable
 profile changes; borrowed buffer is retained until the actual continuation and
 native queue settle. This operator-chain prerequisite is not a full retained
 scorer or model latency result (TDR0049).
+
+The independent `affine-embedding-row-slice.ts` source reader admits exact
+separated packed-u32/F32-scale/F32-bias external file ranges for an original
+embedding matrix but reads only uniquely requested numeric rows, preserving
+first-occurrence order and duplicate-index output order under the existing
+128-token and 1M-element operator caps. Source/file/graph digest admission and
+read-only range access remain host obligations; no dense full source weight
+materialization, model inference, tokenizer/held-out input, profile/default
+switch or qualification. Compare independent archived and original-source
+byte-wise oracles before any larger pipeline work (TDR0050).
