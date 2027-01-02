@@ -461,6 +461,13 @@ target binding. Its immutable sorted ID sets describe evidence, never an action
 queue. A withdrawn correction does not restore its former targets; later
 independent learning needs a new event identity.
 
+Field coverage remains exact-source-bound: a different source cannot supply
+positive support for the requested field. Within a relevant coherent
+transaction, an independent effective claim for the same canonical revision,
+occurrence and field that contradicts its value remains a conflict even if its
+source event or span differs. Explicitly withdrawn or unauthenticated claims
+and unrelated transactions/occurrences do not supply such a conflict.
+
 The host must authenticate receipts, resolve issuer-qualified references and
 supply relevant withdrawal history. Missing information remains pending; known
 model/execution provenance and mismatched receipts deny evidence authority.

@@ -41,3 +41,15 @@ added here. The stored `harmony.actor.services.enabled` flag stays off. Keep the
 >=0.90 confidence, original host-receipt-to-final-admission 250ms deadline and
 exact-clear/zero-wrong recognition gates unchanged. Every changed executable must
 appear in LCOV; package CI and approved publication precede backend consumption.
+
+### Field conflict and source provenance clarification
+
+An exact source reference is necessary for positive field-coverage evidence and
+for relevance of a transaction group. A different source does not support the
+requested source. Once a group is relevant, an independent effective claim with
+the same intent/revision, occurrence and field path but a different value is a
+conflict even when its verified event or input span differs. This prevents
+choosing one otherwise-authoritative selection from unresolved competing
+selections. Distinct transactions or occurrences, missing/mismatched receipts,
+model ancestry and authorized withdrawals retain the existing behavior. This is
+pure validation, not authentication, template publication or action permission.

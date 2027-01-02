@@ -567,6 +567,57 @@ describe("exact authoritative evidence and lineage", () => {
     });
     expect(assessAdaptiveEvidence([], [], []).status).toBe("pending");
   });
+  it("rejects independent contradictory values for the same occurrence and field even with different verified sources", () => {
+    const wanted = claim();
+    const conflicting = {
+      ...claim("arguments.recipient", { ...entity, entityId: "other" }),
+      source: { coordinateSpace: "host-typed", eventRef: "second-selection" },
+    };
+    const a = event("a", [wanted]), b = event("b", [conflicting]);
+    for (const [first, second] of [[a,b],[b,a]] as const)
+      expect(assessAdaptiveEvidence([wanted], [first,second], [receipt(first),receipt(second)]))
+        .toMatchObject({status:"conflict",supportedPaths:[],missingPaths:["arguments.recipient"],conflictingPaths:["arguments.recipient"]});
+    const rawSource = {coordinateSpace:"raw-request",requestId:"request",requestDigest:"request-digest",start:0,end:4,text:"arch"};
+    const normalizedSource = {coordinateSpace:"normalized-request",requestId:"request",requestDigest:"request-digest",start:6,end:10,text:"gate"};
+    const raw = event("raw", [{...wanted,source:rawSource}]);
+    const normalized = event("normalized", [{...conflicting,source:normalizedSource}]);
+    expect(assessAdaptiveEvidence(raw.claims,[raw,normalized],[receipt(raw),receipt(normalized)]).status).toBe("conflict");
+  });
+  it("keeps positive support exact-source-bound and ignores separate deliberate repeats and occurrences",()=>{
+    const wanted=claim(),a=event("a",[wanted]);
+    const same={...wanted,source:{coordinateSpace:"host-typed",eventRef:"other-source"}};
+    const sameEvent=event("same",[same]);
+    expect(assessAdaptiveEvidence([wanted],[sameEvent],[receipt(sameEvent)]).status).toBe("pending");
+    expect(assessAdaptiveEvidence([wanted],[a,sameEvent],[receipt(a),receipt(sameEvent)])).toMatchObject({status:"supported",evidenceIds:["a"]});
+    const different={...same,value:{...entity,entityId:"other"}};
+    const unrelated=event("unrelated",[different]);
+    expect(assessAdaptiveEvidence([wanted],[unrelated],[receipt(unrelated)])).toMatchObject({status:"pending",conflictingPaths:[]});
+    const otherField=claim("conditions.ready",{kind:"boolean",boolean:true});
+    const relevant=event("relevant",[otherField,different]);
+    expect(assessAdaptiveEvidence([wanted,otherField],[relevant],[receipt(relevant)])).toMatchObject({status:"conflict",supportedPaths:["conditions.ready"],conflictingPaths:["arguments.recipient"]});
+    for(const overrides of [{transactionId:"deliberate-repeat"},{requestId:"other-request"},{requestDigest:"other-digest"},{identity:{...identity,controllerId:"other"}}]){
+      const b=event("b",[different],overrides);
+      expect(assessAdaptiveEvidence([wanted],[a,b],[receipt(a),receipt(b)]).status).toBe("supported");
+    }
+    for(const changedScope of [{...scope,occurrenceId:"second"},{...scope,revision:"old"},{...scope,intentId:"different-intent"}]){
+      const b=event("b",[{...different,scope:changedScope}]);
+      expect(assessAdaptiveEvidence([wanted],[a,b],[receipt(a),receipt(b)]).status).toBe("supported");
+    }
+  });
+  it("does not let unauthenticated, model-derived or explicitly withdrawn conflicting sources veto independent evidence",()=>{
+    const wanted=claim(), a=event("a",[wanted]);
+    const different={...wanted,value:{...entity,entityId:"other"},source:{coordinateSpace:"host-typed",eventRef:"different-event"}};
+    const b=event("b",[different]);
+    for(const receipts of [[receipt(a)],[receipt(a),receipt(b,{independent:false})],[receipt(a),receipt(b,{issuerId:"mismatch"})]]){
+      expect(assessAdaptiveEvidence([wanted],[a,b],receipts).status).toBe("supported");
+    }
+    const model=event("model",[different],{sourceKind:"model-proposal"});
+    expect(assessAdaptiveEvidence([wanted],[a,model],[receipt(a),receipt(model)]).status).toBe("supported");
+    const correction=event("correction",[],{sourceKind:"correction",transactionId:"later",revokes:["b"]});
+    const grant={characterId:identity.characterId,characterExperienceId:identity.characterExperienceId,eventIds:["b"]};
+    expect(assessAdaptiveEvidence([wanted],[a,b,correction],[receipt(a),receipt(b),receipt(correction)]).status).toBe("conflict");
+    expect(assessAdaptiveEvidence([wanted],[a,b,correction],[receipt(a),receipt(b),receipt(correction,{revocationGrant:grant})])).toMatchObject({status:"supported",evidenceIds:["a"]});
+  });
   it("requires known independently verified roots/parents, without accepting model echoes or cycles", () => {
     const child = (derivation: unknown, sourceKind = "typed-host") =>
       event("child", [claim()], { sourceKind, derivation });
