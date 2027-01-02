@@ -54,3 +54,43 @@ training factor changed, not that recognition has improved. No forward,
 checkpoint update, timing claim, score cache or calibration occurred. The
 construction tests use a disposable seed and independent direction-comparison
 frame; no frozen probes or private bank were opened.
+
+## Executable matched-arm preflight
+
+The individual language trial admitted a corpus independently; two independently
+valid schedules are not necessarily a valid experiment pair. The paired CPU
+preflight binds the full two-arm study identities before execution, checks
+non-data configuration and retained model/source/checkpoint identities, then
+independently compares supervised rows, menus, non-request context, inactive
+rows and exact development bytes. It derives the scheduled row IDs using the
+existing trainer's batch planner, not a second sampling algorithm. The new
+flow-language arm requires the exact pair receipt in the guarded execution path;
+paired control phases can use that same receipt while unrelated legacy additive
+studies remain compatible. The receipt is recomputed before and after guarded
+execution; it confers no resource authority or model qualification.
+
+On the existing authorized source corpus, regenerated exact arm hashes are
+unchanged from the earlier CPU construction test. Both plans retain 15,000 rows
+and identical 12,000 planned item presentations at the declared 3,000 updates,
+batch size four, seed17, under the same optimizer and architecture. The unchanged
+development bytes are bound alongside both training hashes. No frozen 48-probe
+data is read or selected, no calibration occurs, and no real model result is
+inferred from passing the preflight.
+
+### Bounded physical CPU compatibility diagnostic
+
+The original local specialist base and historical training/factory source
+identities were rehashed and matched their existing admission. The actual
+pair's first planned four-row batch has matching IDs; three request surfaces in
+the candidate batch change. A private, source-bound manual diagnostic loaded
+the existing MLX scorer in CPU mode (60 trainable keys, no substitution) and
+used the original tokenizer, grouped loss and optimizer operation. Both arms
+were capped at 60 seconds of owned-process lifetime. Control loaded in about
+1.61s with 1,184 padded tokens per row; candidate in 1.06s with 1,152. Neither
+produced a completed first update. The candidate's timeout exit 124 was
+retained; the control's terminal shell variable collision lost its exact exit
+code after the child returned. No saved weights, no model score/accuracy or
+calibration, no held-out reads, and no changed deployment flags resulted.
+Historical 3,000-update GPU time was about 2,553s for one arm; a full matched
+two-arm trial is not a short CPU diagnostic. Full real training and a separately
+sealed future held-out evaluation remain outstanding, not waived.

@@ -20,7 +20,7 @@ write=probe.write
 def closure(legacy):
     paths=set(legacy['sources'])|{str(HERE/name) for name in [
         'language_trial.py','language_coverage.py','retained_coverage.py','binding_curriculum.py','additive_binding.py','ontology_contrast.py','flow_language.py','context_probe.py','context_profiles.py',
-        'shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py','bucket_probe.py']}
+        'paired_flow_trial.py','shared_resource_guard.py','domain.py','dataset.py','protocol.py','training.py','bucket_probe.py']}
     return {p:sha(p) for p in sorted(paths)}
 
 
@@ -123,11 +123,23 @@ def evaluate_padded(study,budget,destination,loader=None):
         finally:write(dest/'completion.json',{'rowsWritten':written,'summaryWritten':(dest/'summary.json').exists(),'qualified':False})
 
 
-def execute(study_path,expected_sha,phase,budget):
+def execute(study_path,expected_sha,phase,budget,paired=None):
     if phase not in LIMITS or sha(study_path)!=expected_sha:
         raise ValueError('Declared phase and immutable study binding required')
     guard.validate_budget(budget,time.time()*1000,LIMITS[phase])
     study=read(study_path);f,_=verify(study)
+    variant=read(Path(study['corpus'])/'manifest.json')['variant']
+    if variant=='flow-language-contrast' and paired is None:
+        raise ValueError('Declared pre-execution matched pair receipt required')
+    if paired is not None:
+        import paired_flow_trial
+        if set(paired)!={'receipt','receiptSha','control','controlSha','candidate','candidateSha'}:
+            raise ValueError('Complete sealed pair bindings required')
+        member='candidate' if variant=='flow-language-contrast' else 'control'
+        if Path(paired[member]).resolve()!=Path(study_path).resolve() or paired[member+'Sha']!=expected_sha:
+            raise ValueError('Execution must bind a member of the declared pair')
+        paired_flow_trial.verify_receipt(paired['receipt'],paired['receiptSha'],paired['control'],paired['controlSha'],
+                                         paired['candidate'],paired['candidateSha'])
     root=Path(study_path).resolve().parent;dest=root/phase
     execution=root/(phase+'-execution.json')
     files=[dest,execution,root/(phase+'-config.json'),root/(phase+'-admission.json'),root/(phase+'-resources.jsonl')]
@@ -146,7 +158,8 @@ def execute(study_path,expected_sha,phase,budget):
     if phase=='evaluate':command+=['--checkpoint',str(checkpoint)]
     if phase=='evaluate-padded':
         command=[sys.executable,str(Path(__file__).resolve()),'padded-worker','--study',str(Path(study_path).resolve()),'--expected-sha',expected_sha,'--budget-json',json.dumps(budget)]
-    write(execution,{'status':'running','studySha256':expected_sha,'budget':budget,'phase':phase,'resourceMode':'shared','qualified':False})
+    pair_metadata={} if paired is None else {'pairReceiptSha256':paired['receiptSha']}
+    write(execution,{'status':'running','studySha256':expected_sha,'budget':budget,'phase':phase,'resourceMode':'shared','qualified':False,**pair_metadata})
     try:
         with files[4].open('x') as stream:
             files[4].chmod(0o600)
@@ -154,11 +167,14 @@ def execute(study_path,expected_sha,phase,budget):
             result=guard.run_guarded(command,budget,study['sources'],f.verify_sources,f.stop_owned,f.inventory,
                                      observe=observe,budget_limit_ms=LIMITS[phase])
         verify(study)
+        if paired is not None:
+            paired_flow_trial.verify_receipt(paired['receipt'],paired['receiptSha'],paired['control'],paired['controlSha'],
+                                             paired['candidate'],paired['candidateSha'])
     except KeyboardInterrupt:
         result={'status':'stopped','reason':'operator-interrupted','resourceMode':'shared','qualified':False}
     except Exception as error:
         result={'status':'failed','reason':'phase-integrity-failure:'+type(error).__name__,'resourceMode':'shared','qualified':False}
-    result.update(studySha256=expected_sha,budget=budget,phase=phase)
+    result.update(studySha256=expected_sha,budget=budget,phase=phase,**pair_metadata)
     write(execution,result)
     return result
 
@@ -169,7 +185,7 @@ def main():
     parser.add_argument('--updates',type=int,choices=[3000,4500,6000],default=3000)
     parser.add_argument('--budget-json')
     parser.add_argument('--learning-rate',type=float,choices=[.0001,.0002])
-    for key in ['legacy-study','legacy-sha','control','corpus','destination','study','expected-sha','budget']:
+    for key in ['legacy-study','legacy-sha','control','corpus','destination','study','expected-sha','budget','paired-bindings']:
         parser.add_argument('--'+key)
     args=parser.parse_args()
     if args.phase!='prepare' and args.learning_rate is not None:parser.error('Learning rate must be predeclared in immutable study')
@@ -182,7 +198,7 @@ def main():
         result=evaluate_padded(read(args.study),json.loads(args.budget_json),Path(args.study).resolve().parent/'evaluate-padded')
         print(json.dumps(result));return
     if not all([args.study,args.expected_sha,args.budget]):parser.error('Sealed study/hash and shared operator budget required')
-    result=execute(args.study,args.expected_sha,args.phase,read(args.budget))
+    result=execute(args.study,args.expected_sha,args.phase,read(args.budget),**({'paired':read(args.paired_bindings)} if args.paired_bindings else {}))
     print(json.dumps(result))
     if result['status']!='finished':raise SystemExit(1)
 
