@@ -8,6 +8,10 @@ export interface AffineCarrierDevice extends AffineNativeDevice {
 export interface AffineGpuOutputLease {
  readonly buffer:BufferPort;
  readonly dimensions:readonly [number,number];
+ /** Exact float32 tensor bytes, excluding the final storage alignment tail. */
+ readonly logicalByteLength:number;
+ /** Physical buffer allocation, padded to a complete 16-byte storage block. */
+ readonly allocatedByteLength:number;
  readonly setupMs:number;
  /** Time to submit, not completion of GPU execution. */
  readonly submitMs:number;
@@ -38,7 +42,13 @@ export async function leaseNativeAffineOutput(
    const buffer=allocate(data.byteLength,(index===0?UNIFORM:STORAGE)|COPY_DST);
    device.queue.writeBuffer(buffer,0,new Uint8Array(data.buffer,data.byteOffset,data.byteLength).slice().buffer);return buffer;
   });
-  const output=allocate(plan.outputLength*4,STORAGE|COPY_SRC|COPY_DST);
+  // Borrowed native tensors may read a final vectorized storage block.
+  // Keep the logical tensor exactly unchanged; only its physical tail is
+  // present and explicitly zeroed. The existing cap is already 16B aligned.
+  const logicalByteLength=plan.outputLength*4,allocatedByteLength=Math.ceil(logicalByteLength/16)*16;
+  const output=allocate(allocatedByteLength,STORAGE|COPY_SRC|COPY_DST);
+  if(allocatedByteLength>logicalByteLength)
+   device.queue.writeBuffer(output,logicalByteLength,new ArrayBuffer(allocatedByteLength-logicalByteLength));
   const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[...inputs,output].map((buffer,binding)=>({binding,resource:{buffer}}))});
   const queued=clock();
   const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
@@ -48,7 +58,7 @@ export async function leaseNativeAffineOutput(
   const submitted=clock();
   if(![start,queued,submitted].every(Number.isFinite)||queued<start||submitted<queued)throw new TypeError('Invalid affine submission clock');
   const dimensions:readonly [number,number]=Object.freeze([plan.dimensions[2]!,plan.dimensions[3]===1?plan.dimensions[0]!:plan.dimensions[1]!] as const);
-  return Object.freeze({buffer:output,dimensions,setupMs:queued-start,submitMs:submitted-queued,release});
+  return Object.freeze({buffer:output,dimensions,logicalByteLength,allocatedByteLength,setupMs:queued-start,submitMs:submitted-queued,release});
  }catch(error){await release();throw error;}
 }
 interface CarrierTensor {
